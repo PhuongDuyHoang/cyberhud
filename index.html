@@ -359,7 +359,8 @@
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span id="bleState" class="status-badge">Không kết nối</span>
             <button id="connectBleButton">Kết nối BLE</button>
-            <button id="exitWifiButton" type="button" class="secondary" style="display:none; border-color:#38bdf8; color:#38bdf8;" onclick="exitWifiMode()">Thoát Wi-Fi (Chế độ Lái xe)</button>
+            <button id="startWifiBtn" type="button" class="secondary" style="border-color:rgba(56,189,248,0.5); color:#38bdf8;" onclick="triggerWifiPortal()">Bật Wi-Fi</button>
+            <button id="exitWifiButton" type="button" class="secondary" style="display:none; border-color:#38bdf8; color:#38bdf8;" onclick="exitWifiMode()">Tắt Wi-Fi (Về Lái xe)</button>
         </div>
     </div>
 
@@ -566,7 +567,6 @@
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <button type="button" class="secondary" onclick="exportBackup()">Xuất file sao lưu</button>
                         <button type="button" class="secondary" onclick="importBackup()">Nhập file sao lưu</button>
-                        <button type="button" id="startWifiBtn" class="secondary" style="border-color:rgba(56,189,248,0.5); color:#38bdf8;" onclick="triggerWifiPortal()">Bật Wi-Fi Safari</button>
                     </div>
                 </div>
             </div>
@@ -628,6 +628,7 @@ if (isWifiPortal) {
 } else if (!navigator.bluetooth) {
     document.getElementById('browserWarning').style.display = 'block';
     connectButton.style.display = 'none';
+    if (startWifiBtn) startWifiBtn.style.display = 'none';
 }
 
 connectButton.addEventListener('click', () => {
@@ -1074,13 +1075,13 @@ async function send() {
 
 async function triggerWifiPortal() {
     if (!bleServer || !bleServer.connected) {
-        alert('Chưa kết nối BLE! (Hoặc bạn có thể rút cắm nguồn HUD nhanh 2 lần trong 4 giây để tự bật Wi-Fi CyberHUD_X7 không cần BLE!)');
+        alert('Vui lòng bấm "Kết nối BLE" với HUD trước, sau đó bấm "Bật Wi-Fi" để chuyển sang chế độ Wi-Fi Safari!');
         return;
     }
     const service = await bleServer.getPrimaryService(SERVICE_UUID);
     const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
     await writeChar.writeValueWithoutResponse(new TextEncoder().encode('WIFI_AP'));
-    alert('HUD đã chuyển sang chế độ Wi-Fi!\n\nKết nối Wi-Fi: CyberHUD_X7\nMật khẩu: 12345678\nMở Safari: http://192.168.4.1');
+    alert('HUD đã bật chế độ Wi-Fi!\n\nKết nối Wi-Fi: CyberHUD_X7\nMật khẩu: 12345678\nMở trình duyệt: http://192.168.4.1\n\n(Bấm "Tắt Wi-Fi" trên trang 192.168.4.1 hoặc khởi động lại HUD để về chế độ lái xe)');
 }
 
 async function exitWifiMode() {
