@@ -631,9 +631,10 @@
             <div class="chip-group-title" style="margin-top:18px;">
                 <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 11 ô)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">1 cột to (3 ô)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 to (4 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(123)">Mặc định (6 ô)</button>
-                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">Tối giản (4 ô to)</button>
-                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(2047)">Hiện tất cả (11 ô)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(2047)">Tất cả (11 ô)</button>
                 </div>
             </div>
             <div class="chip-grid" id="tripCardChipGrid">
@@ -1096,14 +1097,14 @@ function updateConfig() {
     if (layoutPrev) {
         const showCar = (bx7UiMask & 8) !== 0;
         let cols = 2;
-        if (tripCount <= 1) cols = 1;
-        else if (tripCount <= 2) cols = showCar ? 1 : 2;
-        else if (tripCount <= 6) cols = showCar ? 2 : (tripCount <= 4 ? 2 : 3);
+        if (tripCount <= 3) cols = 1;
+        else if (tripCount <= 6) cols = 2;
         else cols = showCar ? 2 : 3;
         const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
+        const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều khít màn hình');
         const carText = showCar ? 'Cột trái: Xe SUV + cửa/đèn' : 'Tắt xe SUV → Bảng giãn 100% ngang';
         layoutPrev.innerHTML = tripCount > 0
-            ? `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng tự giãn kín màn hình)`
+            ? `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})`
             : `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ (tập trung hình xe &amp; cửa)`;
     }
 
