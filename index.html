@@ -802,6 +802,7 @@ async function loadCurrentConfig() {
     const notifChar = await service.getCharacteristic(NOTIF_CHAR_UUID);
     try { await notifChar.stopNotifications(); } catch (e) {}
     let cfgRxBuf = '';
+    let cfgFallbackTimer = null;
     notifChar.addEventListener('characteristicvaluechanged', (event) => {
         const chunk = new TextDecoder().decode(event.target.value);
         if (!chunk) return;
@@ -809,14 +810,19 @@ async function loadCurrentConfig() {
         else if (cfgRxBuf.length > 0) cfgRxBuf += chunk;
         else return;
 
+        if (cfgFallbackTimer) { clearTimeout(cfgFallbackTimer); cfgFallbackTimer = null; }
         if (cfgRxBuf.includes('\n')) {
             defaultConfig = cfgRxBuf.split('\n')[0].trim();
             cfgRxBuf = '';
             parseData();
         } else {
-            // Backward compatibility with firmware that sends single-packet without '\n'
-            defaultConfig = cfgRxBuf.trim();
-            parseData();
+            // Wait briefly for remaining chunks before parsing (protects 32-point obd_lut from partial overwrite!)
+            cfgFallbackTimer = setTimeout(() => {
+                if (cfgRxBuf.startsWith('BKHN;')) {
+                    defaultConfig = cfgRxBuf.trim();
+                    parseData();
+                }
+            }, 300);
         }
     });
     await notifChar.startNotifications();
