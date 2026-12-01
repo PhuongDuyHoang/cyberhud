@@ -626,15 +626,16 @@
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>Cụm Đèn + Đèn gầm</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>Hình mô phỏng xe SUV</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
+                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>🛞 Áp suất 4 lốp TPMS (bar)</span></label>
             </div>
 
             <div class="chip-group-title" style="margin-top:18px;">
-                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 11 ô)</span>
+                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">1 cột to (3 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 to (4 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(123)">Mặc định (6 ô)</button>
-                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(2047)">Tất cả (11 ô)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(4095)">Tất cả (12 ô)</button>
                 </div>
             </div>
             <div class="chip-grid" id="tripCardChipGrid">
@@ -649,6 +650,7 @@
                 <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="256" onchange="onToggleChipChange(this)"><span>🔄 Vòng tua máy (RPM)</span></label>
                 <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="512" onchange="onToggleChipChange(this)"><span>🚀 Áp suất Turbo (bar)</span></label>
                 <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="1024" onchange="onToggleChipChange(this)"><span>🌤️ Nhiệt ngoài trời (°C)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="2048" onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
             </div>
             <div id="bx7LayoutPreview" class="raw-box" style="margin-top:12px; color:#a7f3d0;"></div>
         </div>
@@ -714,7 +716,7 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;obd_scan_duration=5;night_brightness=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=31;trip_mask=123';
+let defaultConfig = 'BKHN;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;obd_scan_duration=5;night_brightness=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123';
 
 const isWifiPortal = (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
 const connectButton = document.getElementById('connectBleButton');
@@ -1025,7 +1027,7 @@ function parseData() {
     configOutput.value = defaultConfig;
     let obdScale = 1000, obdOff = 0, parsedObdLut = [];
     let gpsScale = 1000, gpsOff = 0, parsedGpsLut = [];
-    let bx7UiMask = 31;
+    let bx7UiMask = 63;
     let tripMask  = 123;
 
     defaultConfig.split(';').forEach(pair => {
