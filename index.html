@@ -259,20 +259,112 @@
             grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
             gap: 9px;
         }
+        #tripCardChipGrid {
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+        }
         .toggle-chip {
             display: flex;
             align-items: center;
-            gap: 9px;
-            padding: 9px 12px;
+            gap: 8px;
+            padding: 8px 10px;
             border-radius: 10px;
             background: #0a101d;
             border: 1px solid var(--border);
             color: var(--muted);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             cursor: pointer;
             user-select: none;
-            transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
+            transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s, opacity 0.14s;
         }
+        .toggle-chip.dragging {
+            opacity: 0.42;
+            border-style: dashed;
+        }
+        .toggle-chip.drag-over {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.18);
+        }
+        .drag-grip {
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1;
+            cursor: grab;
+            flex-shrink: 0;
+            padding-right: 1px;
+        }
+        .toggle-chip.active .drag-grip { color: #64748b; }
+        .order-badge {
+            display: none;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 4px;
+            border-radius: 5px;
+            background: rgba(56, 189, 248, 0.22);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+            font-size: 0.72rem;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .toggle-chip.active .order-badge { display: inline-flex; }
+        .chip-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .order-btns {
+            display: inline-flex;
+            gap: 3px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+        .ord-btn {
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.9);
+            color: #94a3b8;
+            font-size: 0.68rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: none;
+            transform: none;
+        }
+        .ord-btn:hover {
+            background: rgba(56, 189, 248, 0.24);
+            border-color: rgba(56, 189, 248, 0.6);
+            color: #f8fafc;
+            filter: none;
+            transform: none;
+        }
+        .hud-mini-grid {
+            display: grid;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .hud-mini-cell {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hud-mini-cell b { color: #38bdf8; margin-right: 4px; }
         .toggle-chip input[type="checkbox"] {
             width: 16px;
             height: 16px;
@@ -630,27 +722,28 @@
             </div>
 
             <div class="chip-group-title" style="margin-top:18px;">
-                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô)</span>
+                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô • Kéo thả hoặc bấm ◀ ▶ để xếp thứ tự hiển thị)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">1 cột to (3 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 to (4 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(123)">Mặc định (6 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(4095)">Tất cả (12 ô)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="resetTripOrder()">↺ Thứ tự gốc</button>
                 </div>
             </div>
             <div class="chip-grid" id="tripCardChipGrid">
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>⚡ Điện áp ắc quy (V)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>🌡️ Nước làm mát (°C)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="4" onchange="onToggleChipChange(this)"><span>⛽ Mức bình xăng (%)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường (km)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>⏱️ Tốc độ TB (km/h)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã dùng (L)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="trip-bit" data-bit="64" checked onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="128" onchange="onToggleChipChange(this)"><span>🕒 Thời gian nổ máy</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="256" onchange="onToggleChipChange(this)"><span>🔄 Vòng tua máy (RPM)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="512" onchange="onToggleChipChange(this)"><span>🚀 Áp suất Turbo (bar)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="1024" onchange="onToggleChipChange(this)"><span>🌤️ Nhiệt ngoài trời (°C)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="trip-bit" data-bit="2048" onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="0"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1" data-idx="0" checked onchange="onToggleChipChange(this)"><span class="order-badge">1</span><span class="chip-label">⚡ Điện áp ắc quy (V)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="1"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2" data-idx="1" checked onchange="onToggleChipChange(this)"><span class="order-badge">2</span><span class="chip-label">🌡️ Nước làm mát (°C)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="2"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="4" data-idx="2" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Mức bình xăng (%)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="3"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="8" data-idx="3" checked onchange="onToggleChipChange(this)"><span class="order-badge">3</span><span class="chip-label">🛣️ Quãng đường (km)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="4"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="16" data-idx="4" checked onchange="onToggleChipChange(this)"><span class="order-badge">4</span><span class="chip-label">⏱️ Tốc độ TB (km/h)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="5"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="32" data-idx="5" checked onchange="onToggleChipChange(this)"><span class="order-badge">5</span><span class="chip-label">💧 Xăng đã dùng (L)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip active" draggable="true" data-idx="6"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="64" data-idx="6" checked onchange="onToggleChipChange(this)"><span class="order-badge">6</span><span class="chip-label">📊 Tiêu hao TB (L/100)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="7"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="128" data-idx="7" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🕒 Thời gian nổ máy</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="8"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="256" data-idx="8" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔄 Vòng tua máy (RPM)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="9"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="512" data-idx="9" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🚀 Áp suất Turbo (bar)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="10"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1024" data-idx="10" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🌤️ Nhiệt ngoài trời (°C)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
             </div>
             <div id="bx7LayoutPreview" class="raw-box" style="margin-top:12px; color:#a7f3d0;"></div>
         </div>
@@ -1018,6 +1111,110 @@ function onToggleChipChange(cb) {
     updateConfig();
 }
 
+const DEFAULT_TRIP_ORDER = '0123456789AB';
+const TRIP_HEX_CHARS = '0123456789AB';
+
+function readTripOrderHex() {
+    const grid = document.getElementById('tripCardChipGrid');
+    if (!grid) return DEFAULT_TRIP_ORDER;
+    let out = '';
+    const seen = new Set();
+    grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
+        const idx = parseInt(lbl.dataset.idx, 10);
+        if (!isNaN(idx) && idx >= 0 && idx < 12 && !seen.has(idx)) {
+            seen.add(idx);
+            out += TRIP_HEX_CHARS[idx];
+        }
+    });
+    for (let i = 0; i < 12; i++) {
+        if (!seen.has(i)) out += TRIP_HEX_CHARS[i];
+    }
+    return out;
+}
+
+function applyTripOrderHex(hexStr) {
+    const grid = document.getElementById('tripCardChipGrid');
+    if (!grid) return;
+    const raw = (hexStr || DEFAULT_TRIP_ORDER).toUpperCase();
+    const order = [];
+    const seen = new Set();
+    for (let i = 0; i < raw.length; i++) {
+        const idx = TRIP_HEX_CHARS.indexOf(raw[i]);
+        if (idx >= 0 && !seen.has(idx)) {
+            seen.add(idx);
+            order.push(idx);
+        }
+    }
+    for (let i = 0; i < 12; i++) {
+        if (!seen.has(i)) order.push(i);
+    }
+    const map = {};
+    grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
+        map[parseInt(lbl.dataset.idx, 10)] = lbl;
+    });
+    order.forEach(idx => {
+        if (map[idx]) grid.appendChild(map[idx]);
+    });
+}
+
+function moveTripChip(ev, btn, dir) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const chip = btn.closest('label.toggle-chip');
+    const grid = document.getElementById('tripCardChipGrid');
+    if (!chip || !grid) return;
+    const chips = Array.from(grid.children);
+    const i = chips.indexOf(chip);
+    const j = i + dir;
+    if (j < 0 || j >= chips.length) return;
+    if (dir < 0) grid.insertBefore(chip, chips[j]);
+    else grid.insertBefore(chips[j], chip);
+    updateConfig();
+}
+
+function resetTripOrder() {
+    applyTripOrderHex(DEFAULT_TRIP_ORDER);
+    updateConfig();
+}
+
+let draggedTripChip = null;
+function initTripCardSorting() {
+    const grid = document.getElementById('tripCardChipGrid');
+    if (!grid) return;
+    grid.querySelectorAll('label.toggle-chip').forEach(chip => {
+        chip.addEventListener('dragstart', e => {
+            draggedTripChip = chip;
+            chip.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', chip.dataset.idx || '');
+        });
+        chip.addEventListener('dragend', () => {
+            chip.classList.remove('dragging');
+            grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            draggedTripChip = null;
+        });
+        chip.addEventListener('dragover', e => {
+            if (!draggedTripChip || draggedTripChip === chip) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            chip.classList.add('drag-over');
+        });
+        chip.addEventListener('dragleave', () => chip.classList.remove('drag-over'));
+        chip.addEventListener('drop', e => {
+            e.preventDefault();
+            chip.classList.remove('drag-over');
+            if (!draggedTripChip || draggedTripChip === chip) return;
+            const chips = Array.from(grid.children);
+            const fromIdx = chips.indexOf(draggedTripChip);
+            const toIdx   = chips.indexOf(chip);
+            if (fromIdx < toIdx) grid.insertBefore(draggedTripChip, chip.nextSibling);
+            else grid.insertBefore(draggedTripChip, chip);
+            updateConfig();
+        });
+    });
+}
+initTripCardSorting();
+
 function applyTripPreset(mask) {
     applyBitmaskToChips('.trip-bit', mask);
     updateConfig();
@@ -1029,6 +1226,7 @@ function parseData() {
     let gpsScale = 1000, gpsOff = 0, parsedGpsLut = [];
     let bx7UiMask = 63;
     let tripMask  = 123;
+    let tripOrder = DEFAULT_TRIP_ORDER;
 
     defaultConfig.split(';').forEach(pair => {
         const [k, v] = pair.split('=');
@@ -1041,11 +1239,13 @@ function parseData() {
         if (k === 'gps_lut') { parsedGpsLut = parseLutStr(v); return; }
         if (k === 'bx7_ui_mask') { const n = parseInt(v, 10); if (!isNaN(n)) bx7UiMask = n; return; }
         if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) tripMask = n; return; }
+        if (k === 'trip_order') { tripOrder = v; return; }
         if (k === 'raw_obd_speed') return;
         const el = document.getElementById(k);
         if (el) el.value = v;
     });
 
+    applyTripOrderHex(tripOrder);
     applyBitmaskToChips('.bx7-ui-bit', bx7UiMask);
     applyBitmaskToChips('.trip-bit', tripMask);
     calibState.obd = { lut: parsedObdLut, scalePct: obdScale / 10.0, offsetKmh: obdOff / 10.0 };
@@ -1092,7 +1292,22 @@ function updateConfig() {
 
     const bx7UiMask = readBitmaskFromChips('.bx7-ui-bit');
     const tripMask  = readBitmaskFromChips('.trip-bit');
-    const tripCount = document.querySelectorAll('.trip-bit:checked').length;
+    const tripOrder = readTripOrderHex();
+    const activeLabels = [];
+    let activeRank = 0;
+    document.querySelectorAll('#tripCardChipGrid label.toggle-chip').forEach(lbl => {
+        const cb = lbl.querySelector('.trip-bit');
+        const badge = lbl.querySelector('.order-badge');
+        const textEl = lbl.querySelector('.chip-label');
+        if (cb && cb.checked) {
+            activeRank++;
+            if (badge) badge.textContent = String(activeRank);
+            if (textEl) activeLabels.push(textEl.textContent.trim());
+        } else {
+            if (badge) badge.textContent = '';
+        }
+    });
+    const tripCount = activeLabels.length;
     const tripCountEl = document.getElementById('tripSelectedCount');
     if (tripCountEl) tripCountEl.textContent = String(tripCount);
     const layoutPrev = document.getElementById('bx7LayoutPreview');
@@ -1103,11 +1318,16 @@ function updateConfig() {
         else if (tripCount <= 6) cols = 2;
         else cols = showCar ? 2 : 3;
         const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
-        const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều khít màn hình');
+        const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
         const carText = showCar ? 'Cột trái: Xe SUV + cửa/đèn' : 'Tắt xe SUV → Bảng giãn 100% ngang';
-        layoutPrev.innerHTML = tripCount > 0
-            ? `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})`
-            : `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ (tập trung hình xe &amp; cửa)`;
+        if (tripCount > 0) {
+            const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
+            layoutPrev.innerHTML =
+                `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})` +
+                `<div class="hud-mini-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${miniCells}</div>`;
+        } else {
+            layoutPrev.innerHTML = `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ (tập trung hình xe &amp; cửa)`;
+        }
     }
 
     let str = 'BKHN'
@@ -1136,7 +1356,8 @@ function updateConfig() {
         + ';bx7_can_enable=' + document.getElementById('bx7_can_enable').value
         + ';parked_mode=' + document.getElementById('parked_mode').value
         + ';bx7_ui_mask=' + bx7UiMask
-        + ';trip_mask=' + tripMask;
+        + ';trip_mask=' + tripMask
+        + ';trip_order=' + tripOrder;
     configOutput.value = str;
     syncAllCustomSelects();
 }
