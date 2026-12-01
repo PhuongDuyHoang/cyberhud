@@ -603,15 +603,15 @@
         <div class="card">
             <h2>4. Bố cục Beijing X7 &amp; Thông số Hành trình (Tùy biến linh động)</h2>
             <div class="note" style="margin-bottom:14px;">
-                Thanh trên cùng cố định cho cả lúc <b>Dừng xe</b> lẫn <b>Đang chạy Vietmap</b>: Xi-nhan ở 2 góc ngoài, Cần số &amp; Đèn ở hai bên, Đồng hồ ở giữa. Logo <b>Bluetooth</b> &amp; <b>OBD2</b> chỉ hiện khi <i>chưa kết nối</i> và tự ẩn ngay khi kết nối thành công. Tắt ô nào, các ô còn lại tự phóng to giãn đều vừa khít màn hình!
+                Thanh trên cùng cố định cho cả lúc <b>Vào số P / N</b> lẫn <b>Đang chạy Vietmap (D / R)</b>: Xi-nhan ở 2 góc ngoài + nhấp nháy ngay trên hình xe SUV, Cần số &amp; Đèn ở hai bên, Đồng hồ ở giữa. Logo <b>Bluetooth</b> &amp; <b>OBD2</b> chỉ hiện khi <i>chưa kết nối</i> và tự ẩn ngay khi kết nối thành công. Tắt ô nào, các ô còn lại tự phóng to giãn đều đồng bộ cỡ chữ!
             </div>
 
             <div class="grid">
                 <div class="field" style="grid-column: 1 / -1;">
                     <label for="parked_mode">Chế độ tự chuyển sang Bảng Thông tin xe &amp; Hành trình</label>
                     <select id="parked_mode" onchange="updateConfig()">
-                        <option value="1">1 — Tự động khi xe dừng (v = 0 km/h) hoặc có cửa mở (Mặc định)</option>
-                        <option value="2">2 — Chỉ hiện khi gài số P hoặc có cửa mở (Dừng đèn đỏ vẫn giữ màn hình Vietmap)</option>
+                        <option value="1">1 — Tự động khi gài số P hoặc N, hoặc có cửa mở (Mặc định — dừng đèn đỏ ở D giữ Vietmap)</option>
+                        <option value="2">2 — Chỉ hiện khi gài số P hoặc có cửa mở</option>
                         <option value="0">0 — Tắt bảng thông số dừng xe (Chỉ hiện cảnh báo khi có cửa mở)</option>
                     </select>
                 </div>
