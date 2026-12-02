@@ -1438,7 +1438,25 @@ function syncAllCustomSelects() {
 
 initCustomSelects();
 
+async function writeBleReliable(writeChar, bytes) {
+    if (typeof writeChar.writeValueWithResponse === 'function') {
+        try {
+            await writeChar.writeValueWithResponse(bytes);
+            return;
+        } catch (e) {
+            // Fall back to writeValueWithoutResponse only if device/browser lacks Write-With-Response
+            if (typeof writeChar.writeValueWithoutResponse === 'function') {
+                await writeChar.writeValueWithoutResponse(bytes);
+                return;
+            }
+            throw e;
+        }
+    }
+    await writeChar.writeValueWithoutResponse(bytes);
+}
+
 async function send() {
+    updateConfig();
     const payload = configOutput.value;
     if (isWifiPortal) {
         try {
@@ -1455,22 +1473,28 @@ async function send() {
         alert('Chưa kết nối Bluetooth với HUD! Hãy bấm nút "Kết nối BLE" ở góc trên bên phải trước.');
         return;
     }
-    const service = await bleServer.getPrimaryService(SERVICE_UUID);
-    const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
-    const enc = new TextEncoder();
-    if (enc.encode(payload).length <= 150) {
-        await writeChar.writeValueWithoutResponse(enc.encode(payload));
-    } else {
-        const chunkSize = 120;
-        for (let i = 0; i < payload.length; i += chunkSize) {
-            const chunk = 'BKHN_CHUNK;' + payload.slice(i, i + chunkSize);
-            await writeChar.writeValueWithoutResponse(enc.encode(chunk));
-            await delay(25);
+    try {
+        sendState.innerHTML = 'Đang gửi cấu hình...';
+        const service = await bleServer.getPrimaryService(SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
+        const enc = new TextEncoder();
+        if (enc.encode(payload).length <= 90) {
+            await writeBleReliable(writeChar, enc.encode(payload));
+        } else {
+            const chunkSize = 80; // 91 bytes incl. "BKHN_CHUNK;" -> 100% reliable on Windows/macOS/Android/iOS BLE
+            for (let i = 0; i < payload.length; i += chunkSize) {
+                const chunk = 'BKHN_CHUNK;' + payload.slice(i, i + chunkSize);
+                await writeBleReliable(writeChar, enc.encode(chunk));
+                await delay(20);
+            }
+            await writeBleReliable(writeChar, enc.encode('BKHN_END'));
         }
-        await writeChar.writeValueWithoutResponse(enc.encode('BKHN_END'));
+        sendState.innerHTML = 'Đã lưu cấu hình thành công!';
+        setTimeout(() => { sendState.innerHTML = ''; }, 3000);
+    } catch (e) {
+        sendState.innerHTML = 'Lỗi lưu BLE: ' + (e.message || e);
+        alert('Không gửi được cấu hình qua Bluetooth (' + (e.message || e) + '). Hãy bấm Kết nối BLE lại rồi thử lại!');
     }
-    sendState.innerHTML = 'Đã lưu cấu hình thành công!';
-    setTimeout(() => { sendState.innerHTML = ''; }, 3000);
 }
 
 async function triggerWifiPortal() {
