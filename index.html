@@ -893,12 +893,48 @@ async function connect() {
     await loadCurrentConfig();
 }
 
+let activeNotifChar = null;
+let activeNotifHandler = null;
+
 async function loadCurrentConfig() {
     const service = await bleServer.getPrimaryService(SERVICE_UUID);
     const notifChar = await service.getCharacteristic(NOTIF_CHAR_UUID);
+    if (activeNotifChar && activeNotifHandler) {
+        try { activeNotifChar.removeEventListener('characteristicvaluechanged', activeNotifHandler); } catch (e) {}
+    }
     try { await notifChar.stopNotifications(); } catch (e) {}
+
     let cfgRxBuf = '';
-    notifChar.addEventListener('characteristicvaluechanged', (event) => {
+    let cfgComplete = false;
+    let retryTimer = null;
+    let retriesLeft = 2;
+
+    const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
+    const requestLoad = async () => {
+        cfgRxBuf = '';
+        cfgComplete = false;
+        const loadCmd = new TextEncoder().encode('LOAD');
+        await writeBleReliable(writeChar, loadCmd);
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(async () => {
+            if (cfgComplete) return;
+            if (retriesLeft > 0 && bleServer && bleServer.connected) {
+                retriesLeft--;
+                sendState.innerHTML = 'Đang tải lại cấu hình đầy đủ từ HUD...';
+                try { await requestLoad(); } catch (e) {}
+            } else if (cfgRxBuf.startsWith('BKHN;') && cfgRxBuf.length < 220) {
+                // Legacy single-packet firmware that never sends '\n'
+                defaultConfig = cfgRxBuf.trim();
+                cfgComplete = true;
+                parseData();
+                sendState.innerHTML = '';
+            } else if (cfgRxBuf.length > 0) {
+                sendState.innerHTML = '⚠️ Tải cấu hình BLE chưa đủ gói — hãy bấm Kết nối BLE lại trước khi Lưu!';
+            }
+        }, 1500);
+    };
+
+    activeNotifHandler = (event) => {
         const chunk = new TextDecoder().decode(event.target.value);
         if (!chunk) return;
         if (chunk.startsWith('BKHN')) cfgRxBuf = chunk;
@@ -906,21 +942,21 @@ async function loadCurrentConfig() {
         else return;
 
         if (cfgRxBuf.includes('\n')) {
+            clearTimeout(retryTimer);
             defaultConfig = cfgRxBuf.split('\n')[0].trim();
             cfgRxBuf = '';
+            cfgComplete = true;
             parseData();
-        } else {
-            // Backward compatibility with firmware that sends single-packet without '\n'
-            defaultConfig = cfgRxBuf.trim();
-            parseData();
+            sendState.innerHTML = '';
         }
-    });
+    };
+    activeNotifChar = notifChar;
+    notifChar.addEventListener('characteristicvaluechanged', activeNotifHandler);
     await notifChar.startNotifications();
     fileBlockCharacteristic = await service.getCharacteristic(FILE_BLOCK_UUID);
 
-    const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
-    const loadCmd = new TextEncoder().encode('LOAD');
-    await writeChar.writeValueWithoutResponse(loadCmd);
+    sendState.innerHTML = 'Đang tải cấu hình từ HUD...';
+    await requestLoad();
 }
 
 let activeCalibTab = 'obd'; // 'obd' | 'gps'
@@ -1478,8 +1514,9 @@ async function send() {
         const service = await bleServer.getPrimaryService(SERVICE_UUID);
         const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
         const enc = new TextEncoder();
-        if (enc.encode(payload).length <= 90) {
-            await writeBleReliable(writeChar, enc.encode(payload));
+        const encodedBytes = enc.encode(payload);
+        if (encodedBytes.length <= 90) {
+            await writeBleReliable(writeChar, encodedBytes);
         } else {
             const chunkSize = 80; // 91 bytes incl. "BKHN_CHUNK;" -> 100% reliable on Windows/macOS/Android/iOS BLE
             for (let i = 0; i < payload.length; i += chunkSize) {
@@ -1487,7 +1524,7 @@ async function send() {
                 await writeBleReliable(writeChar, enc.encode(chunk));
                 await delay(20);
             }
-            await writeBleReliable(writeChar, enc.encode('BKHN_END'));
+            await writeBleReliable(writeChar, enc.encode('BKHN_END;' + encodedBytes.length));
         }
         sendState.innerHTML = 'Đã lưu cấu hình thành công!';
         setTimeout(() => { sendState.innerHTML = ''; }, 3000);
