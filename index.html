@@ -1119,6 +1119,24 @@
                 <input type="text" id="configOutput" class="raw-box" readonly>
             </div>
         </div>
+
+        <!-- Nhóm 6: Cập nhật Firmware không dây qua Wi-Fi (OTA Dual-Slot) -->
+        <div class="card" id="otaCard">
+            <h2>6. Cập nhật Firmware không dây qua Wi-Fi (OTA)</h2>
+            <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
+                Vào chế độ Wi-Fi trên HUD (<b style="color:#38bdf8;">http://192.168.4.1</b>) để chọn file <code style="color:#a7f3d0;">.bin</code> và nạp trực tiếp trên xe không cần tháo cáp USB. Hệ thống tự kiểm tra đúng chip ESP32 / ESP32-S3 để chống nạp nhầm.
+            </p>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <input type="file" id="otaFileInput" accept=".bin" style="display:none;" onchange="startWifiOtaUpload(this)">
+                <button type="button" class="secondary" id="otaUploadBtn" onclick="document.getElementById('otaFileInput').click()">📡 Chọn file Firmware (.bin) &amp; Nạp Wi-Fi OTA</button>
+                <span id="otaStatusText" style="font-size:0.88rem; font-weight:600; color:#38bdf8;"></span>
+            </div>
+            <div id="otaProgressWrap" style="display:none; margin-top:12px;">
+                <div style="height:10px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                    <div id="otaProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1521,13 +1539,21 @@ if (isSimMode) {
     connectButton.style.display = 'none';
     if (startWifiBtn) startWifiBtn.style.display = 'none';
     exitWifiButton.style.display = 'inline-block';
-    document.getElementById('subtitleNote').textContent = 'Đang kết nối trực tiếp qua Wi-Fi HUD (Safari / Chrome) • Không cần app trung gian';
+    document.getElementById('subtitleNote').textContent = 'Đang kết nối trực tiếp qua Wi-Fi HUD (Safari / Chrome) • Hỗ trợ cấu hình & nạp Firmware OTA';
     bleStateContainer.innerHTML = 'Đã kết nối Wi-Fi (192.168.4.1)';
     bleStateContainer.classList.add('connected');
     fetch('/api/config').then(r => r.text()).then(txt => {
         if (txt && txt.startsWith('BKHN;')) {
             defaultConfig = txt.trim();
             parseData();
+        }
+    }).catch(() => {});
+    fetch('/api/info').then(r => r.json()).then(info => {
+        window.__hudOtaInfo = info;
+        const el = document.getElementById('otaBoardInfo');
+        if (el && info && info.board) {
+            const mb = info.ota_max ? (info.ota_max / (1024 * 1024)).toFixed(2) + ' MB' : '—';
+            el.innerHTML = `✅ Đã nhận diện mạch: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Firmware: <b style="color:#a7f3d0;">${info.fw || ''}</b> &nbsp;•&nbsp; Slot OTA: <b>${info.slot || ''}</b> (tối đa <b>${mb}</b>)`;
         }
     }).catch(() => {});
 } else if (!navigator.bluetooth) {
@@ -1553,6 +1579,71 @@ transferFileButton.addEventListener('click', () => {
     };
     input.click();
 });
+
+function startWifiOtaUpload(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    inputEl.value = '';
+    if (!file) return;
+    const statusEl = document.getElementById('otaStatusText');
+    const progWrap = document.getElementById('otaProgressWrap');
+    const progBar  = document.getElementById('otaProgressBar');
+    const btn      = document.getElementById('otaUploadBtn');
+
+    if (!isWifiPortal) {
+        statusEl.style.color = '#fbbf24';
+        statusEl.textContent = '⚠️ Chỉ nạp OTA khi đang kết nối Wi-Fi HUD (http://192.168.4.1)!';
+        return;
+    }
+    if (!file.name.toLowerCase().endsWith('.bin')) {
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = '❌ Vui lòng chọn đúng file firmware đuôi .bin!';
+        return;
+    }
+    const info = window.__hudOtaInfo;
+    if (info && info.ota_max && file.size > info.ota_max) {
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = `❌ File quá lớn (${(file.size / 1024).toFixed(0)} KB > giới hạn ${(info.ota_max / 1024).toFixed(0)} KB của mạch này)!`;
+        return;
+    }
+    if (!confirm(`Bắt đầu nạp Firmware "${file.name}" (${(file.size / 1024).toFixed(0)} KB) qua Wi-Fi?\nKhông tắt nguồn xe trong lúc nạp (~15 giây).`)) {
+        return;
+    }
+
+    btn.disabled = true;
+    progWrap.style.display = 'block';
+    progBar.style.width = '0%';
+    statusEl.style.color = '#38bdf8';
+    statusEl.textContent = 'Đang nạp Firmware OTA... 0%';
+
+    const fd = new FormData();
+    fd.append('firmware', file, file.name);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/ota', true);
+    xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+            const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+            progBar.style.width = pct + '%';
+            statusEl.textContent = pct < 100 ? `Đang nạp Firmware OTA... ${pct}%` : 'Đang xác thực & ghi Flash...';
+        }
+    };
+    xhr.onload = () => {
+        btn.disabled = false;
+        if (xhr.status === 200) {
+            progBar.style.width = '100%';
+            statusEl.style.color = '#22c55e';
+            statusEl.textContent = '✅ Nạp OTA thành công! HUD đang tự khởi động lại sang bản mới...';
+        } else {
+            statusEl.style.color = '#ef4444';
+            statusEl.textContent = '❌ Lỗi OTA: ' + (xhr.responseText || ('HTTP ' + xhr.status));
+        }
+    };
+    xhr.onerror = () => {
+        btn.disabled = false;
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = '❌ Mất kết nối Wi-Fi khi nạp (HUD vẫn an toàn ở bản cũ).';
+    };
+    xhr.send(fd);
+}
 
 function onDisconnected() {
     bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
