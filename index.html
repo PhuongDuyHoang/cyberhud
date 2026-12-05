@@ -1038,7 +1038,7 @@
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="512" checked onchange="onToggleChipChange(this)"><span>Cảnh báo Dây an toàn đỏ</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="1024" checked onchange="onToggleChipChange(this)"><span>Cảnh báo Cửa mở trên thanh trên</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>🛞 Cảnh báo TPMS lốp non (!)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2048" checked onchange="onToggleChipChange(this)"><span>Đèn báo lỗi động cơ (MIL)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="2048" onchange="onToggleChipChange(this)"><span>Đèn báo lỗi động cơ MIL (mặc định ẩn)</span></label>
                 <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn (tắt = icon cửa mở gọn)</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
             </div>
@@ -1221,7 +1221,7 @@ const CAR_PROFILES = {
       "speed_source": "0",
       "bx7_can_enable": "1",
       "parked_mode": "0",
-      "bx7_ui_mask": 8183,
+      "bx7_ui_mask": 6135,
       "trip_mask": 123
     }
   },
@@ -1627,7 +1627,7 @@ const CAR_PROFILES = {
       "speed_source": "0",
       "bx7_can_enable": "1",
       "parked_mode": "0",
-      "bx7_ui_mask": 8183,
+      "bx7_ui_mask": 6135,
       "trip_mask": 123
     }
   }
@@ -1643,7 +1643,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=8183;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=6135;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
     }
 
     static normalizeViText(str) {
@@ -1698,7 +1698,7 @@ class ConfigModel {
             fields: {},
             obdScale: 1000, obdOff: 0, obdLut: [],
             gpsScale: 1000, gpsOff: 0, gpsLut: [],
-            bx7UiMask: 8183,
+            bx7UiMask: 6135,
             driveLeftMask: 15,
             tripMask: 123,
             tripOrder: ConfigModel.DEFAULT_TRIP_ORDER,
@@ -2114,7 +2114,7 @@ class TripGridController {
     applyBitmask(selector, mask) {
         const isDriveLeft = (selector === '.drive-left-bit');
         const isBx7Ui = (selector === '.bx7-ui-bit');
-        if (isBx7Ui && (mask & 4096) === 0) mask |= 0x1FC0;
+        if (isBx7Ui && (mask & 4096) === 0) mask |= 0x17C0;
         let checkedCount = 0;
         document.querySelectorAll(selector).forEach(cb => {
             const bit = parseInt(cb.dataset.bit, 10) || 0;
