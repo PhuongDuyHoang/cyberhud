@@ -1005,6 +1005,25 @@
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>🛞 Áp suất 4 lốp TPMS (bar)</span></label>
             </div>
 
+            <div class="chip-group-title" style="margin-top:16px;">
+                <span>Thông số cột trái khi ĐANG LÁI XE (<b id="driveLeftCount" style="color:#38bdf8;">4</b> dòng • Mỗi chỉ số 1 dòng riêng, tắt bớt chữ &amp; biển tự phóng to)</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(0)">Tắt hết</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(12)">Chỉ xăng (2 dòng)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(13)">Bỏ ắc quy (3 dòng)</button>
+                    <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(15)">Đầy đủ (4 dòng ★)</button>
+                </div>
+            </div>
+            <div class="chip-grid" id="driveLeftChipGrid">
+                <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🌡️ Nhiệt nước (°C)</span></label>
+                <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>⚡ Điện áp ắc quy (V)</span></label>
+                <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
+                <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>⛽ Mức bình xăng (%)</span></label>
+            </div>
+
             <div class="chip-group-title" style="margin-top:18px;">
                 <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô • Kéo thả hoặc bấm ◀ ▶ để xếp thứ tự hiển thị)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1093,7 +1112,7 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;trip_mask=123;trip_order=0123456789AB';
+let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
 
 const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
 if (isSimMode) {
@@ -1902,11 +1921,17 @@ function applyTripPreset(mask) {
     updateConfig();
 }
 
+function applyDriveLeftPreset(mask) {
+    applyBitmaskToChips('.drive-left-bit', mask);
+    updateConfig();
+}
+
 function parseData() {
     configOutput.value = defaultConfig;
     let obdScale = 1000, obdOff = 0, parsedObdLut = [];
     let gpsScale = 1000, gpsOff = 0, parsedGpsLut = [];
-    let bx7UiMask = 63;
+    let bx7UiMask = 55;
+    let driveLeftMask = 15;
     let tripMask  = 123;
     let tripOrder = DEFAULT_TRIP_ORDER;
     let explicitCarProfile = '';
@@ -1922,6 +1947,7 @@ function parseData() {
         if (k === 'gps_speed_offset') { gpsOff = parseInt(v, 10) || 0; return; }
         if (k === 'gps_lut') { parsedGpsLut = parseLutStr(v); return; }
         if (k === 'bx7_ui_mask') { const n = parseInt(v, 10); if (!isNaN(n)) bx7UiMask = n; return; }
+        if (k === 'drive_left_mask') { const n = parseInt(v, 10); if (!isNaN(n)) driveLeftMask = n; return; }
         if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) tripMask = n; return; }
         if (k === 'trip_order') { tripOrder = v; return; }
         if (k === 'raw_obd_speed') return;
@@ -1945,6 +1971,7 @@ function parseData() {
 
     applyTripOrderHex(tripOrder);
     applyBitmaskToChips('.bx7-ui-bit', bx7UiMask);
+    applyBitmaskToChips('.drive-left-bit', driveLeftMask);
     applyBitmaskToChips('.trip-bit', tripMask);
     calibState.obd = { lut: parsedObdLut, scalePct: obdScale / 10.0, offsetKmh: obdOff / 10.0 };
     calibState.gps = { lut: parsedGpsLut, scalePct: gpsScale / 10.0, offsetKmh: gpsOff / 10.0 };
@@ -1990,6 +2017,13 @@ function updateConfig() {
         respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
 
     const bx7UiMask = readBitmaskFromChips('.bx7-ui-bit');
+    const driveLeftMask = readBitmaskFromChips('.drive-left-bit');
+    const driveLeftCountEl = document.getElementById('driveLeftCount');
+    if (driveLeftCountEl) {
+        let dc = 0;
+        document.querySelectorAll('.drive-left-bit').forEach(cb => { if (cb.checked) dc++; });
+        driveLeftCountEl.textContent = String(dc);
+    }
     const tripMask  = readBitmaskFromChips('.trip-bit');
     const tripOrder = readTripOrderHex();
     const activeLabels = [];
@@ -2060,6 +2094,7 @@ function updateConfig() {
         + ';bx7_can_enable=' + document.getElementById('bx7_can_enable').value
         + ';parked_mode=' + document.getElementById('parked_mode').value
         + ';bx7_ui_mask=' + bx7UiMask
+        + ';drive_left_mask=' + driveLeftMask
         + ';trip_mask=' + tripMask
         + ';trip_order=' + tripOrder;
     configOutput.value = str;
@@ -2102,6 +2137,7 @@ function updateConfig() {
                     bx7_can_enable: parseInt(document.getElementById('bx7_can_enable').value, 10) || 0,
                     parked_mode: parseInt(document.getElementById('parked_mode').value, 10) || 0,
                     bx7_ui_mask: bx7UiMask,
+                    drive_left_mask: driveLeftMask,
                     trip_mask: tripMask,
                     trip_order: tripOrder
                 }
@@ -2321,7 +2357,7 @@ if (isSimMode) {
             selectCarProfile(d.car, true);
         } else if (d.type === 'CYBERHUD_SIM_RESET') {
             try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
-            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;trip_mask=123;trip_order=0123456789AB';
+            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
             parseData();
             sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
             setTimeout(() => { sendState.innerHTML = ''; }, 2400);
