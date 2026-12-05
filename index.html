@@ -1179,13 +1179,14 @@ const CAR_PROFILES = {
     "tag": "✓ CAN Full",
     "tagClass": "",
     "engineCc": 1499,
-    "sub": "Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc Turbo",
-    "keywords": "baic beijing x7 1.5t turbo tau trung quoc can tpms",
+    "sub": "Full Dynamic CAN (0x4A0/3E0/545/33F/332/328/540/660/6F1) + OBD2 • 1499cc Turbo",
+    "keywords": "baic beijing x7 1.5t turbo tau trung quoc can tpms acc iacc autohold",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "canProfile": "CANPROF;v=1;car=beijing_x7;probe=4A0;s=4A0:0:75:1,3E0:1:85:1,33F:1:85:1,332:1:85:1,545:2:85:1,328:2:85:1,660:3:140:1,540:3:680:1,6F1:3:1150:1;r=tl:4A0:0:b:0:01,tr:4A0:0:b:0:02,bk:4A0:0:b:0:20,tlp:4A0:0:b:2:40,trp:4A0:0:b:2:20,fr:4A0:0:b:2:10,ff:4A0:0:b:2:08,dm:4A0:0:u8:3:3F:0:0,pos:4A0:0:b:4:03,lb:4A0:0:b:5:01,hb:4A0:0:b:5:02,hz:4A0:0:b:5:04,gr:3E0:0:e:2:01=P|02=R|03=N|04=D|0D=S,gn:3E0:0:rng8:1:05:0B:-4,drv:3E0:0:e:3:00=0|04=1|40=2,gr:211:0:e:2:01=P|02=R|03=N|04=D|0D=S,epb:328:1:b:2:40,sb:545:1:b:0:08,ahw:545:1:b:1:20,aha:545:1:b:0:04,cc:33F:1:neq:1:FF:03,ccw:33F:1:eq:1:FF:02,ccs:33F:1:u8:0:FF:0:0,ccb:33F:1:u8:2:38:3:0,as:332:1:b2:1:08:5:08,odo:660:0:u24:2,tpms:540:0:tpms4:0:1:5:-40,rng:6F1:0:bf:3:4:4:3FF,avg:6F1:0:u8:2:FF:0:0,spd:555:1:u16:1",
     "caps": [
       {
-        "text": "✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · Xăng",
+        "text": "✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · MIL 0101",
         "on": true
       },
       {
@@ -1193,19 +1194,19 @@ const CAR_PROFILES = {
         "on": true
       },
       {
-        "text": "✓ CAN 0x211 Cần số P/R/N/D",
+        "text": "✓ CAN 0x3E0 Cần số D1..D7/S · ECO/NORMAL/SPORT",
         "on": true
       },
       {
-        "text": "✓ CAN 0x328 Phanh tay (P)",
+        "text": "✓ CAN 0x545 Dây an toàn · Auto Hold (A) Trắng/Xanh",
         "on": true
       },
       {
-        "text": "✓ CAN 0x540 TPMS 4 lốp",
+        "text": "✓ CAN 0x33F/0x332 Cruise ACC SET · 1–4 Vạch · Tự đánh lái IACC",
         "on": true
       },
       {
-        "text": "✓ CAN 0x660/6F1 ODO & Tầm đi",
+        "text": "✓ CAN 0x328 Phanh tay (P) · 0x540 TPMS · 0x660/6F1 ODO & Tầm đi",
         "on": true
       }
     ],
@@ -1231,6 +1232,7 @@ const CAR_PROFILES = {
     "keywords": "obd2 pho thong chung moi hang xe xang dau generic standard",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1271,6 +1273,7 @@ const CAR_PROFILES = {
     "keywords": "toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1311,6 +1314,7 @@ const CAR_PROFILES = {
     "keywords": "mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1351,6 +1355,7 @@ const CAR_PROFILES = {
     "keywords": "hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1391,6 +1396,7 @@ const CAR_PROFILES = {
     "keywords": "honda crv cr-v city civic hrv hr-v brv br-v accord turbo",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1431,6 +1437,7 @@ const CAR_PROFILES = {
     "keywords": "ford territory everest ranger raptor ecoboost",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1471,6 +1478,7 @@ const CAR_PROFILES = {
     "keywords": "mitsubishi xpander xforce outlander triton attrage pajero",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1511,6 +1519,7 @@ const CAR_PROFILES = {
     "keywords": "mg zs hs rx5 mg5 g50 saic",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
@@ -1551,6 +1560,7 @@ const CAR_PROFILES = {
     "keywords": "vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd",
     "supportsBx7Can": false,
     "supportsObd": false,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)",
@@ -1591,6 +1601,7 @@ const CAR_PROFILES = {
     "keywords": "custom can mo rong ky thuat tuy chinh dev",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "canProfile": "",
     "caps": [
       {
         "text": "✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng",
@@ -2452,6 +2463,25 @@ class BleTransport {
         }
     }
 
+    async saveCanProfile(profileStr) {
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        const enc = new TextEncoder();
+        const payload = (profileStr && profileStr.startsWith('CANPROF;')) ? profileStr : 'CANPROF;CLEAR';
+        const encodedBytes = enc.encode(payload);
+        if (encodedBytes.length <= 90) {
+            await this.writeReliable(writeChar, encodedBytes);
+        } else {
+            const chunkSize = 76;
+            for (let i = 0; i < payload.length; i += chunkSize) {
+                const chunk = 'CANPROF_CHUNK;' + payload.slice(i, i + chunkSize);
+                await this.writeReliable(writeChar, enc.encode(chunk));
+                await BleTransport.delay(20);
+            }
+            await this.writeReliable(writeChar, enc.encode('CANPROF_END;' + encodedBytes.length));
+        }
+    }
+
     async triggerWifiPortal() {
         const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
         const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
@@ -2490,6 +2520,16 @@ class WifiOtaClient {
 
     async saveConfig(payload) {
         const res = await fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: payload,
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    async saveCanProfile(profileStr) {
+        const payload = (profileStr && profileStr.startsWith('CANPROF;')) ? profileStr : 'CANPROF;CLEAR';
+        const res = await fetch('/api/can_profile', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
             body: payload,
@@ -2854,11 +2894,16 @@ class CyberHudApp {
             setTimeout(() => { this.sendState.innerHTML = ''; }, 2600);
             return;
         }
+        const carObj = this.carCtrl.getActiveProfile();
+        const canProf = (carObj && carObj.canProfile) ? carObj.canProfile : '';
         if (this.isWifiPortal) {
             try {
                 await this.wifi.saveConfig(payload);
-                this.sendState.innerHTML = 'Đã lưu vào HUD qua Wi-Fi!';
-                setTimeout(() => { this.sendState.innerHTML = ''; }, 3000);
+                await this.wifi.saveCanProfile(canProf);
+                this.sendState.innerHTML = canProf
+                    ? `Đã lưu cấu hình + Profile CAN (${carObj.shortName}) qua Wi-Fi!`
+                    : 'Đã lưu vào HUD qua Wi-Fi!';
+                setTimeout(() => { this.sendState.innerHTML = ''; }, 3200);
             } catch (e) {
                 alert('Lỗi lưu qua Wi-Fi: ' + e.message);
             }
@@ -2871,8 +2916,15 @@ class CyberHudApp {
         try {
             this.sendState.innerHTML = 'Đang gửi cấu hình...';
             await this.ble.saveConfig(payload);
-            this.sendState.innerHTML = 'Đã lưu cấu hình thành công!';
-            setTimeout(() => { this.sendState.innerHTML = ''; }, 3000);
+            if (canProf) {
+                this.sendState.innerHTML = `Đang nạp Profile CAN (${carObj.shortName}) không cần up ROM...`;
+                await this.ble.saveCanProfile(canProf);
+                this.sendState.innerHTML = `✓ Đã lưu cấu hình + Profile CAN (${carObj.shortName}) thành công!`;
+            } else {
+                await this.ble.saveCanProfile('');
+                this.sendState.innerHTML = '✓ Đã lưu cấu hình thành công!';
+            }
+            setTimeout(() => { this.sendState.innerHTML = ''; }, 3200);
         } catch (e) {
             this.sendState.innerHTML = 'Lỗi lưu BLE: ' + (e.message || e);
             alert('Không gửi được cấu hình qua Bluetooth (' + (e.message || e) + '). Hãy bấm Kết nối BLE lại rồi thử lại!');
