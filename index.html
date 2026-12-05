@@ -681,10 +681,10 @@
                         <option value="3">3 — HUD Siêu tối giản (Số siêu to + giới hạn, ẩn icon khi kết nối)</option>
                         <option value="4">4 — HUD Toàn màn hình (Chỉ số tốc độ to kịch trần)</option>
                         <option value="5">5 — Vietmap Tốc độ siêu to kéo dài (Thông báo chạy dưới biển phải)</option>
-                        <option value="6">6 — ★ OEM 1: BMW M-HUD Pro (Tua máy vát chéo + Turbo + Vietmap + OBD2)</option>
-                        <option value="7">7 — ★ OEM 2: Mercedes MBUX AR (Cung cong RPM/Boost nổi + Thẻ AR Vietmap)</option>
-                        <option value="8">8 — ★ OEM 3: Audi RS / Porsche GT (Tua máy ngang + Shift Light + Hộp số GT)</option>
-                        <option value="9">9 — ★ OEM 4: Lexus / Lixiang Siêu Nét (Tối ưu kính ×2 &amp; nắng gắt VN)</option>
+                        <option value="6">6 — ★ OEM X7 Chuẩn (Vòng tua cố định dưới + 3 cột khoa học + Icon cửa mở)</option>
+                        <option value="7">7 — ★ OEM Mercedes MBUX (Tốc độ trung tâm + Cung AR + Vòng tua cố định dưới)</option>
+                        <option value="8">8 — ★ OEM Lexus / Lixiang Siêu Nét (Số cực lớn kính ×2 + Vòng tua cố định dưới)</option>
+                        <option value="9">9 — ★ OEM BMW M-Sport (Vòng tua vát chéo trên + Dải OBD2 dưới)</option>
                     </select>
                 </div>
 
@@ -864,7 +864,7 @@
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>Cần số P / R / N / D</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>Cụm Đèn + Đèn gầm</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>Hình mô phỏng xe SUV</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn (tắt = icon cửa mở gọn)</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>🛞 Áp suất 4 lốp TPMS (bar)</span></label>
             </div>
@@ -957,13 +957,13 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123;trip_order=0123456789AB';
+let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;trip_mask=123;trip_order=0123456789AB';
 
 const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
 if (isSimMode) {
     defaultConfig = defaultConfig.replace(';screen=1;', ';screen=6;');
 }
-const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v1';
+const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v2';
 const isWifiPortal = !isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
 const connectButton = document.getElementById('connectBleButton');
 const exitWifiButton = document.getElementById('exitWifiButton');
@@ -992,7 +992,7 @@ const CAR_PROFILES = {
             { text: '✓ CAN 0x540 TPMS 4 lốp', on: true },
             { text: '✓ CAN 0x660/6F1 ODO & Tầm đi', on: true },
         ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 63, trip_mask: 123 }
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
     },
     generic_obd2: {
         shortName: 'OBD2 Phổ thông',
@@ -1033,7 +1033,7 @@ const CAR_PROFILES = {
             { text: '✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT', on: true },
             { text: '✓ Sẵn sàng mở rộng Mazda / Hyundai-Kia / Toyota TNGA', on: true },
         ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 63, trip_mask: 123 }
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
     }
 };
 
@@ -1668,7 +1668,7 @@ function updateConfig() {
         else cols = showCar ? 2 : 3;
         const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
         const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
-        const carText = showCar ? 'Cột trái: Xe SUV + cửa/đèn' : 'Tắt xe SUV → Bảng giãn 100% ngang';
+        const carText = showCar ? 'Cột trái: Xe SUV lớn + cửa/đèn' : 'Kiểu OEM gọn (không hình xe — hiện icon cửa mở khi hở cửa) → Bảng giãn 100% ngang';
         if (tripCount > 0) {
             const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
             layoutPrev.innerHTML =
@@ -1960,7 +1960,7 @@ if (isSimMode) {
             selectCarProfile(d.car, true);
         } else if (d.type === 'CYBERHUD_SIM_RESET') {
             try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
-            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123;trip_order=0123456789AB';
+            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;trip_mask=123;trip_order=0123456789AB';
             parseData();
             sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
             setTimeout(() => { sendState.innerHTML = ''; }, 2400);
