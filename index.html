@@ -493,16 +493,119 @@
             flex-shrink: 0;
         }
         .cselect-opt.active .check { opacity: 1; }
+        /* Vehicle Profile Cards (Card 0) */
+        .car-pill-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (max-width: 720px) {
+            .car-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        .car-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 13px 15px;
+            border-radius: 13px;
+            background: #0a101d;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+        }
+        .car-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: #0d1628;
+        }
+        .car-card.active {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(6, 182, 212, 0.08));
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) inset, 0 8px 22px rgba(14, 165, 233, 0.16);
+        }
+        .car-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .car-card-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .car-card-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.14);
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+        .car-card.active .car-card-tag {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+        .car-card-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+        .car-cap-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .car-cap-pill {
+            font-size: 0.76rem;
+            padding: 4px 9px;
+            border-radius: 7px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #bae6fd;
+            font-weight: 500;
+        }
+        .car-cap-pill.off {
+            border-color: rgba(148, 163, 184, 0.16);
+            color: #64748b;
+            text-decoration: line-through;
+        }
+        .x7-only-dim {
+            opacity: 0.45;
+            filter: grayscale(0.4);
+            transition: opacity 0.2s ease;
+        }
+        body.sim-embed {
+            padding: 14px 16px 86px;
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="header">
         <div>
-            <h1>CyberHUD Studio — Beijing X7 Edition</h1>
+            <h1 id="mainTitle">CyberHUD Studio — Multi-Car &amp; Beijing X7</h1>
             <div id="subtitleNote" class="note">Điều khiển không dây qua Web Bluetooth &amp; Wi-Fi Safari • Áp dụng tức thì</div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="activeCarBadge" class="car-pill-header">🚗 Beijing X7</span>
             <span id="bleState" class="status-badge">Không kết nối</span>
             <button id="connectBleButton">Kết nối BLE</button>
             <button id="startWifiBtn" type="button" class="secondary" style="border-color:rgba(56,189,248,0.5); color:#38bdf8;" onclick="triggerWifiPortal()">Bật Wi-Fi</button>
@@ -515,6 +618,46 @@
     </div>
 
     <div id="configBlock">
+        <!-- Nhóm 0: Chọn Dòng Xe & Hồ sơ OBD2 / CAN -->
+        <div class="card" id="carProfileCard">
+            <h2>0. Chọn Dòng Xe &amp; Hồ sơ OBD2 / CAN (Tự nhận diện khi kết nối HUD)</h2>
+            <div class="note" style="margin-bottom:13px;">
+                Khi kết nối HUD đã cài sẵn (vd <b>Beijing X7</b>), web sẽ <b>tự động sáng đúng xe đó và giữ nguyên 100% thông số bạn đã lưu</b>. Chỉ khi lắp sang xe khác, bạn bấm chọn xe tương ứng bên dưới để nạp đúng giao thức OBD2/CAN (không làm mất bảng 32 mốc LUT).
+            </div>
+            <input type="hidden" id="car_profile" value="beijing_x7">
+            <div class="car-grid" id="carProfileGrid">
+                <div class="car-card active" data-car="beijing_x7" onclick="selectCarProfile('beijing_x7', true)">
+                    <div class="car-card-top">
+                        <span class="car-card-title">🚙 BAIC Beijing X7 (1.5T)</span>
+                        <span class="car-card-tag">✓ Đang chọn</span>
+                    </div>
+                    <div class="car-card-desc">Full CAN riêng X7 + OBD2: Cần số P/R/N/D, Xi-nhan, Đèn/Gầm, Phanh tay (P), 6 Cửa, TPMS 4 lốp, ODO 0x660, Tầm đi 0x6F1, Turbo Boost.</div>
+                </div>
+                <div class="car-card" data-car="generic_obd2" onclick="selectCarProfile('generic_obd2', true)">
+                    <div class="car-card-top">
+                        <span class="car-card-title">🚘 Xe Phổ thông OBD2 Quốc tế</span>
+                        <span class="car-card-tag">OBD2 chuẩn</span>
+                    </div>
+                    <div class="car-card-desc">Toyota, Honda, Mazda, Kia, Hyundai, Ford, Mitsubishi, Suzuki... Đọc chuẩn Mode 01 (Tốc độ, RPM, Nước, Volt, Xăng %, Turbo, L/100km), tự tắt CAN riêng X7.</div>
+                </div>
+                <div class="car-card" data-car="vietmap_only" onclick="selectCarProfile('vietmap_only', true)">
+                    <div class="car-card-top">
+                        <span class="car-card-title">⚡ Thuần Vietmap Live (Xe điện / No-OBD)</span>
+                        <span class="car-card-tag">Chỉ BLE GPS</span>
+                    </div>
+                    <div class="car-card-desc">Dành cho VinFast VF3/VF5/VF8 hoặc xe không cắm OBD2: Tắt quét OBD2 cho mượt, dùng tốc độ GPS Vietmap + Biển báo + Camera phạt nguội.</div>
+                </div>
+                <div class="car-card" data-car="custom_can" onclick="selectCarProfile('custom_can', true)">
+                    <div class="car-card-top">
+                        <span class="car-card-title">🛠️ Hồ sơ Mở rộng / Tùy chỉnh CAN</span>
+                        <span class="car-card-tag">Chuyên sâu</span>
+                    </div>
+                    <div class="car-card-desc">Mở toàn bộ tuỳ chọn OBD2 + CAN để cấu hình thủ công hoặc chuẩn bị mở rộng CAN riêng cho Mazda SkyActiv / Hyundai-Kia / Toyota TNGA.</div>
+                </div>
+            </div>
+            <div id="carProfileSummary" class="car-cap-list"></div>
+        </div>
+
         <!-- Nhóm 1: Cấu hình gốc CyberHUD -->
         <div class="card">
             <h2>1. Hiển thị & Quang học HUD (Tương thích Firmware gốc & mới)</h2>
@@ -532,12 +675,16 @@
                 <div class="field">
                     <label for="screen">Bố cục màn hình chính</label>
                     <select id="screen" onchange="updateConfig()">
-                        <option value="0">0 — Biển tốc độ giới hạn ở giữa</option>
-                        <option value="1">1 — Tốc độ xe hiện tại ở giữa</option>
+                        <option value="0">0 — Vietmap cổ điển: Biển tốc độ giới hạn ở giữa</option>
+                        <option value="1">1 — Vietmap cổ điển: Tốc độ xe hiện tại ở giữa</option>
                         <option value="2">2 — HUD Tối giản (Số siêu to + Giới hạn chữ + OBD/Giờ/BT)</option>
-                        <option value="3">3 — HUD Siêu tối giản (Tự ẩn OBD/BT khi đã kết nối, chỉ hiện số siêu to + giới hạn)</option>
-                        <option value="4">4 — HUD Toàn màn hình (Chỉ số tốc độ to kịch trần, bỏ luôn giới hạn)</option>
-                        <option value="5">5 — Vietmap Tốc độ siêu to kéo dài (Thông báo chạy gọn dưới biển phải)</option>
+                        <option value="3">3 — HUD Siêu tối giản (Số siêu to + giới hạn, ẩn icon khi kết nối)</option>
+                        <option value="4">4 — HUD Toàn màn hình (Chỉ số tốc độ to kịch trần)</option>
+                        <option value="5">5 — Vietmap Tốc độ siêu to kéo dài (Thông báo chạy dưới biển phải)</option>
+                        <option value="6">6 — ★ OEM 1: BMW M-HUD Pro (Tua máy vát chéo + Turbo + Vietmap + OBD2)</option>
+                        <option value="7">7 — ★ OEM 2: Mercedes MBUX AR (Cung cong RPM/Boost nổi + Thẻ AR Vietmap)</option>
+                        <option value="8">8 — ★ OEM 3: Audi RS / Porsche GT (Tua máy ngang + Shift Light + Hộp số GT)</option>
+                        <option value="9">9 — ★ OEM 4: Lexus / Lixiang Siêu Nét (Tối ưu kính ×2 &amp; nắng gắt VN)</option>
                     </select>
                 </div>
 
@@ -645,7 +792,7 @@
 
         <!-- Nhóm 2.5: Hiệu chuẩn sai số tốc độ OBD2 & GPS Vietmap (Đa điểm LUT + Công thức) -->
         <div class="card">
-            <h2>3. Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (Beijing X7)</h2>
+            <h2 id="calibCardTitle">3. Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (Beijing X7)</h2>
             <div style="display:flex; gap:8px; margin-bottom:14px; background:#0a101d; padding:5px; border-radius:12px; border:1px solid var(--border); width:fit-content; max-width:100%; flex-wrap:wrap;">
                 <button type="button" id="tabBtnObd" onclick="switchCalibTab('obd')" style="padding:8px 14px; font-size:0.86rem; border-radius:9px;">
                     OBD2 (Chính) <span id="tabObdCount" style="opacity:0.85; font-size:0.8rem;">(0 mốc)</span>
@@ -693,8 +840,8 @@
         </div>
 
         <!-- Nhóm 4: Bố cục Beijing X7 & Thông số Dừng xe (Tùy biến linh động) -->
-        <div class="card">
-            <h2>4. Bố cục Beijing X7 &amp; Thông số Hành trình (Tùy biến linh động)</h2>
+        <div class="card" id="bx7SectionCard">
+            <h2 id="bx7SectionTitle">4. Bố cục Xe &amp; Thông số Hành trình (Tùy biến linh động)</h2>
             <div class="note" style="margin-bottom:14px;">
                 Thanh trên cùng cố định cho cả lúc <b>Vào số P / N</b> lẫn <b>Đang chạy Vietmap (D / R)</b>: Xi-nhan ở 2 góc ngoài + nhấp nháy ngay trên hình xe SUV, Cần số &amp; Đèn ở hai bên, Đồng hồ ở giữa. Logo <b>Bluetooth</b> &amp; <b>OBD2</b> chỉ hiện khi <i>chưa kết nối</i> và tự ẩn ngay khi kết nối thành công. Tắt ô nào, các ô còn lại tự phóng to giãn đều đồng bộ cỡ chữ!
             </div>
@@ -810,9 +957,14 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;obd_scan_duration=5;night_brightness=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123';
+let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123;trip_order=0123456789AB';
 
-const isWifiPortal = (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
+const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
+if (isSimMode) {
+    defaultConfig = defaultConfig.replace(';screen=1;', ';screen=6;');
+}
+const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v1';
+const isWifiPortal = !isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
 const connectButton = document.getElementById('connectBleButton');
 const exitWifiButton = document.getElementById('exitWifiButton');
 const startWifiBtn = document.getElementById('startWifiBtn');
@@ -824,7 +976,150 @@ const configBlock = document.getElementById('configBlock');
 const configOutput = document.getElementById('configOutput');
 const sendState = document.getElementById('sendState');
 
-if (isWifiPortal) {
+// Multi-Car Profile Definitions (OBD2 + CAN Capabilities & Safe Presets)
+const CAR_PROFILES = {
+    beijing_x7: {
+        shortName: 'Beijing X7',
+        badge: '🚙 Beijing X7',
+        fullTitle: 'BAIC Beijing X7 (1.5T CAN + TPMS)',
+        supportsBx7Can: true,
+        supportsObd: true,
+        caps: [
+            { text: '✓ OBD2 Speed · RPM · Turbo · Nước · Volt · Xăng', on: true },
+            { text: '✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa', on: true },
+            { text: '✓ CAN 0x211 Cần số P/R/N/D', on: true },
+            { text: '✓ CAN 0x328 Phanh tay (P)', on: true },
+            { text: '✓ CAN 0x540 TPMS 4 lốp', on: true },
+            { text: '✓ CAN 0x660/6F1 ODO & Tầm đi', on: true },
+        ],
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 63, trip_mask: 123 }
+    },
+    generic_obd2: {
+        shortName: 'OBD2 Phổ thông',
+        badge: '🚘 OBD2 Quốc tế',
+        fullTitle: 'Xe Phổ thông OBD2 Quốc tế',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: [
+            { text: '✓ OBD2 Mode 01 Speed · RPM · Nước · Volt · Xăng · MAP', on: true },
+            { text: '✓ Trip & Tiêu hao L/100km (Speed-Density)', on: true },
+            { text: '✓ Vietmap Live BLE + 32 mốc LUT', on: true },
+            { text: 'CAN riêng X7 (6 Cửa / Đèn / TPMS 0x540)', on: false },
+        ],
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 127 }
+    },
+    vietmap_only: {
+        shortName: 'Thuần Vietmap',
+        badge: '⚡ Thuần Vietmap',
+        fullTitle: 'Thuần Vietmap Live GPS (Không OBD2)',
+        supportsBx7Can: false,
+        supportsObd: false,
+        caps: [
+            { text: '✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)', on: true },
+            { text: '✓ Bảng hiệu chuẩn 32 mốc GPS', on: true },
+            { text: 'OBD2 Vgate iCar Pro (Đã tắt để tiết kiệm tài nguyên)', on: false },
+            { text: 'CAN thân xe', on: false },
+        ],
+        preset: { obd_scan_duration: '0', speed_source: '1', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 0 }
+    },
+    custom_can: {
+        shortName: 'Tùy chỉnh CAN',
+        badge: '🛠️ Tùy chỉnh CAN',
+        fullTitle: 'Hồ sơ Mở rộng / Kỹ thuật',
+        supportsBx7Can: true,
+        supportsObd: true,
+        caps: [
+            { text: '✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng', on: true },
+            { text: '✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT', on: true },
+            { text: '✓ Sẵn sàng mở rộng Mazda / Hyundai-Kia / Toyota TNGA', on: true },
+        ],
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 63, trip_mask: 123 }
+    }
+};
+
+function getActiveCarProfileKey() {
+    const el = document.getElementById('car_profile');
+    const v = el ? el.value : 'beijing_x7';
+    return CAR_PROFILES[v] ? v : 'beijing_x7';
+}
+
+function refreshCarProfileUI() {
+    const key = getActiveCarProfileKey();
+    const prof = CAR_PROFILES[key];
+    const badgeEl = document.getElementById('activeCarBadge');
+    if (badgeEl) badgeEl.textContent = prof.badge;
+    const calibTitle = document.getElementById('calibCardTitle');
+    if (calibTitle) calibTitle.textContent = '3. Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (' + prof.shortName + ')';
+
+    document.querySelectorAll('#carProfileGrid .car-card').forEach(card => {
+        const isMe = card.dataset.car === key;
+        card.classList.toggle('active', isMe);
+        const tag = card.querySelector('.car-card-tag');
+        if (tag) {
+            if (isMe) tag.textContent = '✓ Đang chọn';
+            else if (card.dataset.car === 'beijing_x7') tag.textContent = 'CAN Full';
+            else if (card.dataset.car === 'generic_obd2') tag.textContent = 'OBD2 chuẩn';
+            else if (card.dataset.car === 'vietmap_only') tag.textContent = 'Chỉ BLE GPS';
+            else tag.textContent = 'Chuyên sâu';
+        }
+    });
+
+    const capEl = document.getElementById('carProfileSummary');
+    if (capEl) {
+        capEl.innerHTML = prof.caps.map(c =>
+            `<span class="car-cap-pill${c.on ? '' : ' off'}">${c.text}</span>`
+        ).join('');
+    }
+
+    // Visually highlight whether Beijing X7 CAN section is relevant to active car
+    const bx7Card = document.getElementById('bx7SectionCard');
+    if (bx7Card) {
+        bx7Card.classList.toggle('x7-only-dim', !prof.supportsBx7Can);
+    }
+}
+
+function selectCarProfile(key, applyPreset) {
+    if (!CAR_PROFILES[key]) return;
+    const el = document.getElementById('car_profile');
+    if (el) el.value = key;
+    if (applyPreset) {
+        const pr = CAR_PROFILES[key].preset;
+        ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode'].forEach(id => {
+            const f = document.getElementById(id);
+            if (f && pr[id] !== undefined) f.value = pr[id];
+        });
+        applyBitmaskToChips('.bx7-ui-bit', pr.bx7_ui_mask);
+        if (key !== 'vietmap_only') {
+            applyBitmaskToChips('.trip-bit', pr.trip_mask);
+        }
+        if (key === 'vietmap_only' && activeCalibTab !== 'gps') {
+            switchCalibTab('gps');
+        } else if (key !== 'vietmap_only' && activeCalibTab === 'gps') {
+            switchCalibTab('obd');
+        }
+        sendState.innerHTML = `Đã nạp cấu hình chuẩn cho ${CAR_PROFILES[key].shortName} (giữ nguyên bảng LUT)!`;
+        setTimeout(() => { if (sendState.innerHTML.includes('Đã nạp cấu hình chuẩn')) sendState.innerHTML = ''; }, 3200);
+    }
+    refreshCarProfileUI();
+    updateConfig();
+}
+
+if (isSimMode) {
+    document.body.classList.add('sim-embed');
+    connectButton.style.display = 'none';
+    if (startWifiBtn) startWifiBtn.style.display = 'none';
+    exitWifiButton.style.display = 'none';
+    document.getElementById('subtitleNote').textContent = 'Chế độ Mô phỏng PC trực tiếp • Mọi thay đổi dưới đây cập nhật ngay lên màn hình HUD phía trên (không cần cắm ESP32)';
+    bleStateContainer.innerHTML = 'Mô phỏng PC (Live Sync)';
+    bleStateContainer.classList.add('connected');
+    sendButton.textContent = 'Lưu cấu hình mô phỏng (áp dụng tức thì)';
+    try {
+        const savedSim = localStorage.getItem(SIM_STORAGE_KEY);
+        if (savedSim && savedSim.startsWith('BKHN;')) {
+            defaultConfig = savedSim;
+        }
+    } catch (e) {}
+} else if (isWifiPortal) {
     connectButton.style.display = 'none';
     if (startWifiBtn) startWifiBtn.style.display = 'none';
     exitWifiButton.style.display = 'inline-block';
@@ -1264,10 +1559,12 @@ function parseData() {
     let bx7UiMask = 63;
     let tripMask  = 123;
     let tripOrder = DEFAULT_TRIP_ORDER;
+    let explicitCarProfile = '';
 
     defaultConfig.split(';').forEach(pair => {
         const [k, v] = pair.split('=');
         if (!k || v === undefined) return;
+        if (k === 'car_profile') { explicitCarProfile = v; return; }
         if (k === 'obd_speed_scale') { obdScale = parseInt(v, 10) || 1000; return; }
         if (k === 'obd_speed_offset') { obdOff = parseInt(v, 10) || 0; return; }
         if (k === 'obd_lut') { parsedObdLut = parseLutStr(v); return; }
@@ -1282,11 +1579,26 @@ function parseData() {
         if (el) el.value = v;
     });
 
+    // Smart auto-detection of vehicle profile from saved HUD config (100% backwards-compatible with existing X7 firmware!)
+    const carEl = document.getElementById('car_profile');
+    if (carEl) {
+        if (explicitCarProfile && CAR_PROFILES[explicitCarProfile]) {
+            carEl.value = explicitCarProfile;
+        } else {
+            const obdDur = parseInt(document.getElementById('obd_scan_duration').value, 10);
+            const bx7On  = parseInt(document.getElementById('bx7_can_enable').value, 10);
+            if (obdDur === 0) carEl.value = 'vietmap_only';
+            else if (bx7On === 1) carEl.value = 'beijing_x7';
+            else carEl.value = 'generic_obd2';
+        }
+    }
+
     applyTripOrderHex(tripOrder);
     applyBitmaskToChips('.bx7-ui-bit', bx7UiMask);
     applyBitmaskToChips('.trip-bit', tripMask);
     calibState.obd = { lut: parsedObdLut, scalePct: obdScale / 10.0, offsetKmh: obdOff / 10.0 };
     calibState.gps = { lut: parsedGpsLut, scalePct: gpsScale / 10.0, offsetKmh: gpsOff / 10.0 };
+    refreshCarProfileUI();
     switchCalibTab(activeCalibTab);
 }
 
@@ -1367,7 +1679,9 @@ function updateConfig() {
         }
     }
 
+    const carProfile = getActiveCarProfileKey();
     let str = 'BKHN'
+        + ';car_profile=' + carProfile
         + ';display_rotation=' + document.getElementById('display_rotation').value
         + ';show_clock=' + document.getElementById('show_clock').value
         + ';led_brightness=' + document.getElementById('led_brightness').value
@@ -1397,6 +1711,45 @@ function updateConfig() {
         + ';trip_order=' + tripOrder;
     configOutput.value = str;
     syncAllCustomSelects();
+
+    // Live broadcast to PC HUD Simulator parent frame when running in ?sim=1 mode
+    if (isSimMode) {
+        try { localStorage.setItem(SIM_STORAGE_KEY, str); } catch (e) {}
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+                type: 'CYBERHUD_SIM_CONFIG',
+                configStr: str,
+                parsed: {
+                    car_profile: carProfile,
+                    display_rotation: parseInt(document.getElementById('display_rotation').value, 10) || 3,
+                    show_clock: parseInt(document.getElementById('show_clock').value, 10) || 0,
+                    led_brightness: parseInt(document.getElementById('led_brightness').value, 10) || 9,
+                    speed_limit_offset: parseInt(document.getElementById('speed_limit_offset').value, 10) || 0,
+                    auto_brightness: parseInt(document.getElementById('auto_brightness').value, 10) || 1,
+                    day_brightness: parseInt(document.getElementById('day_brightness').value, 10) || 9,
+                    night_brightness: parseInt(document.getElementById('night_brightness').value, 10) || 3,
+                    obd_scan_duration: parseInt(document.getElementById('obd_scan_duration').value, 10) || 0,
+                    show_image_holder: parseInt(document.getElementById('show_image_holder').value, 10) || 0,
+                    beep_limit_change: parseInt(document.getElementById('beep_limit_change').value, 10) || 0,
+                    sleep_screen_mode: parseInt(document.getElementById('sleep_screen_mode').value, 10) || 1,
+                    screen: parseInt(document.getElementById('screen').value, 10) || 0,
+                    speed_source: parseInt(document.getElementById('speed_source').value, 10) || 0,
+                    speed_response: respVal,
+                    obd_speed_scale: obdScalePermille,
+                    obd_speed_offset: obdOffsetTenths,
+                    obd_lut: sortedObd,
+                    gps_speed_scale: gpsScalePermille,
+                    gps_speed_offset: gpsOffsetTenths,
+                    gps_lut: sortedGps,
+                    bx7_can_enable: parseInt(document.getElementById('bx7_can_enable').value, 10) || 0,
+                    parked_mode: parseInt(document.getElementById('parked_mode').value, 10) || 0,
+                    bx7_ui_mask: bx7UiMask,
+                    trip_mask: tripMask,
+                    trip_order: tripOrder
+                }
+            }, '*');
+        }
+    }
 }
 
 // Custom Rounded Combobox Engine (keeps native <select> 100% synced)
@@ -1494,6 +1847,12 @@ async function writeBleReliable(writeChar, bytes) {
 async function send() {
     updateConfig();
     const payload = configOutput.value;
+    if (isSimMode) {
+        try { localStorage.setItem(SIM_STORAGE_KEY, payload); } catch (e) {}
+        sendState.innerHTML = '✓ Đã lưu & áp dụng lên Màn hình HUD Mô phỏng!';
+        setTimeout(() => { sendState.innerHTML = ''; }, 2600);
+        return;
+    }
     if (isWifiPortal) {
         try {
             const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
@@ -1587,6 +1946,27 @@ function importBackup() {
 
 // Initialize form & live preview on page load
 parseData();
+
+if (isSimMode) {
+    window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'CYBERHUD_SIM_REQUEST_SYNC') {
+            updateConfig();
+        } else if (d.type === 'CYBERHUD_SIM_SET_SCREEN' && d.screen !== undefined) {
+            const sel = document.getElementById('screen');
+            if (sel) { sel.value = String(d.screen); updateConfig(); }
+        } else if (d.type === 'CYBERHUD_SIM_SET_CAR' && d.car) {
+            selectCarProfile(d.car, true);
+        } else if (d.type === 'CYBERHUD_SIM_RESET') {
+            try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
+            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=63;trip_mask=123;trip_order=0123456789AB';
+            parseData();
+            sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
+            setTimeout(() => { sendState.innerHTML = ''; }, 2400);
+        }
+    });
+}
 
 const delay = ms => new Promise(res => setTimeout(res, ms));
 
