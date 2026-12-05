@@ -1089,6 +1089,19 @@
         <div class="card">
             <h2>5. Tham số Mở rộng &amp; Ảnh khởi động</h2>
             <div class="grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                    <label for="nav_mode">Chỉ đường Google Maps / Apple Maps (Thay thế cột phải khi dẫn đường)</label>
+                    <select id="nav_mode" onchange="updateConfig()">
+                        <option value="0">0 — Tắt chỉ đường ngoài (Chỉ dùng Vietmap Live)</option>
+                        <option value="1" selected>1 — ★ Google Maps Android (App Chronos / BLE Bridge — khuyên dùng)</option>
+                        <option value="2">2 — Google Maps &amp; Apple Maps iPhone (ANCS) + Android (Ghép đôi Bluetooth iPhone)</option>
+                    </select>
+                    <div class="note" style="margin-top:4px; font-size:0.8rem;">
+                        • <b>Android / Màn Android xe:</b> Tải app miễn phí <b>Chronos</b> (CH Play) → kết nối <code>VIETMAP_HUD</code> → bật <b>Navigation</b> → mở Google Maps dẫn đường (hiện nguyên icon mũi tên + khoảng cách + tên đường rẽ).<br>
+                        • <b>iPhone:</b> Chọn mục <b>2</b> → Lưu (HUD tự khởi động lại) → vào <b>Cài đặt → Bluetooth iPhone</b> ghép đôi <code>VIETMAP_HUD</code> &amp; bật <b>Chia sẻ thông báo hệ thống</b> → bắt đầu dẫn đường Google/Apple Maps rồi chuyển về Vietmap Live hoặc khóa màn hình!
+                    </div>
+                </div>
+
                 <div class="field">
                     <label for="show_clock">Hiển thị đồng hồ</label>
                     <select id="show_clock" onchange="updateConfig()">
@@ -1613,7 +1626,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
     }
 
     static normalizeViText(str) {
@@ -2778,7 +2791,8 @@ class CyberHudApp {
             + ';bx7_ui_mask=' + bx7UiMask
             + ';drive_left_mask=' + driveLeftMask
             + ';trip_mask=' + tripMask
-            + ';trip_order=' + tripOrder;
+            + ';trip_order=' + tripOrder
+            + ';nav_mode=' + val('nav_mode');
 
         this.configOutput.value = str;
         this.syncAllCustomSelects();
