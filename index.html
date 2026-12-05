@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CyberHUD Studio — Cấu hình & Nâng cấp HUD</title>
     <style>
-        :root {
+:root {
             --bg: #070b14;
             --card: rgba(17, 25, 40, 0.88);
             --card-solid: #111928;
@@ -729,7 +729,8 @@
         body.sim-embed {
             padding: 14px 16px 86px;
         }
-    </style>
+
+</style>
 </head>
 <body>
 <div class="container">
@@ -1149,936 +1150,724 @@
 </div>
 
 <script>
-const DEVICE_NAME = 'VIETMAP_HUD';
-const SERVICE_UUID = '0000fff0-0000-1000-8000-00805f9b34fb';
-const NOTIF_CHAR_UUID = '0000fff1-0000-1000-8000-00805f9b34fb';
-const WRITE_CHAR_UUID = '0000fff2-0000-1000-8000-00805f9b34fb';
-const FILE_BLOCK_UUID = '0000fff3-0000-1000-8000-00805f9b34fb';
-const DEVICE_INFO_SERVICE_UUID = '0000180a-0000-1000-8000-00805f9b34fb';
-const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
-
-let bleServer = null;
-let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
-
-const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
-if (isSimMode) {
-    defaultConfig = defaultConfig.replace(';screen=1;', ';screen=6;');
-}
-const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v3';
-const isWifiPortal = !isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
-const connectButton = document.getElementById('connectBleButton');
-const exitWifiButton = document.getElementById('exitWifiButton');
-const startWifiBtn = document.getElementById('startWifiBtn');
-const transferFileButton = document.getElementById('transfer-file-button');
-const bleStateContainer = document.getElementById('bleState');
-const percent = document.getElementById('file-transfer-percent');
-const sendButton = document.getElementById('sendButton');
-const configBlock = document.getElementById('configBlock');
-const configOutput = document.getElementById('configOutput');
-const sendState = document.getElementById('sendState');
-
-// Expandable Data-Driven Multi-Car Profile Registry (1 firmware supports ALL cars!)
-const STD_OBD_CAPS = [
-    { text: '✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost', on: true },
-    { text: '✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)', on: true },
-    { text: '✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn', on: true },
-    { text: 'CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)', on: false },
-];
-const STD_OBD_PRESET = { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 127 };
-
+// === Module: vehicle_db.generated.js ===
+// Auto-generated from data/vehicles.json by scripts/build_web_config.py — DO NOT EDIT MANUALLY
 const CAR_PROFILES = {
-    beijing_x7: {
-        group: 'CAN Chuyên sâu (Đã kiểm chứng thực tế)',
-        icon: '🚙',
-        title: 'BAIC Beijing X7 (1.5T)',
-        shortName: 'Beijing X7',
-        badge: '🚙 Beijing X7',
-        tag: '✓ CAN Full',
-        tagClass: '',
-        engineCc: 1499,
-        sub: 'Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc Turbo',
-        keywords: 'baic beijing x7 1.5t turbo tau trung quoc can tpms',
-        supportsBx7Can: true,
-        supportsObd: true,
-        caps: [
-            { text: '✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · Xăng', on: true },
-            { text: '✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa', on: true },
-            { text: '✓ CAN 0x211 Cần số P/R/N/D', on: true },
-            { text: '✓ CAN 0x328 Phanh tay (P)', on: true },
-            { text: '✓ CAN 0x540 TPMS 4 lốp', on: true },
-            { text: '✓ CAN 0x660/6F1 ODO & Tầm đi', on: true },
-        ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '0', bx7_ui_mask: 55, trip_mask: 123 }
-    },
-    generic_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Xe Phổ thông OBD2 (Chung mọi hãng)',
-        shortName: 'OBD2 Phổ thông',
-        badge: '🚘 OBD2 Chung',
-        tag: 'OBD2 chuẩn',
-        tagClass: 'std',
-        engineCc: 1500,
-        sub: 'Chuẩn ISO 15765-4 OBD2 Mode 01 • Tương thích đa số xe xăng/dầu từ 2008+',
-        keywords: 'obd2 pho thong chung moi hang xe xang dau generic standard',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    toyota_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Toyota — Vios / Corolla Cross / Camry / Veloz / Fortuner / Innova',
-        shortName: 'Toyota OBD2',
-        badge: '🚘 Toyota',
-        tag: 'OBD2 · 1.5–2.0L',
-        tagClass: 'std',
-        engineCc: 1496,
-        sub: 'OBD2 Mode 01 chuẩn Toyota (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km)',
-        keywords: 'toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    mazda_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Mazda — CX-5 / Mazda 3 / Mazda 2 / CX-30 / CX-8 (SkyActiv)',
-        shortName: 'Mazda OBD2',
-        badge: '🚘 Mazda',
-        tag: 'OBD2 · SkyActiv',
-        tagClass: 'std',
-        engineCc: 1998,
-        sub: 'OBD2 Mode 01 SkyActiv (2.0L / 1.5L) • Sẵn sàng nâng cấp CAN riêng Mazda',
-        keywords: 'mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    hyundai_kia_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Hyundai / Kia — Tucson / SantaFe / Accent / Creta / Seltos / Carnival',
-        shortName: 'Hyundai / Kia',
-        badge: '🚘 Hyundai/Kia',
-        tag: 'OBD2 · Hàn',
-        tagClass: 'std',
-        engineCc: 1591,
-        sub: 'OBD2 Mode 01 chuẩn Hyundai-Kia • Đọc mượt Speed, RPM, Coolant, Boost/MAP',
-        keywords: 'hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    honda_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Honda — CR-V / City / Civic / HR-V / BR-V',
-        shortName: 'Honda OBD2',
-        badge: '🚘 Honda',
-        tag: 'OBD2 · 1.5T',
-        tagClass: 'std',
-        engineCc: 1498,
-        sub: 'OBD2 Mode 01 chuẩn Honda 1.5L / 1.5T Turbo (Tốc độ, RPM, Turbo Boost, Nước)',
-        keywords: 'honda crv cr-v city civic hrv hr-v brv br-v accord turbo',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    ford_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Ford — Territory / Everest / Ranger',
-        shortName: 'Ford OBD2',
-        badge: '🚘 Ford',
-        tag: 'OBD2 · EcoBoost',
-        tagClass: 'std',
-        engineCc: 1490,
-        sub: 'OBD2 Mode 01 chuẩn Ford (Territory 1.5T / Everest / Ranger 2.0L)',
-        keywords: 'ford territory everest ranger raptor ecoboost',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    mitsubishi_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'Mitsubishi — Xpander / Xforce / Outlander / Triton',
-        shortName: 'Mitsubishi',
-        badge: '🚘 Mitsubishi',
-        tag: 'OBD2 · 1.5L',
-        tagClass: 'std',
-        engineCc: 1499,
-        sub: 'OBD2 Mode 01 chuẩn Mitsubishi (Xpander / Xforce 1.5L / Outlander)',
-        keywords: 'mitsubishi xpander xforce outlander triton attrage pajero',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    mg_obd2: {
-        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
-        icon: '🚘',
-        title: 'MG — ZS / HS / RX5 / MG5 / G50',
-        shortName: 'MG OBD2',
-        badge: '🚘 MG',
-        tag: 'OBD2 · 1.5L/T',
-        tagClass: 'std',
-        engineCc: 1498,
-        sub: 'OBD2 Mode 01 chuẩn SAIC MG (Tốc độ, RPM, Nước, Volt, Boost/MAP)',
-        keywords: 'mg zs hs rx5 mg5 g50 saic',
-        supportsBx7Can: false,
-        supportsObd: true,
-        caps: STD_OBD_CAPS,
-        preset: STD_OBD_PRESET
-    },
-    vietmap_only: {
-        group: 'Xe điện & Thuần Vietmap Live (Không OBD2)',
-        icon: '⚡',
-        title: 'VinFast VF3 / VF5 / VF6 / VF8 / VF9 & Xe không gắn OBD2',
-        shortName: 'Thuần Vietmap',
-        badge: '⚡ Thuần Vietmap',
-        tag: 'Chỉ BLE GPS',
-        tagClass: 'gps',
-        engineCc: 0,
-        sub: 'Tắt quét OBD2 cho siêu mượt • Dùng tốc độ GPS Vietmap + Biển báo + Camera',
-        keywords: 'vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd',
-        supportsBx7Can: false,
-        supportsObd: false,
-        caps: [
-            { text: '✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)', on: true },
-            { text: '✓ Bảng hiệu chuẩn 32 mốc GPS', on: true },
-            { text: 'OBD2 Vgate iCar Pro (Đã tắt)', on: false },
-            { text: 'CAN thân xe', on: false },
-        ],
-        preset: { obd_scan_duration: '0', speed_source: '1', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 0 }
-    },
-    custom_can: {
-        group: 'Kỹ thuật & Mở rộng',
-        icon: '🛠️',
-        title: 'Hồ sơ Mở rộng / Tùy chỉnh chuyên sâu (OBD2 + CAN)',
-        shortName: 'Tùy chỉnh CAN',
-        badge: '🛠️ Tùy chỉnh CAN',
-        tag: 'Chuyên sâu',
-        tagClass: 'std',
-        engineCc: 1500,
-        sub: 'Mở toàn bộ tùy chọn OBD2 + CAN để test hoặc thêm dòng xe CAN mới',
-        keywords: 'custom can mo rong ky thuat tuy chinh dev',
-        supportsBx7Can: true,
-        supportsObd: true,
-        caps: [
-            { text: '✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng', on: true },
-            { text: '✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT', on: true },
-            { text: '✓ Dùng khi thêm hồ sơ CAN mới cho các dòng xe khác', on: true },
-        ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '0', bx7_ui_mask: 55, trip_mask: 123 }
+  "beijing_x7": {
+    "group": "CAN Chuyên sâu (Đã kiểm chứng thực tế)",
+    "icon": "🚙",
+    "title": "BAIC Beijing X7 (1.5T)",
+    "shortName": "Beijing X7",
+    "badge": "🚙 Beijing X7",
+    "tag": "✓ CAN Full",
+    "tagClass": "",
+    "engineCc": 1499,
+    "sub": "Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc Turbo",
+    "keywords": "baic beijing x7 1.5t turbo tau trung quoc can tpms",
+    "supportsBx7Can": true,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · Xăng",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x211 Cần số P/R/N/D",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x328 Phanh tay (P)",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x540 TPMS 4 lốp",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x660/6F1 ODO & Tầm đi",
+        "on": true
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "1",
+      "parked_mode": "0",
+      "bx7_ui_mask": 55,
+      "trip_mask": 123
     }
+  },
+  "generic_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Xe Phổ thông OBD2 (Chung mọi hãng)",
+    "shortName": "OBD2 Phổ thông",
+    "badge": "🚘 OBD2 Chung",
+    "tag": "OBD2 chuẩn",
+    "tagClass": "std",
+    "engineCc": 1500,
+    "sub": "Chuẩn ISO 15765-4 OBD2 Mode 01 • Tương thích đa số xe xăng/dầu từ 2008+",
+    "keywords": "obd2 pho thong chung moi hang xe xang dau generic standard",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "toyota_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Toyota — Vios / Corolla Cross / Camry / Veloz / Fortuner / Innova",
+    "shortName": "Toyota OBD2",
+    "badge": "🚘 Toyota",
+    "tag": "OBD2 · 1.5–2.0L",
+    "tagClass": "std",
+    "engineCc": 1496,
+    "sub": "OBD2 Mode 01 chuẩn Toyota (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km)",
+    "keywords": "toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "mazda_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Mazda — CX-5 / Mazda 3 / Mazda 2 / CX-30 / CX-8 (SkyActiv)",
+    "shortName": "Mazda OBD2",
+    "badge": "🚘 Mazda",
+    "tag": "OBD2 · SkyActiv",
+    "tagClass": "std",
+    "engineCc": 1998,
+    "sub": "OBD2 Mode 01 SkyActiv (2.0L / 1.5L) • Sẵn sàng nâng cấp CAN riêng Mazda",
+    "keywords": "mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "hyundai_kia_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Hyundai / Kia — Tucson / SantaFe / Accent / Creta / Seltos / Carnival",
+    "shortName": "Hyundai / Kia",
+    "badge": "🚘 Hyundai/Kia",
+    "tag": "OBD2 · Hàn",
+    "tagClass": "std",
+    "engineCc": 1591,
+    "sub": "OBD2 Mode 01 chuẩn Hyundai-Kia • Đọc mượt Speed, RPM, Coolant, Boost/MAP",
+    "keywords": "hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "honda_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Honda — CR-V / City / Civic / HR-V / BR-V",
+    "shortName": "Honda OBD2",
+    "badge": "🚘 Honda",
+    "tag": "OBD2 · 1.5T",
+    "tagClass": "std",
+    "engineCc": 1498,
+    "sub": "OBD2 Mode 01 chuẩn Honda 1.5L / 1.5T Turbo (Tốc độ, RPM, Turbo Boost, Nước)",
+    "keywords": "honda crv cr-v city civic hrv hr-v brv br-v accord turbo",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "ford_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Ford — Territory / Everest / Ranger",
+    "shortName": "Ford OBD2",
+    "badge": "🚘 Ford",
+    "tag": "OBD2 · EcoBoost",
+    "tagClass": "std",
+    "engineCc": 1490,
+    "sub": "OBD2 Mode 01 chuẩn Ford (Territory 1.5T / Everest / Ranger 2.0L)",
+    "keywords": "ford territory everest ranger raptor ecoboost",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "mitsubishi_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "Mitsubishi — Xpander / Xforce / Outlander / Triton",
+    "shortName": "Mitsubishi",
+    "badge": "🚘 Mitsubishi",
+    "tag": "OBD2 · 1.5L",
+    "tagClass": "std",
+    "engineCc": 1499,
+    "sub": "OBD2 Mode 01 chuẩn Mitsubishi (Xpander / Xforce 1.5L / Outlander)",
+    "keywords": "mitsubishi xpander xforce outlander triton attrage pajero",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "mg_obd2": {
+    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
+    "icon": "🚘",
+    "title": "MG — ZS / HS / RX5 / MG5 / G50",
+    "shortName": "MG OBD2",
+    "badge": "🚘 MG",
+    "tag": "OBD2 · 1.5L/T",
+    "tagClass": "std",
+    "engineCc": 1498,
+    "sub": "OBD2 Mode 01 chuẩn SAIC MG (Tốc độ, RPM, Nước, Volt, Boost/MAP)",
+    "keywords": "mg zs hs rx5 mg5 g50 saic",
+    "supportsBx7Can": false,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
+        "on": true
+      },
+      {
+        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
+        "on": true
+      },
+      {
+        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
+        "on": true
+      },
+      {
+        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 127
+    }
+  },
+  "vietmap_only": {
+    "group": "Xe điện & Thuần Vietmap Live (Không OBD2)",
+    "icon": "⚡",
+    "title": "VinFast VF3 / VF5 / VF6 / VF8 / VF9 & Xe không gắn OBD2",
+    "shortName": "Thuần Vietmap",
+    "badge": "⚡ Thuần Vietmap",
+    "tag": "Chỉ BLE GPS",
+    "tagClass": "gps",
+    "engineCc": 0,
+    "sub": "Tắt quét OBD2 cho siêu mượt • Dùng tốc độ GPS Vietmap + Biển báo + Camera",
+    "keywords": "vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd",
+    "supportsBx7Can": false,
+    "supportsObd": false,
+    "caps": [
+      {
+        "text": "✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)",
+        "on": true
+      },
+      {
+        "text": "✓ Bảng hiệu chuẩn 32 mốc GPS",
+        "on": true
+      },
+      {
+        "text": "OBD2 Vgate iCar Pro (Đã tắt)",
+        "on": false
+      },
+      {
+        "text": "CAN thân xe",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "0",
+      "speed_source": "1",
+      "bx7_can_enable": "0",
+      "parked_mode": "0",
+      "bx7_ui_mask": 0,
+      "trip_mask": 0
+    }
+  },
+  "custom_can": {
+    "group": "Kỹ thuật & Mở rộng",
+    "icon": "🛠️",
+    "title": "Hồ sơ Mở rộng / Tùy chỉnh chuyên sâu (OBD2 + CAN)",
+    "shortName": "Tùy chỉnh CAN",
+    "badge": "🛠️ Tùy chỉnh CAN",
+    "tag": "Chuyên sâu",
+    "tagClass": "std",
+    "engineCc": 1500,
+    "sub": "Mở toàn bộ tùy chọn OBD2 + CAN để test hoặc thêm dòng xe CAN mới",
+    "keywords": "custom can mo rong ky thuat tuy chinh dev",
+    "supportsBx7Can": true,
+    "supportsObd": true,
+    "caps": [
+      {
+        "text": "✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng",
+        "on": true
+      },
+      {
+        "text": "✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT",
+        "on": true
+      },
+      {
+        "text": "✓ Dùng khi thêm hồ sơ CAN mới cho các dòng xe khác",
+        "on": true
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "1",
+      "parked_mode": "0",
+      "bx7_ui_mask": 55,
+      "trip_mask": 123
+    }
+  }
 };
 
-function normalizeViText(str) {
-    return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-}
+// === Module: ConfigModel.js ===
+/**
+ * ConfigModel — OOP Configuration Schema, Parser, Serializer, Dual-LUT Math & Backup Export/Import
+ */
+class ConfigModel {
+    static DEFAULT_TRIP_ORDER = '0123456789AB';
+    static SIM_STORAGE_KEY    = 'cyberhud_pc_sim_config_v3';
 
-function getActiveCarProfileKey() {
-    const el = document.getElementById('car_profile');
-    const v = el ? el.value : 'beijing_x7';
-    return CAR_PROFILES[v] ? v : 'beijing_x7';
-}
-
-function toggleCarCombo(ev) {
-    if (ev) ev.stopPropagation();
-    const combo = document.getElementById('carCombo');
-    if (!combo) return;
-    const willOpen = !combo.classList.contains('open');
-    document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
-    combo.classList.toggle('open', willOpen);
-    if (willOpen) {
-        renderCarComboList();
-        const inp = document.getElementById('carSearchInput');
-        if (inp) setTimeout(() => inp.focus(), 30);
-    }
-}
-
-function closeCarCombo() {
-    const combo = document.getElementById('carCombo');
-    if (combo) combo.classList.remove('open');
-}
-
-function clearCarSearch() {
-    const inp = document.getElementById('carSearchInput');
-    if (inp) { inp.value = ''; inp.focus(); }
-    renderCarComboList();
-}
-
-function renderCarComboList() {
-    const listEl = document.getElementById('carComboList');
-    if (!listEl) return;
-    const q = normalizeViText((document.getElementById('carSearchInput') || {}).value || '').trim();
-    const activeKey = getActiveCarProfileKey();
-    const groups = new Map();
-
-    Object.entries(CAR_PROFILES).forEach(([key, prof]) => {
-        const hay = normalizeViText(`${prof.title} ${prof.shortName} ${prof.sub} ${prof.keywords || ''} ${prof.group}`);
-        if (q && !q.split(/\s+/).every(tok => hay.includes(tok))) return;
-        if (!groups.has(prof.group)) groups.set(prof.group, []);
-        groups.get(prof.group).push([key, prof]);
-    });
-
-    if (groups.size === 0) {
-        listEl.innerHTML = `<div class="car-empty">Không tìm thấy dòng xe phù hợp — thử chọn <b>Xe Phổ thông OBD2</b> hoặc <b>Thuần Vietmap</b>!</div>`;
-        return;
+    static getDefaultConfigString(isSimMode) {
+        const scr = isSimMode ? '6' : '6';
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB`;
     }
 
-    let html = '';
-    groups.forEach((items, groupName) => {
-        html += `<div class="car-group-hdr">${groupName}</div>`;
-        items.forEach(([key, prof]) => {
-            const isAct = (key === activeKey);
-            html += `
-                <div class="car-opt${isAct ? ' active' : ''}" onclick="selectCarProfile('${key}', true); closeCarCombo();">
-                    <div class="car-opt-left">
-                        <div class="car-opt-name">${prof.icon} ${prof.title}</div>
-                        <div class="car-opt-desc">${prof.sub}</div>
-                    </div>
-                    <span class="car-badge-tag ${prof.tagClass}">${isAct ? '✓ Đang chọn' : prof.tag}</span>
-                </div>`;
-        });
-    });
-    listEl.innerHTML = html;
-}
-
-document.addEventListener('click', (e) => {
-    const combo = document.getElementById('carCombo');
-    if (combo && !combo.contains(e.target)) closeCarCombo();
-});
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeCarCombo();
-});
-
-function refreshCarProfileUI() {
-    const key = getActiveCarProfileKey();
-    const prof = CAR_PROFILES[key];
-    const badgeEl = document.getElementById('activeCarBadge');
-    if (badgeEl) badgeEl.textContent = prof.badge;
-    const calibTitle = document.getElementById('calibCardTitle');
-    if (calibTitle) calibTitle.textContent = '3. Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (' + prof.shortName + ')';
-
-    const tEl = document.getElementById('carComboTitle');
-    const sEl = document.getElementById('carComboSub');
-    const tagEl = document.getElementById('carComboTag');
-    if (tEl) tEl.textContent = `${prof.icon} ${prof.title}`;
-    if (sEl) sEl.textContent = prof.sub;
-    if (tagEl) {
-        tagEl.textContent = prof.tag;
-        tagEl.className = 'car-badge-tag' + (prof.tagClass ? (' ' + prof.tagClass) : '');
+    static normalizeViText(str) {
+        return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
     }
 
-    const capEl = document.getElementById('carProfileSummary');
-    if (capEl) {
-        capEl.innerHTML = prof.caps.map(c =>
-            `<span class="car-cap-pill${c.on ? '' : ' off'}">${c.text}</span>`
-        ).join('');
-    }
-
-    const bx7Card = document.getElementById('bx7SectionCard');
-    if (bx7Card) {
-        bx7Card.classList.toggle('x7-only-dim', !prof.supportsBx7Can);
-    }
-    renderCarComboList();
-}
-
-function selectCarProfile(key, applyPreset) {
-    if (!CAR_PROFILES[key]) return;
-    const el = document.getElementById('car_profile');
-    if (el) el.value = key;
-    if (applyPreset) {
-        const pr = CAR_PROFILES[key].preset;
-        ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode'].forEach(id => {
-            const f = document.getElementById(id);
-            if (f && pr[id] !== undefined) f.value = pr[id];
-        });
-        applyBitmaskToChips('.bx7-ui-bit', pr.bx7_ui_mask);
-        if (key !== 'vietmap_only') {
-            applyBitmaskToChips('.trip-bit', pr.trip_mask);
-        }
-        if (key === 'vietmap_only' && activeCalibTab !== 'gps') {
-            switchCalibTab('gps');
-        } else if (key !== 'vietmap_only' && activeCalibTab === 'gps') {
-            switchCalibTab('obd');
-        }
-        sendState.innerHTML = `Đã nạp cấu hình chuẩn cho ${CAR_PROFILES[key].shortName} (giữ nguyên bảng LUT)!`;
-        setTimeout(() => { if (sendState.innerHTML.includes('Đã nạp cấu hình chuẩn')) sendState.innerHTML = ''; }, 3200);
-    }
-    refreshCarProfileUI();
-    updateConfig();
-}
-
-if (isSimMode) {
-    document.body.classList.add('sim-embed');
-    connectButton.style.display = 'none';
-    if (startWifiBtn) startWifiBtn.style.display = 'none';
-    exitWifiButton.style.display = 'none';
-    document.getElementById('subtitleNote').textContent = 'Chế độ Mô phỏng PC trực tiếp • Mọi thay đổi dưới đây cập nhật ngay lên màn hình HUD phía trên (không cần cắm ESP32)';
-    bleStateContainer.innerHTML = 'Mô phỏng PC (Live Sync)';
-    bleStateContainer.classList.add('connected');
-    sendButton.textContent = 'Lưu cấu hình mô phỏng (áp dụng tức thì)';
-    try {
-        const savedSim = localStorage.getItem(SIM_STORAGE_KEY);
-        if (savedSim && savedSim.startsWith('BKHN;')) {
-            defaultConfig = savedSim;
-        }
-    } catch (e) {}
-} else if (isWifiPortal) {
-    connectButton.style.display = 'none';
-    if (startWifiBtn) startWifiBtn.style.display = 'none';
-    exitWifiButton.style.display = 'inline-block';
-    document.getElementById('subtitleNote').textContent = 'Đang kết nối trực tiếp qua Wi-Fi HUD (Safari / Chrome) • Hỗ trợ cấu hình & nạp Firmware OTA';
-    bleStateContainer.innerHTML = 'Đã kết nối Wi-Fi (192.168.4.1)';
-    bleStateContainer.classList.add('connected');
-    fetch('/api/config').then(r => r.text()).then(txt => {
-        if (txt && txt.startsWith('BKHN;')) {
-            defaultConfig = txt.trim();
-            parseData();
-        }
-    }).catch(() => {});
-    fetch('/api/info').then(r => r.json()).then(info => {
-        window.__hudOtaInfo = info;
-        const el = document.getElementById('otaBoardInfo');
-        if (el && info && info.board) {
-            const mb = info.ota_max ? (info.ota_max / (1024 * 1024)).toFixed(2) + ' MB' : '—';
-            el.innerHTML = `✅ Đã nhận diện mạch: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Firmware: <b style="color:#a7f3d0;">${info.fw || ''}</b> &nbsp;•&nbsp; Slot OTA: <b>${info.slot || ''}</b> (tối đa <b>${mb}</b>)`;
-        }
-    }).catch(() => {});
-} else if (!navigator.bluetooth) {
-    document.getElementById('browserWarning').style.display = 'block';
-    connectButton.style.display = 'none';
-    if (startWifiBtn) startWifiBtn.style.display = 'none';
-}
-
-connectButton.addEventListener('click', () => {
-    connect();
-});
-
-transferFileButton.addEventListener('click', () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/jpeg';
-    input.onchange = () => {
-        const file = input.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => transferFile(e.target.result);
-        reader.readAsArrayBuffer(file);
-    };
-    input.click();
-});
-
-function startWifiOtaUpload(inputEl) {
-    const file = inputEl.files && inputEl.files[0];
-    inputEl.value = '';
-    if (!file) return;
-    const statusEl = document.getElementById('otaStatusText');
-    const progWrap = document.getElementById('otaProgressWrap');
-    const progBar  = document.getElementById('otaProgressBar');
-    const btn      = document.getElementById('otaUploadBtn');
-
-    if (!isWifiPortal) {
-        statusEl.style.color = '#fbbf24';
-        statusEl.textContent = '⚠️ Chỉ nạp OTA khi đang kết nối Wi-Fi HUD (http://192.168.4.1)!';
-        return;
-    }
-    if (!file.name.toLowerCase().endsWith('.bin')) {
-        statusEl.style.color = '#ef4444';
-        statusEl.textContent = '❌ Vui lòng chọn đúng file firmware đuôi .bin!';
-        return;
-    }
-    const info = window.__hudOtaInfo;
-    if (info && info.ota_max && file.size > info.ota_max) {
-        statusEl.style.color = '#ef4444';
-        statusEl.textContent = `❌ File quá lớn (${(file.size / 1024).toFixed(0)} KB > giới hạn ${(info.ota_max / 1024).toFixed(0)} KB của mạch này)!`;
-        return;
-    }
-    if (!confirm(`Bắt đầu nạp Firmware "${file.name}" (${(file.size / 1024).toFixed(0)} KB) qua Wi-Fi?\nKhông tắt nguồn xe trong lúc nạp (~15 giây).`)) {
-        return;
-    }
-
-    btn.disabled = true;
-    progWrap.style.display = 'block';
-    progBar.style.width = '0%';
-    statusEl.style.color = '#38bdf8';
-    statusEl.textContent = 'Đang nạp Firmware OTA... 0%';
-
-    const fd = new FormData();
-    fd.append('firmware', file, file.name);
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/ota', true);
-    xhr.upload.onprogress = (ev) => {
-        if (ev.lengthComputable) {
-            const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
-            progBar.style.width = pct + '%';
-            statusEl.textContent = pct < 100 ? `Đang nạp Firmware OTA... ${pct}%` : 'Đang xác thực & ghi Flash...';
-        }
-    };
-    xhr.onload = () => {
-        btn.disabled = false;
-        if (xhr.status === 200) {
-            progBar.style.width = '100%';
-            statusEl.style.color = '#22c55e';
-            statusEl.textContent = '✅ Nạp OTA thành công! HUD đang tự khởi động lại sang bản mới...';
-        } else {
-            statusEl.style.color = '#ef4444';
-            statusEl.textContent = '❌ Lỗi OTA: ' + (xhr.responseText || ('HTTP ' + xhr.status));
-        }
-    };
-    xhr.onerror = () => {
-        btn.disabled = false;
-        statusEl.style.color = '#ef4444';
-        statusEl.textContent = '❌ Mất kết nối Wi-Fi khi nạp (HUD vẫn an toàn ở bản cũ).';
-    };
-    xhr.send(fd);
-}
-
-function onDisconnected() {
-    bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
-    bleStateContainer.classList.remove('connected');
-    connectButton.style.display = 'inline-block';
-}
-
-async function connect() {
-    const device = await navigator.bluetooth.requestDevice({
-        filters: [{ name: DEVICE_NAME }],
-        optionalServices: [SERVICE_UUID, DEVICE_INFO_SERVICE_UUID]
-    });
-    device.addEventListener('gattserverdisconnected', onDisconnected);
-    bleStateContainer.innerHTML = 'Đang kết nối...';
-    bleServer = await device.gatt.connect();
-
-    let fwRev = '';
-    try {
-        const infoService = await bleServer.getPrimaryService(DEVICE_INFO_SERVICE_UUID);
-        const fwChar = await infoService.getCharacteristic(FIRMWARE_CHARACTERISTIC_UUID);
-        const val = await fwChar.readValue();
-        fwRev = new TextDecoder().decode(val);
-    } catch (e) {}
-
-    bleStateContainer.classList.add('connected');
-    bleStateContainer.innerHTML = 'Đã kết nối ' + fwRev;
-    configBlock.style.display = 'block';
-    connectButton.style.display = 'none';
-
-    parseData();
-    await loadCurrentConfig();
-}
-
-let activeNotifChar = null;
-let activeNotifHandler = null;
-
-async function loadCurrentConfig() {
-    const service = await bleServer.getPrimaryService(SERVICE_UUID);
-    const notifChar = await service.getCharacteristic(NOTIF_CHAR_UUID);
-    if (activeNotifChar && activeNotifHandler) {
-        try { activeNotifChar.removeEventListener('characteristicvaluechanged', activeNotifHandler); } catch (e) {}
-    }
-    try { await notifChar.stopNotifications(); } catch (e) {}
-
-    let cfgRxBuf = '';
-    let cfgComplete = false;
-    let retryTimer = null;
-    let retriesLeft = 2;
-
-    const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
-    const requestLoad = async () => {
-        cfgRxBuf = '';
-        cfgComplete = false;
-        const loadCmd = new TextEncoder().encode('LOAD');
-        await writeBleReliable(writeChar, loadCmd);
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(async () => {
-            if (cfgComplete) return;
-            if (retriesLeft > 0 && bleServer && bleServer.connected) {
-                retriesLeft--;
-                sendState.innerHTML = 'Đang tải lại cấu hình đầy đủ từ HUD...';
-                try { await requestLoad(); } catch (e) {}
-            } else if (cfgRxBuf.startsWith('BKHN;') && cfgRxBuf.length < 220) {
-                // Legacy single-packet firmware that never sends '\n'
-                defaultConfig = cfgRxBuf.trim();
-                cfgComplete = true;
-                parseData();
-                sendState.innerHTML = '';
-            } else if (cfgRxBuf.length > 0) {
-                sendState.innerHTML = '⚠️ Tải cấu hình BLE chưa đủ gói — hãy bấm Kết nối BLE lại trước khi Lưu!';
+    static parseLutStr(v) {
+        const out = [];
+        (v || '').split(',').forEach(item => {
+            const [ox, cy] = item.split(':');
+            if (ox !== undefined && cy !== undefined && ox !== '' && cy !== '') {
+                out.push({ obd: parseInt(ox, 10) || 0, car: parseInt(cy, 10) || 0 });
             }
-        }, 1500);
-    };
-
-    activeNotifHandler = (event) => {
-        const chunk = new TextDecoder().decode(event.target.value);
-        if (!chunk) return;
-        if (chunk.startsWith('BKHN')) cfgRxBuf = chunk;
-        else if (cfgRxBuf.length > 0) cfgRxBuf += chunk;
-        else return;
-
-        if (cfgRxBuf.includes('\n')) {
-            clearTimeout(retryTimer);
-            defaultConfig = cfgRxBuf.split('\n')[0].trim();
-            cfgRxBuf = '';
-            cfgComplete = true;
-            parseData();
-            sendState.innerHTML = '';
-        }
-    };
-    activeNotifChar = notifChar;
-    notifChar.addEventListener('characteristicvaluechanged', activeNotifHandler);
-    await notifChar.startNotifications();
-    fileBlockCharacteristic = await service.getCharacteristic(FILE_BLOCK_UUID);
-
-    sendState.innerHTML = 'Đang tải cấu hình từ HUD...';
-    await requestLoad();
-}
-
-let activeCalibTab = 'obd'; // 'obd' | 'gps'
-const calibState = {
-    obd: { lut: [], scalePct: 100.0, offsetKmh: 0.0 },
-    gps: { lut: [], scalePct: 100.0, offsetKmh: 0.0 }
-};
-
-function curCalib() { return calibState[activeCalibTab]; }
-
-function switchCalibTab(tab) {
-    activeCalibTab = (tab === 'gps') ? 'gps' : 'obd';
-    const isGps = (activeCalibTab === 'gps');
-    const tag = isGps ? 'GPS' : 'OBD';
-    document.getElementById('tabBtnObd').className = isGps ? 'secondary' : '';
-    document.getElementById('tabBtnGps').className = isGps ? '' : 'secondary';
-    document.getElementById('lutTitle').textContent = isGps ? 'Bảng mốc GPS Vietmap (Dự phòng)' : 'Bảng mốc OBD2 (Chính)';
-    document.getElementById('calibNote').innerHTML = isGps
-        ? '<b>Bảng dự phòng GPS (Vietmap Live):</b> Tự động áp dụng khi không cắm OBD2 hoặc chọn nguồn GPS. Nhập các cặp <b>(GPS báo → Xe báo)</b> tối đa 32 mốc. Vượt quá mốc cao nhất HUD tự trả về tốc độ GPS thô nguyên bản.'
-        : '<b>Cơ chế chuẩn ECU (Nội suy đa điểm):</b> Trong khoảng các mốc đã nhập (tối đa 32 mốc), HUD khớp <b>100%</b> và tự nội suy mượt. Vượt quá mốc cao nhất chưa cấu hình, HUD tự trả về <b>tốc độ OBD thô nguyên bản</b> để bạn dễ dàng đo và thêm tiếp mốc cao hơn bất cứ lúc nào.';
-    document.getElementById('formulaNote').innerHTML =
-        `Công thức dự phòng (chỉ dùng khi bảng mốc có dưới 2 mốc): <b>HUD = ${tag} × (Hệ số % / 100) + Độ lệch (± km/h)</b>`;
-    document.getElementById('scaleLabel').textContent = `Hệ số nhân tốc độ ${tag} (%)`;
-    document.getElementById('active_scale_pct').value = curCalib().scalePct.toFixed(1);
-    document.getElementById('active_offset_kmh').value = curCalib().offsetKmh.toFixed(1);
-    renderLutTable();
-    updateConfig();
-}
-
-function renderLutTable() {
-    const pts = curCalib().lut;
-    const tag = (activeCalibTab === 'gps') ? 'GPS' : 'OBD';
-    const container = document.getElementById('lutTable');
-    document.getElementById('lutCount').textContent = pts.length;
-    document.getElementById('tabObdCount').textContent = `(${calibState.obd.lut.length} mốc)`;
-    document.getElementById('tabGpsCount').textContent = `(${calibState.gps.lut.length} mốc)`;
-    if (pts.length === 0) {
-        container.innerHTML = `<div class="note" style="grid-column:1/-1; padding:10px 12px; background:rgba(10,16,29,0.6); border:1px dashed var(--border); border-radius:10px;">Chưa có mốc ${tag} nào — đang dùng công thức Hệ số % &amp; ± km/h bên dưới. Bấm <b>+ Thêm mốc</b> hoặc <b>Tạo mẫu 0–120</b> để hiệu chuẩn chính xác từng điểm!</div>`;
-        return;
+        });
+        return out;
     }
-    container.innerHTML = pts.map((pt, idx) => `
-        <div style="display:flex; align-items:center; gap:6px; background:#0a101d; border:1px solid var(--border); border-radius:10px; padding:7px 9px;">
-            <span style="font-size:0.78rem; color:var(--muted); min-width:28px;">${tag}</span>
-            <input type="number" min="0" max="255" value="${pt.obd}" onchange="updateLutVal(${idx},'obd',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
-            <span style="color:#38bdf8; font-weight:700;">→</span>
-            <span style="font-size:0.78rem; color:var(--muted);">Xe</span>
-            <input type="number" min="0" max="255" value="${pt.car}" onchange="updateLutVal(${idx},'car',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
-            <button type="button" class="secondary" onclick="removeLutRow(${idx})" style="padding:5px 9px; margin-left:auto; color:#fca5a5;">×</button>
-        </div>
-    `).join('');
-}
 
-function addLutRow(obdVal, carVal) {
-    const pts = curCalib().lut;
-    if (pts.length >= 32) {
-        alert('Tối đa 32 mốc hiệu chuẩn!');
-        return;
+    static dedupeSortedLut(pts) {
+        const map = new Map();
+        (pts || []).forEach(p => map.set(p.obd, p.car));
+        return Array.from(map.entries()).map(([obd, car]) => ({ obd, car })).sort((a, b) => a.obd - b.obd);
     }
-    let nextObd = (obdVal !== undefined) ? obdVal : (pts.length ? Math.min(250, pts[pts.length - 1].obd + 10) : 0);
-    let nextCar = (carVal !== undefined) ? carVal : nextObd;
-    pts.push({ obd: nextObd, car: nextCar });
-    renderLutTable();
-    updateConfig();
-}
 
-function updateLutVal(idx, key, val) {
-    const pts = curCalib().lut;
-    const num = Math.max(0, Math.min(255, parseInt(val, 10) || 0));
-    if (pts[idx]) pts[idx][key] = num;
-    updateConfig();
-}
-
-function removeLutRow(idx) {
-    curCalib().lut.splice(idx, 1);
-    renderLutTable();
-    updateConfig();
-}
-
-function sortLutRows() {
-    curCalib().lut.sort((a, b) => a.obd - b.obd);
-    renderLutTable();
-    updateConfig();
-}
-
-function loadSampleLut() {
-    curCalib().lut = [
-        { obd: 0,   car: 0 },
-        { obd: 20,  car: 22 },
-        { obd: 45,  car: 50 },
-        { obd: 55,  car: 60 },
-        { obd: 74,  car: 80 },
-        { obd: 93,  car: 100 },
-        { obd: 112, car: 120 }
-    ];
-    renderLutTable();
-    updateConfig();
-}
-
-function clearAllLut() {
-    curCalib().lut = [];
-    renderLutTable();
-    updateConfig();
-}
-
-function fitFormulaFromLut() {
-    const pts = curCalib().lut;
-    if (pts.length < 2) {
-        alert('Cần ít nhất 2 mốc trong bảng để tính hồi quy tuyến tính!');
-        return;
-    }
-    const n = pts.length;
-    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-    pts.forEach(p => { sumX += p.obd; sumY += p.car; sumXY += p.obd * p.car; sumXX += p.obd * p.obd; });
-    const denom = n * sumXX - sumX * sumX;
-    if (denom === 0) return;
-    const a = (n * sumXY - sumX * sumY) / denom;
-    const b = (sumY - a * sumX) / n;
-    curCalib().scalePct = parseFloat((a * 100).toFixed(1));
-    curCalib().offsetKmh = parseFloat(b.toFixed(1));
-    document.getElementById('active_scale_pct').value = curCalib().scalePct.toFixed(1);
-    document.getElementById('active_offset_kmh').value = curCalib().offsetKmh.toFixed(1);
-    updateConfig();
-}
-
-function dedupeSortedLut(pts) {
-    const map = new Map();
-    pts.forEach(p => map.set(p.obd, p.car));
-    return Array.from(map.entries()).map(([obd, car]) => ({ obd, car })).sort((a, b) => a.obd - b.obd);
-}
-
-function evalCalibratedSpeed(raw, sortedLut, scalePermille, offsetTenths) {
-    if (raw === 0) return 0;
-    if (sortedLut.length >= 2) {
-        for (let i = 0; i < sortedLut.length; i++) {
-            if (sortedLut[i].obd === raw) return sortedLut[i].car;
-        }
-        let y = raw;
-        if (raw < sortedLut[0].obd) {
-            y = (sortedLut[0].obd > 0) ? (raw * sortedLut[0].car / sortedLut[0].obd) : sortedLut[0].car;
-        } else if (raw > sortedLut[sortedLut.length - 1].obd) {
-            return raw; // Ngoài khoảng đã cấu hình -> trả về tốc độ thô tự nhiên để đo thêm mốc cao hơn chính xác 100%
-        } else {
-            for (let i = 0; i < sortedLut.length - 1; i++) {
-                if (raw >= sortedLut[i].obd && raw <= sortedLut[i + 1].obd) {
-                    const p0 = sortedLut[i], p1 = sortedLut[i + 1];
-                    y = (p1.obd > p0.obd) ? (p0.car + (raw - p0.obd) * (p1.car - p0.car) / (p1.obd - p0.obd)) : p1.car;
-                    break;
+    static evalCalibratedSpeed(raw, sortedLut, scalePermille, offsetTenths) {
+        if (raw === 0) return 0;
+        if (sortedLut && sortedLut.length >= 2) {
+            for (let i = 0; i < sortedLut.length; i++) {
+                if (sortedLut[i].obd === raw) return sortedLut[i].car;
+            }
+            let y = raw;
+            if (raw < sortedLut[0].obd) {
+                y = (sortedLut[0].obd > 0) ? (raw * sortedLut[0].car / sortedLut[0].obd) : sortedLut[0].car;
+            } else if (raw > sortedLut[sortedLut.length - 1].obd) {
+                return raw;
+            } else {
+                for (let i = 0; i < sortedLut.length - 1; i++) {
+                    if (raw >= sortedLut[i].obd && raw <= sortedLut[i + 1].obd) {
+                        const p0 = sortedLut[i], p1 = sortedLut[i + 1];
+                        y = (p1.obd > p0.obd) ? (p0.car + (raw - p0.obd) * (p1.car - p0.car) / (p1.obd - p0.obd)) : p1.car;
+                        break;
+                    }
                 }
             }
+            return Math.max(0, Math.min(255, Math.round(y)));
         }
-        return Math.max(0, Math.min(255, Math.round(y)));
+        return Math.max(0, Math.min(255, Math.round(raw * (scalePermille / 1000.0) + (offsetTenths / 10.0))));
     }
-    return Math.max(0, Math.min(255, Math.round(raw * (scalePermille / 1000.0) + (offsetTenths / 10.0))));
+
+    static parseConfigString(rawStr) {
+        const out = {
+            explicitCarProfile: '',
+            fields: {},
+            obdScale: 1000, obdOff: 0, obdLut: [],
+            gpsScale: 1000, gpsOff: 0, gpsLut: [],
+            bx7UiMask: 55,
+            driveLeftMask: 15,
+            tripMask: 123,
+            tripOrder: ConfigModel.DEFAULT_TRIP_ORDER,
+        };
+        (rawStr || '').split(';').forEach(pair => {
+            const [k, v] = pair.split('=');
+            if (!k || v === undefined) return;
+            if (k === 'car_profile') out.explicitCarProfile = v;
+            else if (k === 'obd_speed_scale') out.obdScale = parseInt(v, 10) || 1000;
+            else if (k === 'obd_speed_offset') out.obdOff = parseInt(v, 10) || 0;
+            else if (k === 'obd_lut') out.obdLut = ConfigModel.parseLutStr(v);
+            else if (k === 'gps_speed_scale') out.gpsScale = parseInt(v, 10) || 1000;
+            else if (k === 'gps_speed_offset') out.gpsOff = parseInt(v, 10) || 0;
+            else if (k === 'gps_lut') out.gpsLut = ConfigModel.parseLutStr(v);
+            else if (k === 'bx7_ui_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.bx7UiMask = n; }
+            else if (k === 'drive_left_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.driveLeftMask = n; }
+            else if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.tripMask = n; }
+            else if (k === 'trip_order') out.tripOrder = v;
+            else if (k !== 'raw_obd_speed') out.fields[k] = v;
+        });
+        return out;
+    }
+
+    static exportToJsonFile(configStr, carProfileKey) {
+        const payload = {
+            version: 2,
+            carProfile: carProfileKey || 'beijing_x7',
+            config: configStr,
+            savedAt: new Date().toISOString(),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `cyberhud_${carProfileKey || 'beijing_x7'}_backup.json`;
+        a.click();
+    }
+
+    static importFromFile(onLoaded) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,.txt';
+        input.onchange = () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                let txt = (e.target.result || '').trim();
+                try {
+                    const obj = JSON.parse(txt);
+                    if (obj && obj.config) txt = obj.config;
+                } catch (_) {}
+                if (!txt.startsWith('BKHN;')) {
+                    alert('File sao lưu không hợp lệ!');
+                    return;
+                }
+                onLoaded(txt);
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
 }
 
-function parseLutStr(v) {
-    const out = [];
-    v.split(',').forEach(item => {
-        const [ox, cy] = item.split(':');
-        if (ox !== undefined && cy !== undefined && ox !== '' && cy !== '') {
-            out.push({ obd: parseInt(ox, 10) || 0, car: parseInt(cy, 10) || 0 });
+// === Module: CarProfileController.js ===
+/**
+ * CarProfileController — OOP Multi-Vehicle Searchable Combobox & Auto-Detection
+ */
+class CarProfileController {
+    constructor(profiles, onProfileChanged, onSelectCar) {
+        this.profiles = profiles || {};
+        this.onProfileChanged = onProfileChanged;
+        this.onSelectCar = onSelectCar;
+        this._bindGlobalDismiss();
+    }
+
+    _bindGlobalDismiss() {
+        document.addEventListener('click', (e) => {
+            const combo = document.getElementById('carCombo');
+            if (combo && !combo.contains(e.target)) this.closeCombo();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.closeCombo();
+        });
+    }
+
+    getActiveKey() {
+        const el = document.getElementById('car_profile');
+        const v = el ? el.value : 'beijing_x7';
+        return this.profiles[v] ? v : 'beijing_x7';
+    }
+
+    getActiveProfile() {
+        return this.profiles[this.getActiveKey()] || this.profiles.beijing_x7;
+    }
+
+    toggleCombo(ev) {
+        if (ev) ev.stopPropagation();
+        const combo = document.getElementById('carCombo');
+        if (!combo) return;
+        const willOpen = !combo.classList.contains('open');
+        document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
+        combo.classList.toggle('open', willOpen);
+        if (willOpen) {
+            this.renderList();
+            const inp = document.getElementById('carSearchInput');
+            if (inp) { inp.focus(); inp.select(); }
         }
-    });
-    return out;
-}
+    }
 
-function applyBitmaskToChips(selector, mask) {
-    document.querySelectorAll(selector).forEach(cb => {
-        const bit = parseInt(cb.dataset.bit, 10) || 0;
-        const on = (mask & bit) !== 0;
-        cb.checked = on;
-        if (cb.parentElement) cb.parentElement.classList.toggle('active', on);
-    });
-}
+    closeCombo() {
+        const combo = document.getElementById('carCombo');
+        if (combo) combo.classList.remove('open');
+    }
 
-function readBitmaskFromChips(selector) {
-    let mask = 0;
-    document.querySelectorAll(selector).forEach(cb => {
-        const bit = parseInt(cb.dataset.bit, 10) || 0;
-        const on = cb.checked;
-        if (on) mask |= bit;
-        if (cb.parentElement) cb.parentElement.classList.toggle('active', on);
-    });
-    return mask;
-}
+    clearSearch() {
+        const inp = document.getElementById('carSearchInput');
+        if (inp) { inp.value = ''; inp.focus(); }
+        this.renderList();
+    }
 
-function onToggleChipChange(cb) {
-    if (cb && cb.parentElement) cb.parentElement.classList.toggle('active', cb.checked);
-    updateConfig();
-}
+    renderList() {
+        const listEl = document.getElementById('carComboList');
+        if (!listEl) return;
+        const inp = document.getElementById('carSearchInput');
+        const q = ConfigModel.normalizeViText((inp ? inp.value : '').trim());
+        const activeKey = this.getActiveKey();
 
-const DEFAULT_TRIP_ORDER = '0123456789AB';
-const TRIP_HEX_CHARS = '0123456789AB';
+        const groups = new Map();
+        Object.entries(this.profiles).forEach(([key, p]) => {
+            const hay = ConfigModel.normalizeViText(`${p.title} ${p.shortName} ${p.sub} ${p.keywords || ''} ${p.group}`);
+            if (q && !q.split(/\s+/).every(tok => hay.includes(tok))) return;
+            if (!groups.has(p.group)) groups.set(p.group, []);
+            groups.get(p.group).push([key, p]);
+        });
 
-function readTripOrderHex() {
-    const grid = document.getElementById('tripCardChipGrid');
-    if (!grid) return DEFAULT_TRIP_ORDER;
-    let out = '';
-    const seen = new Set();
-    grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
-        const idx = parseInt(lbl.dataset.idx, 10);
-        if (!isNaN(idx) && idx >= 0 && idx < 12 && !seen.has(idx)) {
-            seen.add(idx);
-            out += TRIP_HEX_CHARS[idx];
+        if (groups.size === 0) {
+            listEl.innerHTML = `<div class="car-empty-msg">Không tìm thấy dòng xe phù hợp — hãy chọn <b>Xe Phổ thông OBD2</b> hoặc <b>Thuần Vietmap</b>!</div>`;
+            return;
         }
-    });
-    for (let i = 0; i < 12; i++) {
-        if (!seen.has(i)) out += TRIP_HEX_CHARS[i];
-    }
-    return out;
-}
 
-function applyTripOrderHex(hexStr) {
-    const grid = document.getElementById('tripCardChipGrid');
-    if (!grid) return;
-    const raw = (hexStr || DEFAULT_TRIP_ORDER).toUpperCase();
-    const order = [];
-    const seen = new Set();
-    for (let i = 0; i < raw.length; i++) {
-        const idx = TRIP_HEX_CHARS.indexOf(raw[i]);
-        if (idx >= 0 && !seen.has(idx)) {
-            seen.add(idx);
-            order.push(idx);
+        let html = '';
+        groups.forEach((items, groupName) => {
+            html += `<div class="car-group-hdr">${groupName}</div>`;
+            items.forEach(([key, p]) => {
+                const isAct = (key === activeKey);
+                html += `
+                    <div class="car-option${isAct ? ' active' : ''}" data-car-key="${key}">
+                        <span class="car-option-ico">${p.icon}</span>
+                        <div class="car-option-body">
+                            <div class="car-option-title">${p.title}</div>
+                            <div class="car-option-sub">${p.sub}</div>
+                        </div>
+                        <span class="car-badge-tag ${p.tagClass || ''}">${p.tag}</span>
+                        <span class="car-option-check">✓</span>
+                    </div>`;
+            });
+        });
+        listEl.innerHTML = html;
+        listEl.querySelectorAll('.car-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                if (this.onSelectCar) this.onSelectCar(opt.dataset.carKey, true);
+                else this.select(opt.dataset.carKey, true);
+                this.closeCombo();
+            });
+        });
+    }
+
+    refreshUI() {
+        const p = this.getActiveProfile();
+        if (!p) return;
+        const badgeEl = document.getElementById('activeCarBadge');
+        if (badgeEl) badgeEl.textContent = p.badge;
+        const tEl = document.getElementById('carComboTitle');
+        if (tEl) tEl.textContent = `${p.icon} ${p.title}`;
+        const sEl = document.getElementById('carComboSub');
+        if (sEl) sEl.textContent = p.sub;
+        const tagEl = document.getElementById('carComboTag');
+        if (tagEl) {
+            tagEl.textContent = p.tag;
+            tagEl.className = 'car-badge-tag ' + (p.tagClass || '');
         }
+        const sumEl = document.getElementById('carProfileSummary');
+        if (sumEl) {
+            sumEl.innerHTML = (p.caps || []).map(c =>
+                `<span class="car-cap-pill${c.on ? '' : ' off'}">${c.text}</span>`
+            ).join('');
+        }
+        const x7Card = document.getElementById('bx7CanCard');
+        const x7Warn = document.getElementById('bx7OnlyWarning');
+        if (x7Card) x7Card.classList.toggle('x7-only-dim', !p.supportsBx7Can);
+        if (x7Warn) {
+            x7Warn.style.display = p.supportsBx7Can ? 'none' : 'block';
+            x7Warn.innerHTML = p.supportsObd
+                ? `ℹ️ Đang chọn <b>${p.shortName}</b>: HUD dùng <b>OBD2 Quốc tế Mode 01</b> (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km). Mục CAN thân xe (6 cửa/đèn/TPMS 0x540) dành riêng cho Beijing X7 đã tự động tắt để tránh trễ bus.`
+                : `⚡ Đang chọn <b>${p.shortName}</b>: HUD đã tự tắt quét OBD2 và dùng 100% <b>Vietmap Live BLE GPS</b> + Biển báo + Camera + Bảng hiệu chuẩn 32 mốc GPS.`;
+        }
+        this.renderList();
     }
-    for (let i = 0; i < 12; i++) {
-        if (!seen.has(i)) order.push(i);
-    }
-    const map = {};
-    grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
-        map[parseInt(lbl.dataset.idx, 10)] = lbl;
-    });
-    order.forEach(idx => {
-        if (map[idx]) grid.appendChild(map[idx]);
-    });
-}
 
-function moveTripChip(ev, btn, dir) {
-    ev.preventDefault();
-    ev.stopPropagation();
-    const chip = btn.closest('label.toggle-chip');
-    const grid = document.getElementById('tripCardChipGrid');
-    if (!chip || !grid) return;
-    const chips = Array.from(grid.children);
-    const i = chips.indexOf(chip);
-    const j = i + dir;
-    if (j < 0 || j >= chips.length) return;
-    if (dir < 0) grid.insertBefore(chip, chips[j]);
-    else grid.insertBefore(chips[j], chip);
-    updateConfig();
-}
-
-function resetTripOrder() {
-    applyTripOrderHex(DEFAULT_TRIP_ORDER);
-    updateConfig();
-}
-
-let draggedTripChip = null;
-function initTripCardSorting() {
-    const grid = document.getElementById('tripCardChipGrid');
-    if (!grid) return;
-    grid.querySelectorAll('label.toggle-chip').forEach(chip => {
-        chip.addEventListener('dragstart', e => {
-            draggedTripChip = chip;
-            chip.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', chip.dataset.idx || '');
-        });
-        chip.addEventListener('dragend', () => {
-            chip.classList.remove('dragging');
-            grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-            draggedTripChip = null;
-        });
-        chip.addEventListener('dragover', e => {
-            if (!draggedTripChip || draggedTripChip === chip) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            chip.classList.add('drag-over');
-        });
-        chip.addEventListener('dragleave', () => chip.classList.remove('drag-over'));
-        chip.addEventListener('drop', e => {
-            e.preventDefault();
-            chip.classList.remove('drag-over');
-            if (!draggedTripChip || draggedTripChip === chip) return;
-            const chips = Array.from(grid.children);
-            const fromIdx = chips.indexOf(draggedTripChip);
-            const toIdx   = chips.indexOf(chip);
-            if (fromIdx < toIdx) grid.insertBefore(draggedTripChip, chip.nextSibling);
-            else grid.insertBefore(draggedTripChip, chip);
-            updateConfig();
-        });
-    });
-}
-initTripCardSorting();
-
-function applyTripPreset(mask) {
-    applyBitmaskToChips('.trip-bit', mask);
-    updateConfig();
-}
-
-function applyDriveLeftPreset(mask) {
-    applyBitmaskToChips('.drive-left-bit', mask);
-    updateConfig();
-}
-
-function parseData() {
-    configOutput.value = defaultConfig;
-    let obdScale = 1000, obdOff = 0, parsedObdLut = [];
-    let gpsScale = 1000, gpsOff = 0, parsedGpsLut = [];
-    let bx7UiMask = 55;
-    let driveLeftMask = 15;
-    let tripMask  = 123;
-    let tripOrder = DEFAULT_TRIP_ORDER;
-    let explicitCarProfile = '';
-
-    defaultConfig.split(';').forEach(pair => {
-        const [k, v] = pair.split('=');
-        if (!k || v === undefined) return;
-        if (k === 'car_profile') { explicitCarProfile = v; return; }
-        if (k === 'obd_speed_scale') { obdScale = parseInt(v, 10) || 1000; return; }
-        if (k === 'obd_speed_offset') { obdOff = parseInt(v, 10) || 0; return; }
-        if (k === 'obd_lut') { parsedObdLut = parseLutStr(v); return; }
-        if (k === 'gps_speed_scale') { gpsScale = parseInt(v, 10) || 1000; return; }
-        if (k === 'gps_speed_offset') { gpsOff = parseInt(v, 10) || 0; return; }
-        if (k === 'gps_lut') { parsedGpsLut = parseLutStr(v); return; }
-        if (k === 'bx7_ui_mask') { const n = parseInt(v, 10); if (!isNaN(n)) bx7UiMask = n; return; }
-        if (k === 'drive_left_mask') { const n = parseInt(v, 10); if (!isNaN(n)) driveLeftMask = n; return; }
-        if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) tripMask = n; return; }
-        if (k === 'trip_order') { tripOrder = v; return; }
-        if (k === 'raw_obd_speed') return;
-        const el = document.getElementById(k);
-        if (el) el.value = v;
-    });
-
-    // Smart auto-detection of vehicle profile from saved HUD config (100% backwards-compatible with existing X7 firmware!)
-    const carEl = document.getElementById('car_profile');
-    if (carEl) {
-        if (explicitCarProfile && CAR_PROFILES[explicitCarProfile]) {
+    detectAndApplyFromParsed(explicitCarProfile) {
+        const carEl = document.getElementById('car_profile');
+        if (!carEl) return;
+        if (explicitCarProfile && this.profiles[explicitCarProfile]) {
             carEl.value = explicitCarProfile;
         } else {
             const obdDur = parseInt(document.getElementById('obd_scan_duration').value, 10);
@@ -2087,221 +1876,685 @@ function parseData() {
             else if (bx7On === 1) carEl.value = 'beijing_x7';
             else carEl.value = 'generic_obd2';
         }
+        this.refreshUI();
     }
 
-    applyTripOrderHex(tripOrder);
-    applyBitmaskToChips('.bx7-ui-bit', bx7UiMask);
-    applyBitmaskToChips('.drive-left-bit', driveLeftMask);
-    applyBitmaskToChips('.trip-bit', tripMask);
-    calibState.obd = { lut: parsedObdLut, scalePct: obdScale / 10.0, offsetKmh: obdOff / 10.0 };
-    calibState.gps = { lut: parsedGpsLut, scalePct: gpsScale / 10.0, offsetKmh: gpsOff / 10.0 };
-    refreshCarProfileUI();
-    switchCalibTab(activeCalibTab);
-}
-
-function onDirectCalibChange() {
-    curCalib().scalePct = parseFloat(document.getElementById('active_scale_pct').value) || 100.0;
-    curCalib().offsetKmh = parseFloat(document.getElementById('active_offset_kmh').value) || 0.0;
-    updateConfig();
-}
-
-function updateConfig() {
-    const obdScalePermille = Math.round(calibState.obd.scalePct * 10);
-    const obdOffsetTenths  = Math.round(calibState.obd.offsetKmh * 10);
-    const gpsScalePermille = Math.round(calibState.gps.scalePct * 10);
-    const gpsOffsetTenths  = Math.round(calibState.gps.offsetKmh * 10);
-
-    const sortedObd = dedupeSortedLut(calibState.obd.lut);
-    const sortedGps = dedupeSortedLut(calibState.gps.lut);
-
-    const isGps = (activeCalibTab === 'gps');
-    const tag = isGps ? 'GPS' : 'OBD';
-    const curSorted = isGps ? sortedGps : sortedObd;
-    const curScale  = isGps ? gpsScalePermille : obdScalePermille;
-    const curOff    = isGps ? gpsOffsetTenths  : obdOffsetTenths;
-
-    const samples = [20, 40, 50, 60, 80, 100, 120];
-    const previewParts = samples.map(raw => {
-        const cal = evalCalibratedSpeed(raw, curSorted, curScale, curOff);
-        return `${tag} ${raw} → HUD ${cal}`;
-    });
-    const modeLabel = (curSorted.length >= 2) ? `Chế độ Bảng đa điểm ${tag} (LUT)` : `Chế độ Công thức ${tag} (% + ±)`;
-    document.getElementById('calibPreview').innerHTML =
-        `<b>${modeLabel}:</b> ` + previewParts.join(' &nbsp;|&nbsp; ');
-
-    document.getElementById('day_brightness_val').textContent = document.getElementById('day_brightness').value;
-    document.getElementById('night_brightness_val').textContent = document.getElementById('night_brightness').value;
-    document.getElementById('led_brightness_val').textContent = document.getElementById('led_brightness').value;
-    const respVal = parseInt(document.getElementById('speed_response').value, 10) || 0;
-    document.getElementById('speed_response_val').textContent =
-        respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
-
-    const bx7UiMask = readBitmaskFromChips('.bx7-ui-bit');
-    const driveLeftMask = readBitmaskFromChips('.drive-left-bit');
-    const driveLeftCountEl = document.getElementById('driveLeftCount');
-    if (driveLeftCountEl) {
-        let dc = 0;
-        document.querySelectorAll('.drive-left-bit').forEach(cb => { if (cb.checked) dc++; });
-        driveLeftCountEl.textContent = String(dc);
-    }
-    const tripMask  = readBitmaskFromChips('.trip-bit');
-    const tripOrder = readTripOrderHex();
-    const activeLabels = [];
-    let activeRank = 0;
-    document.querySelectorAll('#tripCardChipGrid label.toggle-chip').forEach(lbl => {
-        const cb = lbl.querySelector('.trip-bit');
-        const badge = lbl.querySelector('.order-badge');
-        const textEl = lbl.querySelector('.chip-label');
-        if (cb && cb.checked) {
-            activeRank++;
-            if (badge) badge.textContent = String(activeRank);
-            if (textEl) activeLabels.push(textEl.textContent.trim());
-        } else {
-            if (badge) badge.textContent = '';
-        }
-    });
-    const tripCount = activeLabels.length;
-    const tripCountEl = document.getElementById('tripSelectedCount');
-    if (tripCountEl) tripCountEl.textContent = String(tripCount);
-    const parkedModeVal = parseInt(document.getElementById('parked_mode').value, 10) || 0;
-    const parkedTripBlock = document.getElementById('parkedTripConfigBlock');
-    if (parkedTripBlock) {
-        parkedTripBlock.classList.toggle('x7-only-dim', parkedModeVal === 0);
-    }
-    const layoutPrev = document.getElementById('bx7LayoutPreview');
-    if (layoutPrev) {
-        if (parkedModeVal === 0) {
-            layoutPrev.innerHTML = `<b>Chế độ về P / N:</b> Đang chọn <b>Giữ nguyên màn hình chính đang cấu hình</b> (tốc độ 0, vòng tua garanty ở dưới, cần số P/N trên thanh trạng thái, mở cửa hiện icon đỏ gọn). Đổi mục trên sang <b>1 hoặc 2</b> nếu muốn bật bảng lưới Trip riêng khi đỗ.`;
-        } else {
-            const showCar = (bx7UiMask & 8) !== 0;
-            let cols = 2;
-            if (tripCount <= 3) cols = 1;
-            else if (tripCount <= 6) cols = 2;
-            else cols = showCar ? 2 : 3;
-            const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
-            const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
-            const carText = showCar ? 'Cột trái: Xe SUV lớn + cửa/đèn' : 'Kiểu OEM gọn (không hình xe — hiện icon cửa mở khi hở cửa) → Bảng giãn 100% ngang';
-            if (tripCount > 0) {
-                const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
-                layoutPrev.innerHTML =
-                    `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})` +
-                    `<div class="hud-mini-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${miniCells}</div>`;
-            } else {
-                layoutPrev.innerHTML = `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ`;
+    select(key, applyPreset, tripGridCtrl, calibCtrl, sendStateEl) {
+        if (!this.profiles[key]) return;
+        const el = document.getElementById('car_profile');
+        if (el) el.value = key;
+        if (applyPreset) {
+            const pr = this.profiles[key].preset;
+            ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode'].forEach(id => {
+                const f = document.getElementById(id);
+                if (f && pr[id] !== undefined) f.value = pr[id];
+            });
+            if (tripGridCtrl) {
+                tripGridCtrl.applyBitmask('.bx7-ui-bit', pr.bx7_ui_mask);
+                if (key !== 'vietmap_only') tripGridCtrl.applyBitmask('.trip-bit', pr.trip_mask);
+            }
+            if (calibCtrl) {
+                if (key === 'vietmap_only' && calibCtrl.activeTab !== 'gps') calibCtrl.switchTab('gps');
+                else if (key !== 'vietmap_only' && calibCtrl.activeTab === 'gps') calibCtrl.switchTab('obd');
+            }
+            if (sendStateEl) {
+                sendStateEl.innerHTML = `Đã nạp cấu hình chuẩn cho ${this.profiles[key].shortName} (giữ nguyên bảng LUT)!`;
+                setTimeout(() => { if (sendStateEl.innerHTML.includes('Đã nạp cấu hình chuẩn')) sendStateEl.innerHTML = ''; }, 3200);
             }
         }
-    }
-
-    const carProfile = getActiveCarProfileKey();
-    const carObj = CAR_PROFILES[carProfile];
-    let str = 'BKHN'
-        + ';car_profile=' + carProfile
-        + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
-        + ';display_rotation=' + document.getElementById('display_rotation').value
-        + ';show_clock=' + document.getElementById('show_clock').value
-        + ';led_brightness=' + document.getElementById('led_brightness').value
-        + ';speed_limit_offset=' + document.getElementById('speed_limit_offset').value
-        + ';auto_brightness=' + document.getElementById('auto_brightness').value
-        + ';day_brightness=' + document.getElementById('day_brightness').value
-        + ';night_brightness=' + document.getElementById('night_brightness').value
-        + ';obd_scan_duration=' + document.getElementById('obd_scan_duration').value
-        + ';show_image_holder=' + document.getElementById('show_image_holder').value
-        + ';beep_limit_change=' + document.getElementById('beep_limit_change').value
-        + ';sleep_screen_mode=' + document.getElementById('sleep_screen_mode').value
-        + ';screen=' + document.getElementById('screen').value
-        + ';speed_font_weight=' + document.getElementById('speed_font_weight').value
-        + ';speed_font_size=' + document.getElementById('speed_font_size').value
-        + ';speed_color_mode=' + document.getElementById('speed_color_mode').value
-        + ';hud_color_theme=' + document.getElementById('hud_color_theme').value
-        + ';pause_between_beep=' + document.getElementById('pause_between_beep').value
-        + ';boot_screen_duration=' + document.getElementById('boot_screen_duration').value
-        + ';obd_speed_scale=' + obdScalePermille
-        + ';obd_speed_offset=' + obdOffsetTenths
-        + ';speed_source=' + document.getElementById('speed_source').value
-        + ';speed_response=' + respVal
-        + ';obd_lut=' + sortedObd.map(p => `${p.obd}:${p.car}`).join(',')
-        + ';gps_speed_scale=' + gpsScalePermille
-        + ';gps_speed_offset=' + gpsOffsetTenths
-        + ';gps_lut=' + sortedGps.map(p => `${p.obd}:${p.car}`).join(',')
-        + ';bx7_can_enable=' + document.getElementById('bx7_can_enable').value
-        + ';parked_mode=' + document.getElementById('parked_mode').value
-        + ';bx7_ui_mask=' + bx7UiMask
-        + ';drive_left_mask=' + driveLeftMask
-        + ';trip_mask=' + tripMask
-        + ';trip_order=' + tripOrder;
-    configOutput.value = str;
-    syncAllCustomSelects();
-
-    // Live broadcast to PC HUD Simulator parent frame when running in ?sim=1 mode
-    if (isSimMode) {
-        try { localStorage.setItem(SIM_STORAGE_KEY, str); } catch (e) {}
-        if (window.parent && window.parent !== window) {
-            window.parent.postMessage({
-                type: 'CYBERHUD_SIM_CONFIG',
-                configStr: str,
-                parsed: {
-                    car_profile: carProfile,
-                    car_badge: carObj ? carObj.badge : '🚙 Beijing X7',
-                    car_supports_can: carObj ? !!carObj.supportsBx7Can : true,
-                    car_supports_obd: carObj ? !!carObj.supportsObd : true,
-                    engine_cc: carObj ? carObj.engineCc : 1499,
-                    display_rotation: parseInt(document.getElementById('display_rotation').value, 10) || 3,
-                    show_clock: parseInt(document.getElementById('show_clock').value, 10) || 0,
-                    led_brightness: parseInt(document.getElementById('led_brightness').value, 10) || 9,
-                    speed_limit_offset: parseInt(document.getElementById('speed_limit_offset').value, 10) || 0,
-                    auto_brightness: parseInt(document.getElementById('auto_brightness').value, 10) || 1,
-                    day_brightness: parseInt(document.getElementById('day_brightness').value, 10) || 9,
-                    night_brightness: parseInt(document.getElementById('night_brightness').value, 10) || 3,
-                    obd_scan_duration: parseInt(document.getElementById('obd_scan_duration').value, 10) || 0,
-                    show_image_holder: parseInt(document.getElementById('show_image_holder').value, 10) || 0,
-                    beep_limit_change: parseInt(document.getElementById('beep_limit_change').value, 10) || 0,
-                    sleep_screen_mode: parseInt(document.getElementById('sleep_screen_mode').value, 10) || 1,
-                    screen: parseInt(document.getElementById('screen').value, 10) || 0,
-                    speed_font_weight: parseInt(document.getElementById('speed_font_weight').value, 10) || 400,
-                    speed_font_size: parseInt(document.getElementById('speed_font_size').value, 10) || 2,
-                    speed_color_mode: parseInt(document.getElementById('speed_color_mode').value, 10) || 2,
-                    hud_color_theme: parseInt(document.getElementById('hud_color_theme').value, 10) || 0,
-                    speed_source: parseInt(document.getElementById('speed_source').value, 10) || 0,
-                    speed_response: respVal,
-                    obd_speed_scale: obdScalePermille,
-                    obd_speed_offset: obdOffsetTenths,
-                    obd_lut: sortedObd,
-                    gps_speed_scale: gpsScalePermille,
-                    gps_speed_offset: gpsOffsetTenths,
-                    gps_lut: sortedGps,
-                    bx7_can_enable: parseInt(document.getElementById('bx7_can_enable').value, 10) || 0,
-                    parked_mode: parseInt(document.getElementById('parked_mode').value, 10) || 0,
-                    bx7_ui_mask: bx7UiMask,
-                    drive_left_mask: driveLeftMask,
-                    trip_mask: tripMask,
-                    trip_order: tripOrder
-                }
-            }, '*');
-        }
+        this.refreshUI();
+        if (this.onProfileChanged) this.onProfileChanged();
     }
 }
 
-// Custom Rounded Combobox Engine (keeps native <select> 100% synced)
-const customSelectRegistry = [];
-function initCustomSelects() {
-    document.querySelectorAll('select').forEach(sel => {
-        if (sel.classList.contains('cselect-native')) return;
-        sel.classList.add('cselect-native');
+// === Module: CalibLutController.js ===
+/**
+ * CalibLutController — OOP Dual 32-Point OBD2 & GPS Lookup Table Calibration Editor
+ */
+class CalibLutController {
+    constructor(onChanged) {
+        this.onChanged = onChanged;
+        this.activeTab = 'obd';
+        this.state = {
+            obd: { lut: [], scalePct: 100.0, offsetKmh: 0.0 },
+            gps: { lut: [], scalePct: 100.0, offsetKmh: 0.0 },
+        };
+    }
 
-        const wrap = document.createElement('div');
-        wrap.className = 'cselect';
+    current() {
+        return this.state[this.activeTab];
+    }
 
-        const trigger = document.createElement('button');
-        trigger.type = 'button';
-        trigger.className = 'cselect-trigger';
-        trigger.innerHTML = '<span class="cselect-label"></span><svg class="cselect-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4"/></svg>';
+    loadParsed(obdLut, obdScalePermille, obdOffsetTenths, gpsLut, gpsScalePermille, gpsOffsetTenths) {
+        this.state.obd = { lut: obdLut || [], scalePct: obdScalePermille / 10.0, offsetKmh: obdOffsetTenths / 10.0 };
+        this.state.gps = { lut: gpsLut || [], scalePct: gpsScalePermille / 10.0, offsetKmh: gpsOffsetTenths / 10.0 };
+        this.switchTab(this.activeTab, false);
+    }
 
-        const menu = document.createElement('div');
-        menu.className = 'cselect-menu';
+    switchTab(tab, triggerUpdate = true) {
+        this.activeTab = (tab === 'gps') ? 'gps' : 'obd';
+        const isGps = (this.activeTab === 'gps');
+        const tag = isGps ? 'GPS' : 'OBD';
+        document.getElementById('tabBtnObd').className = isGps ? 'secondary' : '';
+        document.getElementById('tabBtnGps').className = isGps ? '' : 'secondary';
+        document.getElementById('lutTitle').textContent = isGps ? 'Bảng mốc GPS Vietmap (Dự phòng)' : 'Bảng mốc OBD2 (Chính)';
+        document.getElementById('calibNote').innerHTML = isGps
+            ? '<b>Bảng dự phòng GPS (Vietmap Live):</b> Tự động áp dụng khi không cắm OBD2 hoặc chọn nguồn GPS. Nhập các cặp <b>(GPS báo → Xe báo)</b> tối đa 32 mốc. Vượt quá mốc cao nhất HUD tự trả về tốc độ GPS thô nguyên bản.'
+            : '<b>Cơ chế chuẩn ECU (Nội suy đa điểm):</b> Trong khoảng các mốc đã nhập (tối đa 32 mốc), HUD khớp <b>100%</b> và tự nội suy mượt. Vượt quá mốc cao nhất chưa cấu hình, HUD tự trả về <b>tốc độ OBD thô nguyên bản</b> để bạn dễ dàng đo và thêm tiếp mốc cao hơn bất cứ lúc nào.';
+        document.getElementById('formulaNote').innerHTML =
+            `Công thức dự phòng (chỉ dùng khi bảng mốc có dưới 2 mốc): <b>HUD = ${tag} × (Hệ số % / 100) + Độ lệch (± km/h)</b>`;
+        document.getElementById('scaleLabel').textContent = `Hệ số nhân tốc độ ${tag} (%)`;
+        document.getElementById('active_scale_pct').value = this.current().scalePct.toFixed(1);
+        document.getElementById('active_offset_kmh').value = this.current().offsetKmh.toFixed(1);
+        this.renderTable();
+        if (triggerUpdate && this.onChanged) this.onChanged();
+    }
 
-        const labelSpan = trigger.querySelector('.cselect-label');
-        const buildOptions = () => {
-            menu.innerHTML = '';
+    renderTable() {
+        const pts = this.current().lut;
+        const tag = (this.activeTab === 'gps') ? 'GPS' : 'OBD';
+        const container = document.getElementById('lutTable');
+        document.getElementById('lutCount').textContent = pts.length;
+        document.getElementById('tabObdCount').textContent = `(${this.state.obd.lut.length} mốc)`;
+        document.getElementById('tabGpsCount').textContent = `(${this.state.gps.lut.length} mốc)`;
+        if (pts.length === 0) {
+            container.innerHTML = `<div class="note" style="grid-column:1/-1; padding:10px 12px; background:rgba(10,16,29,0.6); border:1px dashed var(--border); border-radius:10px;">Chưa có mốc ${tag} nào — đang dùng công thức Hệ số % &amp; ± km/h bên dưới. Bấm <b>+ Thêm mốc</b> hoặc <b>Tạo mẫu 0–120</b> để hiệu chuẩn chính xác từng điểm!</div>`;
+            return;
+        }
+        container.innerHTML = pts.map((pt, idx) => `
+            <div style="display:flex; align-items:center; gap:6px; background:#0a101d; border:1px solid var(--border); border-radius:10px; padding:7px 9px;">
+                <span style="font-size:0.78rem; color:var(--muted); min-width:28px;">${tag}</span>
+                <input type="number" min="0" max="255" value="${pt.obd}" onchange="updateLutVal(${idx},'obd',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
+                <span style="color:#38bdf8; font-weight:700;">→</span>
+                <span style="font-size:0.78rem; color:var(--muted);">Xe</span>
+                <input type="number" min="0" max="255" value="${pt.car}" onchange="updateLutVal(${idx},'car',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
+                <button type="button" class="secondary" onclick="removeLutRow(${idx})" style="padding:5px 9px; margin-left:auto; color:#fca5a5;">×</button>
+            </div>
+        `).join('');
+    }
+
+    addRow(obdVal, carVal) {
+        const pts = this.current().lut;
+        if (pts.length >= 32) { alert('Tối đa 32 mốc hiệu chuẩn!'); return; }
+        const nextObd = (obdVal !== undefined) ? obdVal : (pts.length ? Math.min(250, pts[pts.length - 1].obd + 10) : 0);
+        const nextCar = (carVal !== undefined) ? carVal : nextObd;
+        pts.push({ obd: nextObd, car: nextCar });
+        this.renderTable();
+        if (this.onChanged) this.onChanged();
+    }
+
+    updateVal(idx, key, val) {
+        const pts = this.current().lut;
+        const num = Math.max(0, Math.min(255, parseInt(val, 10) || 0));
+        if (pts[idx]) pts[idx][key] = num;
+        if (this.onChanged) this.onChanged();
+    }
+
+    removeRow(idx) {
+        this.current().lut.splice(idx, 1);
+        this.renderTable();
+        if (this.onChanged) this.onChanged();
+    }
+
+    sortRows() {
+        this.current().lut.sort((a, b) => a.obd - b.obd);
+        this.renderTable();
+        if (this.onChanged) this.onChanged();
+    }
+
+    loadSample() {
+        this.current().lut = [
+            { obd: 0, car: 0 }, { obd: 20, car: 22 }, { obd: 45, car: 50 },
+            { obd: 55, car: 60 }, { obd: 74, car: 80 }, { obd: 93, car: 100 }, { obd: 112, car: 120 },
+        ];
+        this.renderTable();
+        if (this.onChanged) this.onChanged();
+    }
+
+    clearAll() {
+        this.current().lut = [];
+        this.renderTable();
+        if (this.onChanged) this.onChanged();
+    }
+
+    fitFormula() {
+        const pts = this.current().lut;
+        if (pts.length < 2) { alert('Cần ít nhất 2 mốc trong bảng để tính hồi quy tuyến tính!'); return; }
+        const n = pts.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        pts.forEach(p => { sumX += p.obd; sumY += p.car; sumXY += p.obd * p.car; sumXX += p.obd * p.obd; });
+        const denom = n * sumXX - sumX * sumX;
+        if (denom === 0) return;
+        const a = (n * sumXY - sumX * sumY) / denom;
+        const b = (sumY - a * sumX) / n;
+        this.current().scalePct = parseFloat((a * 100).toFixed(1));
+        this.current().offsetKmh = parseFloat(b.toFixed(1));
+        document.getElementById('active_scale_pct').value = this.current().scalePct.toFixed(1);
+        document.getElementById('active_offset_kmh').value = this.current().offsetKmh.toFixed(1);
+        if (this.onChanged) this.onChanged();
+    }
+
+    onDirectFormulaChange() {
+        this.current().scalePct = parseFloat(document.getElementById('active_scale_pct').value) || 100.0;
+        this.current().offsetKmh = parseFloat(document.getElementById('active_offset_kmh').value) || 0.0;
+        if (this.onChanged) this.onChanged();
+    }
+
+    getSerializedMetrics() {
+        const obdScalePermille = Math.round(this.state.obd.scalePct * 10);
+        const obdOffsetTenths  = Math.round(this.state.obd.offsetKmh * 10);
+        const gpsScalePermille = Math.round(this.state.gps.scalePct * 10);
+        const gpsOffsetTenths  = Math.round(this.state.gps.offsetKmh * 10);
+        const sortedObd = ConfigModel.dedupeSortedLut(this.state.obd.lut);
+        const sortedGps = ConfigModel.dedupeSortedLut(this.state.gps.lut);
+        return { obdScalePermille, obdOffsetTenths, gpsScalePermille, gpsOffsetTenths, sortedObd, sortedGps };
+    }
+
+    renderPreview(metrics) {
+        const isGps = (this.activeTab === 'gps');
+        const tag = isGps ? 'GPS' : 'OBD';
+        const curSorted = isGps ? metrics.sortedGps : metrics.sortedObd;
+        const curScale  = isGps ? metrics.gpsScalePermille : metrics.obdScalePermille;
+        const curOff    = isGps ? metrics.gpsOffsetTenths  : metrics.obdOffsetTenths;
+        const samples = [20, 40, 50, 60, 80, 100, 120];
+        const parts = samples.map(raw => `${tag} ${raw} → HUD ${ConfigModel.evalCalibratedSpeed(raw, curSorted, curScale, curOff)}`);
+        const modeLabel = (curSorted.length >= 2) ? `Chế độ Bảng đa điểm ${tag} (LUT)` : `Chế độ Công thức ${tag} (% + ±)`;
+        document.getElementById('calibPreview').innerHTML = `<b>${modeLabel}:</b> ` + parts.join(' &nbsp;|&nbsp; ');
+    }
+}
+
+// === Module: TripGridController.js ===
+/**
+ * TripGridController — OOP Drag-and-Drop 12 Trip Cards, Driving Left Column Vitals & Layout Preview
+ */
+class TripGridController {
+    static HEX_CHARS = '0123456789AB';
+
+    constructor(onChanged) {
+        this.onChanged = onChanged;
+        this.draggedChip = null;
+        this._initDragSort();
+    }
+
+    applyBitmask(selector, mask) {
+        document.querySelectorAll(selector).forEach(cb => {
+            const bit = parseInt(cb.dataset.bit, 10) || 0;
+            const on = (mask & bit) !== 0;
+            cb.checked = on;
+            if (cb.parentElement) cb.parentElement.classList.toggle('active', on);
+        });
+    }
+
+    readBitmask(selector) {
+        let mask = 0;
+        document.querySelectorAll(selector).forEach(cb => {
+            const bit = parseInt(cb.dataset.bit, 10) || 0;
+            if (cb.checked) mask |= bit;
+            if (cb.parentElement) cb.parentElement.classList.toggle('active', cb.checked);
+        });
+        return mask;
+    }
+
+    onToggleChip(cb) {
+        if (cb && cb.parentElement) cb.parentElement.classList.toggle('active', cb.checked);
+        if (this.onChanged) this.onChanged();
+    }
+
+    readOrderHex() {
+        const grid = document.getElementById('tripCardChipGrid');
+        if (!grid) return ConfigModel.DEFAULT_TRIP_ORDER;
+        let out = '';
+        const seen = new Set();
+        grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
+            const idx = parseInt(lbl.dataset.idx, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < 12 && !seen.has(idx)) {
+                seen.add(idx);
+                out += TripGridController.HEX_CHARS[idx];
+            }
+        });
+        for (let i = 0; i < 12; i++) {
+            if (!seen.has(i)) out += TripGridController.HEX_CHARS[i];
+        }
+        return out;
+    }
+
+    applyOrderHex(hexStr) {
+        const grid = document.getElementById('tripCardChipGrid');
+        if (!grid) return;
+        const raw = (hexStr || ConfigModel.DEFAULT_TRIP_ORDER).toUpperCase();
+        const order = [];
+        const seen = new Set();
+        for (let i = 0; i < raw.length; i++) {
+            const idx = TripGridController.HEX_CHARS.indexOf(raw[i]);
+            if (idx >= 0 && !seen.has(idx)) { seen.add(idx); order.push(idx); }
+        }
+        for (let i = 0; i < 12; i++) {
+            if (!seen.has(i)) order.push(i);
+        }
+        const map = {};
+        grid.querySelectorAll('label.toggle-chip').forEach(lbl => {
+            map[parseInt(lbl.dataset.idx, 10)] = lbl;
+        });
+        order.forEach(idx => { if (map[idx]) grid.appendChild(map[idx]); });
+    }
+
+    moveChip(ev, btn, dir) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const chip = btn.closest('label.toggle-chip');
+        const grid = document.getElementById('tripCardChipGrid');
+        if (!chip || !grid) return;
+        const chips = Array.from(grid.children);
+        const i = chips.indexOf(chip);
+        const j = i + dir;
+        if (j < 0 || j >= chips.length) return;
+        if (dir < 0) grid.insertBefore(chip, chips[j]);
+        else grid.insertBefore(chips[j], chip);
+        if (this.onChanged) this.onChanged();
+    }
+
+    resetOrder() {
+        this.applyOrderHex(ConfigModel.DEFAULT_TRIP_ORDER);
+        if (this.onChanged) this.onChanged();
+    }
+
+    applyTripPreset(mask) {
+        this.applyBitmask('.trip-bit', mask);
+        if (this.onChanged) this.onChanged();
+    }
+
+    applyDriveLeftPreset(mask) {
+        this.applyBitmask('.drive-left-bit', mask);
+        if (this.onChanged) this.onChanged();
+    }
+
+    _initDragSort() {
+        const grid = document.getElementById('tripCardChipGrid');
+        if (!grid) return;
+        grid.querySelectorAll('label.toggle-chip').forEach(chip => {
+            chip.addEventListener('dragstart', e => {
+                this.draggedChip = chip;
+                chip.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', chip.dataset.idx || '');
+            });
+            chip.addEventListener('dragend', () => {
+                chip.classList.remove('dragging');
+                grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+                this.draggedChip = null;
+            });
+            chip.addEventListener('dragover', e => {
+                if (!this.draggedChip || this.draggedChip === chip) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                chip.classList.add('drag-over');
+            });
+            chip.addEventListener('dragleave', () => chip.classList.remove('drag-over'));
+            chip.addEventListener('drop', e => {
+                e.preventDefault();
+                chip.classList.remove('drag-over');
+                if (!this.draggedChip || this.draggedChip === chip) return;
+                const chips = Array.from(grid.children);
+                const fromIdx = chips.indexOf(this.draggedChip);
+                const toIdx   = chips.indexOf(chip);
+                if (fromIdx < toIdx) grid.insertBefore(this.draggedChip, chip.nextSibling);
+                else grid.insertBefore(this.draggedChip, chip);
+                if (this.onChanged) this.onChanged();
+            });
+        });
+    }
+
+    updatePreviews() {
+        const bx7UiMask = this.readBitmask('.bx7-ui-bit');
+        const driveLeftMask = this.readBitmask('.drive-left-bit');
+        const driveLeftCountEl = document.getElementById('driveLeftCount');
+        if (driveLeftCountEl) {
+            let dc = 0;
+            document.querySelectorAll('.drive-left-bit').forEach(cb => { if (cb.checked) dc++; });
+            driveLeftCountEl.textContent = String(dc);
+        }
+        const tripMask = this.readBitmask('.trip-bit');
+        const tripOrder = this.readOrderHex();
+        const activeLabels = [];
+        let activeRank = 0;
+        document.querySelectorAll('#tripCardChipGrid label.toggle-chip').forEach(lbl => {
+            const cb = lbl.querySelector('.trip-bit');
+            const badge = lbl.querySelector('.order-badge');
+            const textEl = lbl.querySelector('.chip-label');
+            if (cb && cb.checked) {
+                activeRank++;
+                if (badge) badge.textContent = String(activeRank);
+                if (textEl) activeLabels.push(textEl.textContent.trim());
+            } else if (badge) {
+                badge.textContent = '';
+            }
+        });
+        const tripCount = activeLabels.length;
+        const tripCountEl = document.getElementById('tripSelectedCount');
+        if (tripCountEl) tripCountEl.textContent = String(tripCount);
+
+        const parkedModeVal = parseInt(document.getElementById('parked_mode').value, 10) || 0;
+        const parkedTripBlock = document.getElementById('parkedTripConfigBlock');
+        if (parkedTripBlock) parkedTripBlock.classList.toggle('x7-only-dim', parkedModeVal === 0);
+
+        const layoutPrev = document.getElementById('bx7LayoutPreview');
+        if (layoutPrev) {
+            if (parkedModeVal === 0) {
+                layoutPrev.innerHTML = `<b>Chế độ về P / N:</b> Đang chọn <b>Giữ nguyên màn hình chính đang cấu hình</b> (tốc độ 0, vòng tua garanty ở dưới, cần số P/N trên thanh trạng thái, mở cửa hiện icon đỏ gọn). Đổi mục trên sang <b>1 hoặc 2</b> nếu muốn bật bảng lưới Trip riêng khi đỗ.`;
+            } else {
+                const showCar = (bx7UiMask & 8) !== 0;
+                const cols = (tripCount <= 3) ? 1 : (tripCount <= 6 ? 2 : (showCar ? 2 : 3));
+                const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
+                const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
+                const carText = showCar ? 'Cột trái: Xe SUV lớn + cửa/đèn' : 'Kiểu OEM gọn (không hình xe — hiện icon cửa mở khi hở cửa) → Bảng giãn 100% ngang';
+                if (tripCount > 0) {
+                    const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
+                    layoutPrev.innerHTML =
+                        `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})` +
+                        `<div class="hud-mini-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${miniCells}</div>`;
+                } else {
+                    layoutPrev.innerHTML = `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ`;
+                }
+            }
+        }
+        return { bx7UiMask, driveLeftMask, tripMask, tripOrder };
+    }
+}
+
+// === Module: BleTransport.js ===
+/**
+ * BleTransport — OOP Web Bluetooth Transport for VIETMAP_HUD (0xFFF0: FFF1/FFF2/FFF3)
+ */
+class BleTransport {
+    static DEVICE_NAME = 'VIETMAP_HUD';
+    static SERVICE_UUID = '0000fff0-0000-1000-8000-00805f9b34fb';
+    static NOTIF_CHAR_UUID = '0000fff1-0000-1000-8000-00805f9b34fb';
+    static WRITE_CHAR_UUID = '0000fff2-0000-1000-8000-00805f9b34fb';
+    static FILE_BLOCK_UUID = '0000fff3-0000-1000-8000-00805f9b34fb';
+    static DEVINFO_SVC_UUID = '0000180a-0000-1000-8000-00805f9b34fb';
+    static FW_REV_CHAR_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
+
+    constructor() {
+        this.server = null;
+        this.fileBlockChar = null;
+        this.activeNotifChar = null;
+        this.activeNotifHandler = null;
+    }
+
+    get isConnected() {
+        return !!(this.server && this.server.connected);
+    }
+
+    static delay(ms) {
+        return new Promise(res => setTimeout(res, ms));
+    }
+
+    async writeReliable(writeChar, bytes) {
+        if (typeof writeChar.writeValueWithResponse === 'function') {
+            try {
+                await writeChar.writeValueWithResponse(bytes);
+                return;
+            } catch (e) {
+                if (typeof writeChar.writeValueWithoutResponse === 'function') {
+                    await writeChar.writeValueWithoutResponse(bytes);
+                    return;
+                }
+                throw e;
+            }
+        }
+        await writeChar.writeValueWithoutResponse(bytes);
+    }
+
+    async connect(onDisconnected, onStateMsg) {
+        const device = await navigator.bluetooth.requestDevice({
+            filters: [{ name: BleTransport.DEVICE_NAME }],
+            optionalServices: [BleTransport.SERVICE_UUID, BleTransport.DEVINFO_SVC_UUID],
+        });
+        device.addEventListener('gattserverdisconnected', onDisconnected);
+        if (onStateMsg) onStateMsg('Đang kết nối...');
+        this.server = await device.gatt.connect();
+
+        let fwRev = '';
+        try {
+            const infoSvc = await this.server.getPrimaryService(BleTransport.DEVINFO_SVC_UUID);
+            const fwChar  = await infoSvc.getCharacteristic(BleTransport.FW_REV_CHAR_UUID);
+            fwRev = new TextDecoder().decode(await fwChar.readValue());
+        } catch (_) {}
+        return fwRev;
+    }
+
+    async loadConfig(onConfigReceived, onStatus) {
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const notifChar = await service.getCharacteristic(BleTransport.NOTIF_CHAR_UUID);
+        if (this.activeNotifChar && this.activeNotifHandler) {
+            try { this.activeNotifChar.removeEventListener('characteristicvaluechanged', this.activeNotifHandler); } catch (_) {}
+        }
+        try { await notifChar.stopNotifications(); } catch (_) {}
+
+        let cfgRxBuf = '';
+        let cfgComplete = false;
+        let retryTimer = null;
+        let retriesLeft = 2;
+
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        const requestLoad = async () => {
+            cfgRxBuf = '';
+            cfgComplete = false;
+            await this.writeReliable(writeChar, new TextEncoder().encode('LOAD'));
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(async () => {
+                if (cfgComplete) return;
+                if (retriesLeft > 0 && this.isConnected) {
+                    retriesLeft--;
+                    if (onStatus) onStatus('Đang tải lại cấu hình đầy đủ từ HUD...');
+                    try { await requestLoad(); } catch (_) {}
+                } else if (cfgRxBuf.startsWith('BKHN;') && cfgRxBuf.length < 220) {
+                    cfgComplete = true;
+                    onConfigReceived(cfgRxBuf.trim());
+                    if (onStatus) onStatus('');
+                } else if (cfgRxBuf.length > 0 && onStatus) {
+                    onStatus('⚠️ Tải cấu hình BLE chưa đủ gói — hãy bấm Kết nối BLE lại trước khi Lưu!');
+                }
+            }, 1500);
+        };
+
+        this.activeNotifHandler = (event) => {
+            const chunk = new TextDecoder().decode(event.target.value);
+            if (!chunk) return;
+            if (chunk.startsWith('BKHN')) cfgRxBuf = chunk;
+            else if (cfgRxBuf.length > 0) cfgRxBuf += chunk;
+            else return;
+
+            if (cfgRxBuf.includes('\n')) {
+                clearTimeout(retryTimer);
+                const full = cfgRxBuf.split('\n')[0].trim();
+                cfgRxBuf = '';
+                cfgComplete = true;
+                onConfigReceived(full);
+                if (onStatus) onStatus('');
+            }
+        };
+        this.activeNotifChar = notifChar;
+        notifChar.addEventListener('characteristicvaluechanged', this.activeNotifHandler);
+        await notifChar.startNotifications();
+        this.fileBlockChar = await service.getCharacteristic(BleTransport.FILE_BLOCK_UUID);
+
+        if (onStatus) onStatus('Đang tải cấu hình từ HUD...');
+        await requestLoad();
+    }
+
+    async saveConfig(payload) {
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        const enc = new TextEncoder();
+        const encodedBytes = enc.encode(payload);
+        if (encodedBytes.length <= 90) {
+            await this.writeReliable(writeChar, encodedBytes);
+        } else {
+            const chunkSize = 80;
+            for (let i = 0; i < payload.length; i += chunkSize) {
+                const chunk = 'BKHN_CHUNK;' + payload.slice(i, i + chunkSize);
+                await this.writeReliable(writeChar, enc.encode(chunk));
+                await BleTransport.delay(20);
+            }
+            await this.writeReliable(writeChar, enc.encode('BKHN_END;' + encodedBytes.length));
+        }
+    }
+
+    async triggerWifiPortal() {
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        await writeChar.writeValueWithoutResponse(new TextEncoder().encode('WIFI_AP'));
+    }
+
+    async uploadLogo(arrayBuffer, onProgress) {
+        let offset = 0;
+        while (offset < arrayBuffer.byteLength) {
+            await BleTransport.delay(100);
+            const remaining = arrayBuffer.byteLength - offset;
+            const chunkSize = Math.min(remaining, 128);
+            const chunk = new Uint8Array(arrayBuffer, offset, chunkSize);
+            await this.fileBlockChar.writeValue(chunk);
+            offset += chunkSize;
+            if (onProgress) onProgress(Math.round((offset / arrayBuffer.byteLength) * 100));
+        }
+        await this.fileBlockChar.writeValueWithoutResponse(new TextEncoder().encode('BKHN'));
+    }
+}
+
+// === Module: WifiOtaClient.js ===
+/**
+ * WifiOtaClient — OOP HTTP Client for ESP32 Wi-Fi Captive Portal (192.168.4.1) & Dual-Slot OTA
+ */
+class WifiOtaClient {
+    constructor() {
+        this.boardInfo = null;
+    }
+
+    async loadConfig() {
+        const res = await fetch('/api/config');
+        const txt = await res.text();
+        return (txt && txt.startsWith('BKHN;')) ? txt.trim() : null;
+    }
+
+    async saveConfig(payload) {
+        const res = await fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: payload,
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    async loadBoardInfo() {
+        const res = await fetch('/api/info');
+        if (!res.ok) return null;
+        this.boardInfo = await res.json();
+        return this.boardInfo;
+    }
+
+    async uploadLogo(arrayBuffer) {
+        const res = await fetch('/api/logo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: arrayBuffer,
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    async exitWifiMode() {
+        try { await fetch('/api/exit_wifi', { method: 'POST' }); } catch (_) {}
+    }
+
+    uploadFirmwareOta(file, { onProgress, onSuccess, onError }) {
+        const fd = new FormData();
+        fd.append('firmware', file, file.name);
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/ota', true);
+        xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable && onProgress) {
+                onProgress(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                if (onSuccess) onSuccess();
+            } else if (onError) {
+                onError(xhr.responseText || ('HTTP ' + xhr.status));
+            }
+        };
+        xhr.onerror = () => {
+            if (onError) onError('Mất kết nối Wi-Fi khi nạp (HUD vẫn an toàn ở bản cũ).');
+        };
+        xhr.send(fd);
+    }
+}
+
+// === Module: AppController.js ===
+/**
+ * CyberHudApp — Root OOP Application Controller (Wires ConfigModel, CarProfile, CalibLut, TripGrid, BLE, Wi-Fi OTA & PC Simulator)
+ */
+class CyberHudApp {
+    constructor() {
+        this.isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
+        this.isWifiPortal = !this.isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
+        this.defaultConfig = ConfigModel.getDefaultConfigString(this.isSimMode);
+
+        // DOM references
+        this.connectButton = document.getElementById('connectBleButton');
+        this.exitWifiButton = document.getElementById('exitWifiButton');
+        this.startWifiBtn = document.getElementById('startWifiBtn');
+        this.transferFileButton = document.getElementById('transfer-file-button');
+        this.bleStateContainer = document.getElementById('bleState');
+        this.percent = document.getElementById('file-transfer-percent');
+        this.sendButton = document.getElementById('sendButton');
+        this.configBlock = document.getElementById('configBlock');
+        this.configOutput = document.getElementById('configOutput');
+        this.sendState = document.getElementById('sendState');
+
+        // Sub-controllers
+        this.ble = new BleTransport();
+        this.wifi = new WifiOtaClient();
+        this.carCtrl = new CarProfileController(
+            CAR_PROFILES,
+            () => this.updateConfig(),
+            (k, applyPreset) => this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState)
+        );
+        this.calibCtrl = new CalibLutController(() => this.updateConfig());
+        this.tripCtrl = new TripGridController(() => this.updateConfig());
+        this.customSelectSyncFns = [];
+
+        this._initCustomSelects();
+        this._initTransportMode();
+        this._bindButtons();
+        this.parseAndApply(this.defaultConfig);
+        if (this.isSimMode) this._bindSimulatorBridge();
+    }
+
+    _initCustomSelects() {
+        document.querySelectorAll('select').forEach(sel => {
+            if (sel.classList.contains('cselect-native')) return;
+            sel.classList.add('cselect-native');
+
+            const wrap = document.createElement('div');
+            wrap.className = 'cselect';
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'cselect-trigger';
+            trigger.innerHTML = '<span class="cselect-label"></span><svg class="cselect-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4"/></svg>';
+
+            const menu = document.createElement('div');
+            menu.className = 'cselect-menu';
+            const labelSpan = trigger.querySelector('.cselect-label');
+
+            const syncOne = () => {
+                const cur = sel.options[sel.selectedIndex];
+                labelSpan.textContent = cur ? cur.textContent : '';
+                menu.querySelectorAll('.cselect-opt').forEach((el, idx) => {
+                    el.classList.toggle('active', idx === sel.selectedIndex);
+                });
+            };
+
             Array.from(sel.options).forEach(opt => {
                 const item = document.createElement('div');
                 item.className = 'cselect-opt' + (opt.value === sel.value ? ' active' : '');
@@ -2315,249 +2568,414 @@ function initCustomSelects() {
                 });
                 menu.appendChild(item);
             });
-        };
 
-        const syncOne = () => {
-            const cur = sel.options[sel.selectedIndex];
-            labelSpan.textContent = cur ? cur.textContent : '';
-            menu.querySelectorAll('.cselect-opt').forEach((el, idx) => {
-                el.classList.toggle('active', idx === sel.selectedIndex);
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = wrap.classList.contains('open');
+                document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
+                if (!isOpen) wrap.classList.add('open');
             });
-        };
 
-        trigger.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isOpen = wrap.classList.contains('open');
-            document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
-            if (!isOpen) wrap.classList.add('open');
+            wrap.appendChild(trigger);
+            wrap.appendChild(menu);
+            sel.parentNode.insertBefore(wrap, sel.nextSibling);
+            syncOne();
+            this.customSelectSyncFns.push(syncOne);
         });
 
-        wrap.appendChild(trigger);
-        wrap.appendChild(menu);
-        sel.parentNode.insertBefore(wrap, sel.nextSibling);
-
-        buildOptions();
-        syncOne();
-        customSelectRegistry.push(syncOne);
-    });
-
-    document.addEventListener('click', () => {
-        document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
+        document.addEventListener('click', () => {
             document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
-        }
-    });
-}
-function syncAllCustomSelects() {
-    customSelectRegistry.forEach(fn => fn());
-}
-
-initCustomSelects();
-
-async function writeBleReliable(writeChar, bytes) {
-    if (typeof writeChar.writeValueWithResponse === 'function') {
-        try {
-            await writeChar.writeValueWithResponse(bytes);
-            return;
-        } catch (e) {
-            // Fall back to writeValueWithoutResponse only if device/browser lacks Write-With-Response
-            if (typeof writeChar.writeValueWithoutResponse === 'function') {
-                await writeChar.writeValueWithoutResponse(bytes);
-                return;
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
             }
-            throw e;
-        }
+        });
     }
-    await writeChar.writeValueWithoutResponse(bytes);
-}
 
-async function send() {
-    updateConfig();
-    const payload = configOutput.value;
-    if (isSimMode) {
-        try { localStorage.setItem(SIM_STORAGE_KEY, payload); } catch (e) {}
-        sendState.innerHTML = '✓ Đã lưu & áp dụng lên Màn hình HUD Mô phỏng!';
-        setTimeout(() => { sendState.innerHTML = ''; }, 2600);
-        return;
+    syncAllCustomSelects() {
+        this.customSelectSyncFns.forEach(fn => fn());
     }
-    if (isWifiPortal) {
-        try {
-            const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            sendState.innerHTML = 'Đã lưu vào HUD qua Wi-Fi!';
-            setTimeout(() => { sendState.innerHTML = ''; }, 3000);
-        } catch (e) {
-            alert('Lỗi lưu qua Wi-Fi: ' + e.message);
-        }
-        return;
-    }
-    if (!bleServer || !bleServer.connected) {
-        alert('Chưa kết nối Bluetooth với HUD! Hãy bấm nút "Kết nối BLE" ở góc trên bên phải trước.');
-        return;
-    }
-    try {
-        sendState.innerHTML = 'Đang gửi cấu hình...';
-        const service = await bleServer.getPrimaryService(SERVICE_UUID);
-        const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
-        const enc = new TextEncoder();
-        const encodedBytes = enc.encode(payload);
-        if (encodedBytes.length <= 90) {
-            await writeBleReliable(writeChar, encodedBytes);
-        } else {
-            const chunkSize = 80; // 91 bytes incl. "BKHN_CHUNK;" -> 100% reliable on Windows/macOS/Android/iOS BLE
-            for (let i = 0; i < payload.length; i += chunkSize) {
-                const chunk = 'BKHN_CHUNK;' + payload.slice(i, i + chunkSize);
-                await writeBleReliable(writeChar, enc.encode(chunk));
-                await delay(20);
-            }
-            await writeBleReliable(writeChar, enc.encode('BKHN_END;' + encodedBytes.length));
-        }
-        sendState.innerHTML = 'Đã lưu cấu hình thành công!';
-        setTimeout(() => { sendState.innerHTML = ''; }, 3000);
-    } catch (e) {
-        sendState.innerHTML = 'Lỗi lưu BLE: ' + (e.message || e);
-        alert('Không gửi được cấu hình qua Bluetooth (' + (e.message || e) + '). Hãy bấm Kết nối BLE lại rồi thử lại!');
-    }
-}
 
-async function triggerWifiPortal() {
-    if (!bleServer || !bleServer.connected) {
-        alert('Vui lòng bấm "Kết nối BLE" với HUD trước, sau đó bấm "Bật Wi-Fi" để chuyển sang chế độ Wi-Fi Safari!');
-        return;
-    }
-    const service = await bleServer.getPrimaryService(SERVICE_UUID);
-    const writeChar = await service.getCharacteristic(WRITE_CHAR_UUID);
-    await writeChar.writeValueWithoutResponse(new TextEncoder().encode('WIFI_AP'));
-    alert('HUD đã bật chế độ Wi-Fi!\n\nKết nối Wi-Fi: CyberHUD_X7\nMật khẩu: 12345678\nMở trình duyệt: http://192.168.4.1\n\n(Bấm "Tắt Wi-Fi" trên trang 192.168.4.1 hoặc khởi động lại HUD để về chế độ lái xe)');
-}
-
-async function exitWifiMode() {
-    try { await fetch('/api/exit_wifi', { method: 'POST' }); } catch (e) {}
-    alert('HUD đang khởi động lại về chế độ Lái xe (Vietmap + OBD2)!');
-}
-
-function exportBackup() {
-    const blob = new Blob([JSON.stringify({ config: configOutput.value, savedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'cyberhud_beijing_x7_backup.json';
-    a.click();
-}
-
-function importBackup() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,.txt';
-    input.onchange = () => {
-        const file = input.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            let txt = (e.target.result || '').trim();
+    _initTransportMode() {
+        if (this.isSimMode) {
+            document.body.classList.add('sim-embed');
+            this.connectButton.style.display = 'none';
+            if (this.startWifiBtn) this.startWifiBtn.style.display = 'none';
+            this.exitWifiButton.style.display = 'none';
+            document.getElementById('subtitleNote').textContent = 'Chế độ Mô phỏng PC trực tiếp • Mọi thay đổi dưới đây cập nhật ngay lên màn hình HUD phía trên (không cần cắm ESP32)';
+            this.bleStateContainer.innerHTML = 'Mô phỏng PC (Live Sync)';
+            this.bleStateContainer.classList.add('connected');
+            this.sendButton.textContent = 'Lưu cấu hình mô phỏng (áp dụng tức thì)';
             try {
-                const obj = JSON.parse(txt);
-                if (obj && obj.config) txt = obj.config;
+                const savedSim = localStorage.getItem(ConfigModel.SIM_STORAGE_KEY);
+                if (savedSim && savedSim.startsWith('BKHN;')) this.defaultConfig = savedSim;
             } catch (_) {}
-            if (!txt.startsWith('BKHN;')) {
-                alert('File sao lưu không hợp lệ!');
-                return;
+        } else if (this.isWifiPortal) {
+            this.connectButton.style.display = 'none';
+            if (this.startWifiBtn) this.startWifiBtn.style.display = 'none';
+            this.exitWifiButton.style.display = 'inline-block';
+            document.getElementById('subtitleNote').textContent = 'Đang kết nối trực tiếp qua Wi-Fi HUD (Safari / Chrome) • Hỗ trợ cấu hình & nạp Firmware OTA';
+            this.bleStateContainer.innerHTML = 'Đã kết nối Wi-Fi (192.168.4.1)';
+            this.bleStateContainer.classList.add('connected');
+            this.wifi.loadConfig().then(cfgStr => {
+                if (cfgStr) this.parseAndApply(cfgStr);
+            }).catch(() => {});
+            this.wifi.loadBoardInfo().then(info => {
+                const el = document.getElementById('otaBoardInfo');
+                if (el && info && info.board) {
+                    const mb = info.ota_max ? (info.ota_max / (1024 * 1024)).toFixed(2) + ' MB' : '—';
+                    el.innerHTML = `✅ Đã nhận diện mạch: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Firmware: <b style="color:#a7f3d0;">${info.fw || ''}</b> &nbsp;•&nbsp; Slot OTA: <b>${info.slot || ''}</b> (tối đa <b>${mb}</b>)`;
+                }
+            }).catch(() => {});
+        } else if (!navigator.bluetooth) {
+            document.getElementById('browserWarning').style.display = 'block';
+            this.connectButton.style.display = 'none';
+            if (this.startWifiBtn) this.startWifiBtn.style.display = 'none';
+        }
+    }
+
+    _bindButtons() {
+        this.connectButton.addEventListener('click', () => this.connectBle());
+        this.transferFileButton.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/jpeg';
+            input.onchange = () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => this.uploadLogoBuffer(e.target.result);
+                reader.readAsArrayBuffer(file);
+            };
+            input.click();
+        });
+    }
+
+    async connectBle() {
+        const fwRev = await this.ble.connect(
+            () => {
+                this.bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
+                this.bleStateContainer.classList.remove('connected');
+                this.connectButton.style.display = 'inline-block';
+            },
+            (msg) => { this.bleStateContainer.innerHTML = msg; }
+        );
+        this.bleStateContainer.classList.add('connected');
+        this.bleStateContainer.innerHTML = 'Đã kết nối ' + fwRev;
+        this.configBlock.style.display = 'block';
+        this.connectButton.style.display = 'none';
+        this.parseAndApply(this.defaultConfig);
+        await this.ble.loadConfig(
+            (cfgStr) => this.parseAndApply(cfgStr),
+            (st) => { this.sendState.innerHTML = st; }
+        );
+    }
+
+    parseAndApply(cfgStr) {
+        this.defaultConfig = cfgStr;
+        this.configOutput.value = cfgStr;
+        const p = ConfigModel.parseConfigString(cfgStr);
+        Object.entries(p.fields).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+        });
+        this.carCtrl.detectAndApplyFromParsed(p.explicitCarProfile);
+        this.tripCtrl.applyOrderHex(p.tripOrder);
+        this.tripCtrl.applyBitmask('.bx7-ui-bit', p.bx7UiMask);
+        this.tripCtrl.applyBitmask('.drive-left-bit', p.driveLeftMask);
+        this.tripCtrl.applyBitmask('.trip-bit', p.tripMask);
+        this.calibCtrl.loadParsed(p.obdLut, p.obdScale, p.obdOff, p.gpsLut, p.gpsScale, p.gpsOff);
+        this.updateConfig();
+    }
+
+    updateConfig() {
+        const m = this.calibCtrl.getSerializedMetrics();
+        this.calibCtrl.renderPreview(m);
+
+        document.getElementById('day_brightness_val').textContent = document.getElementById('day_brightness').value;
+        document.getElementById('night_brightness_val').textContent = document.getElementById('night_brightness').value;
+        document.getElementById('led_brightness_val').textContent = document.getElementById('led_brightness').value;
+        const respVal = parseInt(document.getElementById('speed_response').value, 10) || 0;
+        document.getElementById('speed_response_val').textContent =
+            respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
+
+        const { bx7UiMask, driveLeftMask, tripMask, tripOrder } = this.tripCtrl.updatePreviews();
+        const carProfile = this.carCtrl.getActiveKey();
+        const carObj = this.carCtrl.getActiveProfile();
+        const val = (id) => document.getElementById(id).value;
+        const valInt = (id, fb) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? fb : n; };
+
+        const str = 'BKHN'
+            + ';car_profile=' + carProfile
+            + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
+            + ';display_rotation=' + val('display_rotation')
+            + ';show_clock=' + val('show_clock')
+            + ';led_brightness=' + val('led_brightness')
+            + ';speed_limit_offset=' + val('speed_limit_offset')
+            + ';auto_brightness=' + val('auto_brightness')
+            + ';day_brightness=' + val('day_brightness')
+            + ';night_brightness=' + val('night_brightness')
+            + ';obd_scan_duration=' + val('obd_scan_duration')
+            + ';show_image_holder=' + val('show_image_holder')
+            + ';beep_limit_change=' + val('beep_limit_change')
+            + ';sleep_screen_mode=' + val('sleep_screen_mode')
+            + ';screen=' + val('screen')
+            + ';speed_font_weight=' + val('speed_font_weight')
+            + ';speed_font_size=' + val('speed_font_size')
+            + ';speed_color_mode=' + val('speed_color_mode')
+            + ';hud_color_theme=' + val('hud_color_theme')
+            + ';pause_between_beep=' + val('pause_between_beep')
+            + ';boot_screen_duration=' + val('boot_screen_duration')
+            + ';obd_speed_scale=' + m.obdScalePermille
+            + ';obd_speed_offset=' + m.obdOffsetTenths
+            + ';speed_source=' + val('speed_source')
+            + ';speed_response=' + respVal
+            + ';obd_lut=' + m.sortedObd.map(p => `${p.obd}:${p.car}`).join(',')
+            + ';gps_speed_scale=' + m.gpsScalePermille
+            + ';gps_speed_offset=' + m.gpsOffsetTenths
+            + ';gps_lut=' + m.sortedGps.map(p => `${p.obd}:${p.car}`).join(',')
+            + ';bx7_can_enable=' + val('bx7_can_enable')
+            + ';parked_mode=' + val('parked_mode')
+            + ';bx7_ui_mask=' + bx7UiMask
+            + ';drive_left_mask=' + driveLeftMask
+            + ';trip_mask=' + tripMask
+            + ';trip_order=' + tripOrder;
+
+        this.configOutput.value = str;
+        this.syncAllCustomSelects();
+
+        if (this.isSimMode) {
+            try { localStorage.setItem(ConfigModel.SIM_STORAGE_KEY, str); } catch (_) {}
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    type: 'CYBERHUD_SIM_CONFIG',
+                    configStr: str,
+                    parsed: {
+                        car_profile: carProfile,
+                        car_badge: carObj ? carObj.badge : '🚙 Beijing X7',
+                        car_supports_can: carObj ? !!carObj.supportsBx7Can : true,
+                        car_supports_obd: carObj ? !!carObj.supportsObd : true,
+                        engine_cc: carObj ? carObj.engineCc : 1499,
+                        display_rotation: valInt('display_rotation', 3),
+                        show_clock: valInt('show_clock', 1),
+                        led_brightness: valInt('led_brightness', 9),
+                        speed_limit_offset: valInt('speed_limit_offset', 0),
+                        auto_brightness: valInt('auto_brightness', 1),
+                        day_brightness: valInt('day_brightness', 9),
+                        night_brightness: valInt('night_brightness', 3),
+                        obd_scan_duration: valInt('obd_scan_duration', 5),
+                        show_image_holder: valInt('show_image_holder', 1),
+                        beep_limit_change: valInt('beep_limit_change', 0),
+                        sleep_screen_mode: valInt('sleep_screen_mode', 1),
+                        screen: valInt('screen', 6),
+                        speed_font_weight: valInt('speed_font_weight', 400),
+                        speed_font_size: valInt('speed_font_size', 2),
+                        speed_color_mode: valInt('speed_color_mode', 2),
+                        hud_color_theme: valInt('hud_color_theme', 0),
+                        speed_source: valInt('speed_source', 0),
+                        speed_response: respVal,
+                        obd_speed_scale: m.obdScalePermille,
+                        obd_speed_offset: m.obdOffsetTenths,
+                        obd_lut: m.sortedObd,
+                        gps_speed_scale: m.gpsScalePermille,
+                        gps_speed_offset: m.gpsOffsetTenths,
+                        gps_lut: m.sortedGps,
+                        bx7_can_enable: valInt('bx7_can_enable', 1),
+                        parked_mode: valInt('parked_mode', 0),
+                        bx7_ui_mask: bx7UiMask,
+                        drive_left_mask: driveLeftMask,
+                        trip_mask: tripMask,
+                        trip_order: tripOrder,
+                    },
+                }, '*');
             }
-            defaultConfig = txt;
-            parseData();
-            sendState.innerHTML = 'Đã nạp file sao lưu — bấm Lưu để ghi vào HUD!';
-        };
-        reader.readAsText(file);
-    };
-    input.click();
-}
-
-// Initialize form & live preview on page load
-parseData();
-
-if (isSimMode) {
-    window.addEventListener('message', (ev) => {
-        const d = ev.data;
-        if (!d || typeof d !== 'object') return;
-        if (d.type === 'CYBERHUD_SIM_REQUEST_SYNC') {
-            updateConfig();
-        } else if (d.type === 'CYBERHUD_SIM_SET_SCREEN' && d.screen !== undefined) {
-            const sel = document.getElementById('screen');
-            if (sel) { sel.value = String(d.screen); updateConfig(); }
-        } else if (d.type === 'CYBERHUD_SIM_SET_WEIGHT' && d.weight !== undefined) {
-            const sel = document.getElementById('speed_font_weight');
-            if (sel) { sel.value = String(d.weight); updateConfig(); }
-        } else if (d.type === 'CYBERHUD_SIM_SET_SIZE' && d.size !== undefined) {
-            const sel = document.getElementById('speed_font_size');
-            if (sel) { sel.value = String(d.size); updateConfig(); }
-        } else if (d.type === 'CYBERHUD_SIM_SET_THEME' && d.theme !== undefined) {
-            const sel = document.getElementById('hud_color_theme');
-            if (sel) { sel.value = String(d.theme); updateConfig(); }
-        } else if (d.type === 'CYBERHUD_SIM_SET_SPDCOL' && d.mode !== undefined) {
-            const sel = document.getElementById('speed_color_mode');
-            if (sel) { sel.value = String(d.mode); updateConfig(); }
-        } else if (d.type === 'CYBERHUD_SIM_SET_CAR' && d.car) {
-            selectCarProfile(d.car, true);
-        } else if (d.type === 'CYBERHUD_SIM_RESET') {
-            try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
-            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
-            parseData();
-            sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
-            setTimeout(() => { sendState.innerHTML = ''; }, 2400);
         }
-    });
-}
-
-const delay = ms => new Promise(res => setTimeout(res, ms));
-
-async function transferFile(arrayBuffer) {
-    const maxLen = 100 * 1024;
-    if (arrayBuffer.byteLength > maxLen) {
-        alert('File ảnh quá lớn (' + arrayBuffer.byteLength + ' bytes). Vui lòng chọn ảnh JPEG < 100KB.');
-        return;
     }
-    if (isWifiPortal) {
-        percent.style.display = 'inline';
-        percent.innerHTML = 'Đang gửi...';
+
+    async send() {
+        this.updateConfig();
+        const payload = this.configOutput.value;
+        if (this.isSimMode) {
+            try { localStorage.setItem(ConfigModel.SIM_STORAGE_KEY, payload); } catch (_) {}
+            this.sendState.innerHTML = '✓ Đã lưu & áp dụng lên Màn hình HUD Mô phỏng!';
+            setTimeout(() => { this.sendState.innerHTML = ''; }, 2600);
+            return;
+        }
+        if (this.isWifiPortal) {
+            try {
+                await this.wifi.saveConfig(payload);
+                this.sendState.innerHTML = 'Đã lưu vào HUD qua Wi-Fi!';
+                setTimeout(() => { this.sendState.innerHTML = ''; }, 3000);
+            } catch (e) {
+                alert('Lỗi lưu qua Wi-Fi: ' + e.message);
+            }
+            return;
+        }
+        if (!this.ble.isConnected) {
+            alert('Chưa kết nối Bluetooth với HUD! Hãy bấm nút "Kết nối BLE" ở góc trên bên phải trước.');
+            return;
+        }
         try {
-            const res = await fetch('/api/logo', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: arrayBuffer });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            percent.innerHTML = '100%';
-            alert('Upload ảnh khởi động qua Wi-Fi thành công!');
-            percent.style.display = 'none';
+            this.sendState.innerHTML = 'Đang gửi cấu hình...';
+            await this.ble.saveConfig(payload);
+            this.sendState.innerHTML = 'Đã lưu cấu hình thành công!';
+            setTimeout(() => { this.sendState.innerHTML = ''; }, 3000);
         } catch (e) {
-            alert('Lỗi upload ảnh: ' + e.message);
-            percent.style.display = 'none';
+            this.sendState.innerHTML = 'Lỗi lưu BLE: ' + (e.message || e);
+            alert('Không gửi được cấu hình qua Bluetooth (' + (e.message || e) + '). Hãy bấm Kết nối BLE lại rồi thử lại!');
         }
-        return;
     }
-    transferFileButton.style.display = 'none';
-    sendButton.style.display = 'none';
-    percent.style.display = 'inline';
-    await sendFileBlock(arrayBuffer, 0);
-}
 
-async function sendFileBlock(buffer, offset) {
-    await delay(100);
-    const remaining = buffer.byteLength - offset;
-    const chunkSize = Math.min(remaining, 128);
-    const chunk = new Uint8Array(buffer, offset, chunkSize);
-    await fileBlockCharacteristic.writeValue(chunk);
+    async triggerWifiPortal() {
+        if (!this.ble.isConnected) {
+            alert('Vui lòng bấm "Kết nối BLE" với HUD trước, sau đó bấm "Bật Wi-Fi" để chuyển sang chế độ Wi-Fi Safari!');
+            return;
+        }
+        await this.ble.triggerWifiPortal();
+        alert('HUD đã bật chế độ Wi-Fi!\n\nKết nối Wi-Fi: CyberHUD_X7\nMật khẩu: 12345678\nMở trình duyệt: http://192.168.4.1\n\n(Bấm "Tắt Wi-Fi" trên trang 192.168.4.1 hoặc khởi động lại HUD để về chế độ lái xe)');
+    }
 
-    const nextOffset = offset + chunkSize;
-    if (nextOffset < buffer.byteLength) {
-        percent.innerHTML = Math.round(100 * (nextOffset / buffer.byteLength)) + '%';
-        await sendFileBlock(buffer, nextOffset);
-    } else {
-        transferFileButton.style.display = 'inline-block';
-        sendButton.style.display = 'inline-block';
-        percent.style.display = 'none';
-        const eof = new TextEncoder().encode('BKHN');
-        await fileBlockCharacteristic.writeValueWithoutResponse(eof);
+    async exitWifiMode() {
+        await this.wifi.exitWifiMode();
+        alert('HUD đang khởi động lại về chế độ Lái xe (Vietmap + OBD2)!');
+    }
+
+    async uploadLogoBuffer(arrayBuffer) {
+        if (arrayBuffer.byteLength > 100 * 1024) {
+            alert('File ảnh quá lớn (' + arrayBuffer.byteLength + ' bytes). Vui lòng chọn ảnh JPEG < 100KB.');
+            return;
+        }
+        if (this.isWifiPortal) {
+            this.percent.style.display = 'inline';
+            this.percent.innerHTML = 'Đang gửi...';
+            try {
+                await this.wifi.uploadLogo(arrayBuffer);
+                this.percent.innerHTML = '100%';
+                alert('Upload ảnh khởi động qua Wi-Fi thành công!');
+            } catch (e) {
+                alert('Lỗi upload ảnh: ' + e.message);
+            }
+            this.percent.style.display = 'none';
+            return;
+        }
+        this.transferFileButton.style.display = 'none';
+        this.sendButton.style.display = 'none';
+        this.percent.style.display = 'inline';
+        await this.ble.uploadLogo(arrayBuffer, (pct) => { this.percent.innerHTML = pct + '%'; });
+        this.transferFileButton.style.display = 'inline-block';
+        this.sendButton.style.display = 'inline-block';
+        this.percent.style.display = 'none';
         alert('Upload ảnh khởi động thành công! HUD đang khởi động lại.');
     }
+
+    startWifiOtaUpload(inputEl) {
+        const file = inputEl.files && inputEl.files[0];
+        inputEl.value = '';
+        if (!file) return;
+        const statusEl = document.getElementById('otaStatusText');
+        const progWrap = document.getElementById('otaProgressWrap');
+        const progBar  = document.getElementById('otaProgressBar');
+        const btn      = document.getElementById('otaUploadBtn');
+
+        if (!this.isWifiPortal) {
+            statusEl.style.color = '#fbbf24';
+            statusEl.textContent = '⚠️ Chỉ nạp OTA khi đang kết nối Wi-Fi HUD (http://192.168.4.1)!';
+            return;
+        }
+        if (!file.name.toLowerCase().endsWith('.bin')) {
+            statusEl.style.color = '#ef4444';
+            statusEl.textContent = '❌ Vui lòng chọn đúng file firmware đuôi .bin!';
+            return;
+        }
+        const info = this.wifi.boardInfo;
+        if (info && info.ota_max && file.size > info.ota_max) {
+            statusEl.style.color = '#ef4444';
+            statusEl.textContent = `❌ File quá lớn (${(file.size / 1024).toFixed(0)} KB > giới hạn ${(info.ota_max / 1024).toFixed(0)} KB của mạch này)!`;
+            return;
+        }
+        if (!confirm(`Bắt đầu nạp Firmware "${file.name}" (${(file.size / 1024).toFixed(0)} KB) qua Wi-Fi?\nKhông tắt nguồn xe trong lúc nạp (~15 giây).`)) {
+            return;
+        }
+
+        btn.disabled = true;
+        progWrap.style.display = 'block';
+        progBar.style.width = '0%';
+        statusEl.style.color = '#38bdf8';
+        statusEl.textContent = 'Đang nạp Firmware OTA... 0%';
+
+        this.wifi.uploadFirmwareOta(file, {
+            onProgress: (pct) => {
+                progBar.style.width = pct + '%';
+                statusEl.textContent = pct < 100 ? `Đang nạp Firmware OTA... ${pct}%` : 'Đang xác thực & ghi Flash...';
+            },
+            onSuccess: () => {
+                btn.disabled = false;
+                progBar.style.width = '100%';
+                statusEl.style.color = '#22c55e';
+                statusEl.textContent = '✅ Nạp OTA thành công! HUD đang tự khởi động lại sang bản mới...';
+            },
+            onError: (msg) => {
+                btn.disabled = false;
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = '❌ Lỗi OTA: ' + msg;
+            },
+        });
+    }
+
+    _bindSimulatorBridge() {
+        window.addEventListener('message', (ev) => {
+            const d = ev.data;
+            if (!d || typeof d !== 'object') return;
+            const setSel = (id, v) => { const el = document.getElementById(id); if (el) { el.value = String(v); this.updateConfig(); } };
+            if (d.type === 'CYBERHUD_SIM_REQUEST_SYNC') this.updateConfig();
+            else if (d.type === 'CYBERHUD_SIM_SET_SCREEN' && d.screen !== undefined) setSel('screen', d.screen);
+            else if (d.type === 'CYBERHUD_SIM_SET_WEIGHT' && d.weight !== undefined) setSel('speed_font_weight', d.weight);
+            else if (d.type === 'CYBERHUD_SIM_SET_SIZE' && d.size !== undefined) setSel('speed_font_size', d.size);
+            else if (d.type === 'CYBERHUD_SIM_SET_THEME' && d.theme !== undefined) setSel('hud_color_theme', d.theme);
+            else if (d.type === 'CYBERHUD_SIM_SET_SPDCOL' && d.mode !== undefined) setSel('speed_color_mode', d.mode);
+            else if (d.type === 'CYBERHUD_SIM_SET_CAR' && d.car) this.carCtrl.select(d.car, true, this.tripCtrl, this.calibCtrl, this.sendState);
+            else if (d.type === 'CYBERHUD_SIM_RESET') {
+                try { localStorage.removeItem(ConfigModel.SIM_STORAGE_KEY); } catch (_) {}
+                this.parseAndApply(ConfigModel.getDefaultConfigString(true));
+                this.sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
+                setTimeout(() => { this.sendState.innerHTML = ''; }, 2400);
+            }
+        });
+    }
 }
+
+// Instantiate OOP root controller & bind thin HTML inline delegates
+const app = new CyberHudApp();
+window.cyberHudApp       = app;
+window.toggleCarCombo    = (ev) => app.carCtrl.toggleCombo(ev);
+window.renderCarComboList= () => app.carCtrl.renderList();
+window.clearCarSearch    = () => app.carCtrl.clearSearch();
+window.selectCarProfile  = (k, pr) => app.carCtrl.select(k, pr, app.tripCtrl, app.calibCtrl, app.sendState);
+window.updateConfig      = () => app.updateConfig();
+window.switchCalibTab    = (t) => app.calibCtrl.switchTab(t);
+window.addLutRow         = (o, c) => app.calibCtrl.addRow(o, c);
+window.updateLutVal      = (i, k, v) => app.calibCtrl.updateVal(i, k, v);
+window.removeLutRow      = (i) => app.calibCtrl.removeRow(i);
+window.sortLutRows       = () => app.calibCtrl.sortRows();
+window.loadSampleLut     = () => app.calibCtrl.loadSample();
+window.clearAllLut       = () => app.calibCtrl.clearAll();
+window.fitFormulaFromLut = () => app.calibCtrl.fitFormula();
+window.onDirectCalibChange = () => app.calibCtrl.onDirectFormulaChange();
+window.onToggleChipChange  = (cb) => app.tripCtrl.onToggleChip(cb);
+window.applyDriveLeftPreset= (m) => app.tripCtrl.applyDriveLeftPreset(m);
+window.applyTripPreset     = (m) => app.tripCtrl.applyTripPreset(m);
+window.resetTripOrder      = () => app.tripCtrl.resetOrder();
+window.moveTripChip        = (e, b, d) => app.tripCtrl.moveChip(e, b, d);
+window.send                = () => app.send();
+window.triggerWifiPortal   = () => app.triggerWifiPortal();
+window.exitWifiMode        = () => app.exitWifiMode();
+window.startWifiOtaUpload  = (el) => app.startWifiOtaUpload(el);
+window.exportBackup        = () => ConfigModel.exportToJsonFile(app.configOutput.value, app.carCtrl.getActiveKey());
+window.importBackup        = () => ConfigModel.importFromFile((txt) => {
+    app.parseAndApply(txt);
+    app.sendState.innerHTML = 'Đã nạp file sao lưu — bấm Lưu để ghi vào HUD!';
+});
 </script>
 </body>
 </html>
