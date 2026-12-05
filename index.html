@@ -128,8 +128,9 @@
             position: relative;
             z-index: 1;
         }
-        .card:has(.cselect.open) {
-            z-index: 200;
+        .card:has(.cselect.open),
+        .card:has(.car-combo.open) {
+            z-index: 250;
         }
         .card h2 {
             margin: 0 0 18px 0;
@@ -493,7 +494,7 @@
             flex-shrink: 0;
         }
         .cselect-opt.active .check { opacity: 1; }
-        /* Vehicle Profile Cards (Card 0) */
+        /* Searchable Vehicle Profile Combobox (Card 0) */
         .car-pill-header {
             display: inline-flex;
             align-items: center;
@@ -507,74 +508,207 @@
             font-weight: 600;
             white-space: nowrap;
         }
-        .car-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-        @media (max-width: 720px) {
-            .car-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-        .car-card {
+        .car-combo {
             position: relative;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 13px 15px;
-            border-radius: 13px;
-            background: #0a101d;
-            border: 1px solid var(--border);
-            cursor: pointer;
-            text-align: left;
-            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+            width: 100%;
         }
-        .car-card:hover {
-            border-color: rgba(56, 189, 248, 0.5);
-            background: #0d1628;
-        }
-        .car-card.active {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(6, 182, 212, 0.08));
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) inset, 0 8px 22px rgba(14, 165, 233, 0.16);
-        }
-        .car-card-top {
+        .car-combo.open { z-index: 120; }
+        .car-combo-trigger {
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(10, 16, 29, 0.96));
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #f8fafc;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
-        .car-card-title {
-            font-size: 0.94rem;
+        .car-combo-trigger:hover {
+            border-color: #38bdf8;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(13, 22, 40, 0.98));
+            transform: none;
+            filter: none;
+        }
+        .car-combo.open .car-combo-trigger {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+        .car-combo-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .car-combo-title {
+            font-size: 0.96rem;
             font-weight: 700;
             color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .car-card-tag {
+        .car-combo-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .car-combo-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .car-badge-tag {
             font-size: 0.72rem;
             font-weight: 700;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(148, 163, 184, 0.14);
-            color: #94a3b8;
+            background: rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.38);
             white-space: nowrap;
         }
-        .car-card.active .car-card-tag {
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.4);
+        .car-badge-tag.std {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.35);
         }
-        .car-card-desc {
+        .car-badge-tag.gps {
+            background: rgba(250, 204, 21, 0.15);
+            color: #fde047;
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+        .car-combo-arrow {
+            width: 18px;
+            height: 18px;
+            color: #7dd3fc;
+            transition: transform 0.18s ease;
+            flex-shrink: 0;
+        }
+        .car-combo.open .car-combo-arrow {
+            transform: rotate(180deg);
+        }
+        .car-combo-menu {
+            position: absolute;
+            top: calc(100% + 7px);
+            left: 0;
+            right: 0;
+            background: rgba(9, 15, 28, 0.99);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 14px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(18px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.99);
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .car-combo.open .car-combo-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .car-search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.92);
+        }
+        .car-search-bar input {
+            flex: 1;
+            background: #060a12;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #f8fafc;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .car-search-bar input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+        }
+        .car-search-clear {
+            padding: 6px 10px;
             font-size: 0.8rem;
+            border-radius: 8px;
+            background: rgba(51, 65, 85, 0.7);
+            color: #cbd5e1;
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+        .car-list-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .car-group-hdr {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            padding: 8px 10px 4px;
+        }
+        .car-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+        .car-opt:hover {
+            background: rgba(56, 189, 248, 0.13);
+        }
+        .car-opt.active {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(6, 182, 212, 0.14));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        .car-opt-left {
+            min-width: 0;
+            flex: 1;
+        }
+        .car-opt-name {
+            font-size: 0.89rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .car-opt.active .car-opt-name { color: #38bdf8; }
+        .car-opt-desc {
+            font-size: 0.75rem;
             color: var(--muted);
-            line-height: 1.4;
+            margin-top: 1px;
+        }
+        .car-empty {
+            padding: 18px 12px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--muted);
         }
         .car-cap-list {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-top: 12px;
+            margin-top: 11px;
         }
         .car-cap-pill {
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             padding: 4px 9px;
             border-radius: 7px;
             background: rgba(15, 23, 42, 0.85);
@@ -618,41 +752,33 @@
     </div>
 
     <div id="configBlock">
-        <!-- Nhóm 0: Chọn Dòng Xe & Hồ sơ OBD2 / CAN -->
+        <!-- Nhóm 0: Chọn Dòng Xe & Hồ sơ OBD2 / CAN (Searchable Combobox) -->
         <div class="card" id="carProfileCard">
-            <h2>0. Chọn Dòng Xe &amp; Hồ sơ OBD2 / CAN (Tự nhận diện khi kết nối HUD)</h2>
-            <div class="note" style="margin-bottom:13px;">
-                Khi kết nối HUD đã cài sẵn (vd <b>Beijing X7</b>), web sẽ <b>tự động sáng đúng xe đó và giữ nguyên 100% thông số bạn đã lưu</b>. Chỉ khi lắp sang xe khác, bạn bấm chọn xe tương ứng bên dưới để nạp đúng giao thức OBD2/CAN (không làm mất bảng 32 mốc LUT).
+            <h2>0. Chọn Dòng Xe &amp; Hồ sơ OBD2 / CAN (Tự nhận diện &amp; lưu vào HUD)</h2>
+            <div class="note" style="margin-bottom:12px;">
+                Mỗi dòng xe lưu sẵn bộ giao thức <b>OBD2 / CAN &amp; dung tích máy</b> riêng. Khi kết nối HUD đã cài sẵn (vd <b>Beijing X7</b>), web tự nhận đúng xe và giữ nguyên mọi thông số đã lưu; khi lắp sang xe khác chỉ cần gõ tìm &amp; chọn xe trong danh sách bên dưới rồi bấm Lưu!
             </div>
             <input type="hidden" id="car_profile" value="beijing_x7">
-            <div class="car-grid" id="carProfileGrid">
-                <div class="car-card active" data-car="beijing_x7" onclick="selectCarProfile('beijing_x7', true)">
-                    <div class="car-card-top">
-                        <span class="car-card-title">🚙 BAIC Beijing X7 (1.5T)</span>
-                        <span class="car-card-tag">✓ Đang chọn</span>
+            <div class="car-combo" id="carCombo">
+                <button type="button" class="car-combo-trigger" id="carComboTrigger" onclick="toggleCarCombo(event)">
+                    <div class="car-combo-main">
+                        <span class="car-combo-title" id="carComboTitle">🚙 BAIC Beijing X7 (1.5T)</span>
+                        <span class="car-combo-sub" id="carComboSub">Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc</span>
                     </div>
-                    <div class="car-card-desc">Full CAN riêng X7 + OBD2: Cần số P/R/N/D, Xi-nhan, Đèn/Gầm, Phanh tay (P), 6 Cửa, TPMS 4 lốp, ODO 0x660, Tầm đi 0x6F1, Turbo Boost.</div>
-                </div>
-                <div class="car-card" data-car="generic_obd2" onclick="selectCarProfile('generic_obd2', true)">
-                    <div class="car-card-top">
-                        <span class="car-card-title">🚘 Xe Phổ thông OBD2 Quốc tế</span>
-                        <span class="car-card-tag">OBD2 chuẩn</span>
+                    <div class="car-combo-right">
+                        <span class="car-badge-tag" id="carComboTag">✓ CAN Full</span>
+                        <svg class="car-combo-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4"/>
+                        </svg>
                     </div>
-                    <div class="car-card-desc">Toyota, Honda, Mazda, Kia, Hyundai, Ford, Mitsubishi, Suzuki... Đọc chuẩn Mode 01 (Tốc độ, RPM, Nước, Volt, Xăng %, Turbo, L/100km), tự tắt CAN riêng X7.</div>
-                </div>
-                <div class="car-card" data-car="vietmap_only" onclick="selectCarProfile('vietmap_only', true)">
-                    <div class="car-card-top">
-                        <span class="car-card-title">⚡ Thuần Vietmap Live (Xe điện / No-OBD)</span>
-                        <span class="car-card-tag">Chỉ BLE GPS</span>
+                </button>
+                <div class="car-combo-menu" id="carComboMenu" onclick="event.stopPropagation()">
+                    <div class="car-search-bar">
+                        <span style="color:#38bdf8; font-size:0.95rem;">🔍</span>
+                        <input type="text" id="carSearchInput" placeholder="Gõ tên hãng hoặc dòng xe... (vd: X7, Mazda, Toyota, VF8, Xpander)" oninput="renderCarComboList()" autocomplete="off">
+                        <button type="button" class="car-search-clear" onclick="clearCarSearch()">Xóa</button>
                     </div>
-                    <div class="car-card-desc">Dành cho VinFast VF3/VF5/VF8 hoặc xe không cắm OBD2: Tắt quét OBD2 cho mượt, dùng tốc độ GPS Vietmap + Biển báo + Camera phạt nguội.</div>
-                </div>
-                <div class="car-card" data-car="custom_can" onclick="selectCarProfile('custom_can', true)">
-                    <div class="car-card-top">
-                        <span class="car-card-title">🛠️ Hồ sơ Mở rộng / Tùy chỉnh CAN</span>
-                        <span class="car-card-tag">Chuyên sâu</span>
-                    </div>
-                    <div class="car-card-desc">Mở toàn bộ tuỳ chọn OBD2 + CAN để cấu hình thủ công hoặc chuẩn bị mở rộng CAN riêng cho Mazda SkyActiv / Hyundai-Kia / Toyota TNGA.</div>
+                    <div class="car-list-scroll" id="carComboList"></div>
                 </div>
             </div>
             <div id="carProfileSummary" class="car-cap-list"></div>
@@ -976,16 +1102,31 @@ const configBlock = document.getElementById('configBlock');
 const configOutput = document.getElementById('configOutput');
 const sendState = document.getElementById('sendState');
 
-// Multi-Car Profile Definitions (OBD2 + CAN Capabilities & Safe Presets)
+// Expandable Data-Driven Multi-Car Profile Registry (1 firmware supports ALL cars!)
+const STD_OBD_CAPS = [
+    { text: '✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost', on: true },
+    { text: '✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)', on: true },
+    { text: '✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn', on: true },
+    { text: 'CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)', on: false },
+];
+const STD_OBD_PRESET = { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 127 };
+
 const CAR_PROFILES = {
     beijing_x7: {
+        group: 'CAN Chuyên sâu (Đã kiểm chứng thực tế)',
+        icon: '🚙',
+        title: 'BAIC Beijing X7 (1.5T)',
         shortName: 'Beijing X7',
         badge: '🚙 Beijing X7',
-        fullTitle: 'BAIC Beijing X7 (1.5T CAN + TPMS)',
+        tag: '✓ CAN Full',
+        tagClass: '',
+        engineCc: 1499,
+        sub: 'Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc Turbo',
+        keywords: 'baic beijing x7 1.5t turbo tau trung quoc can tpms',
         supportsBx7Can: true,
         supportsObd: true,
         caps: [
-            { text: '✓ OBD2 Speed · RPM · Turbo · Nước · Volt · Xăng', on: true },
+            { text: '✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · Xăng', on: true },
             { text: '✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa', on: true },
             { text: '✓ CAN 0x211 Cần số P/R/N/D', on: true },
             { text: '✓ CAN 0x328 Phanh tay (P)', on: true },
@@ -995,53 +1136,255 @@ const CAR_PROFILES = {
         preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
     },
     generic_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Xe Phổ thông OBD2 (Chung mọi hãng)',
         shortName: 'OBD2 Phổ thông',
-        badge: '🚘 OBD2 Quốc tế',
-        fullTitle: 'Xe Phổ thông OBD2 Quốc tế',
+        badge: '🚘 OBD2 Chung',
+        tag: 'OBD2 chuẩn',
+        tagClass: 'std',
+        engineCc: 1500,
+        sub: 'Chuẩn ISO 15765-4 OBD2 Mode 01 • Tương thích đa số xe xăng/dầu từ 2008+',
+        keywords: 'obd2 pho thong chung moi hang xe xang dau generic standard',
         supportsBx7Can: false,
         supportsObd: true,
-        caps: [
-            { text: '✓ OBD2 Mode 01 Speed · RPM · Nước · Volt · Xăng · MAP', on: true },
-            { text: '✓ Trip & Tiêu hao L/100km (Speed-Density)', on: true },
-            { text: '✓ Vietmap Live BLE + 32 mốc LUT', on: true },
-            { text: 'CAN riêng X7 (6 Cửa / Đèn / TPMS 0x540)', on: false },
-        ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 127 }
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    toyota_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Toyota — Vios / Corolla Cross / Camry / Veloz / Fortuner / Innova',
+        shortName: 'Toyota OBD2',
+        badge: '🚘 Toyota',
+        tag: 'OBD2 · 1.5–2.0L',
+        tagClass: 'std',
+        engineCc: 1496,
+        sub: 'OBD2 Mode 01 chuẩn Toyota (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km)',
+        keywords: 'toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    mazda_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Mazda — CX-5 / Mazda 3 / Mazda 2 / CX-30 / CX-8 (SkyActiv)',
+        shortName: 'Mazda OBD2',
+        badge: '🚘 Mazda',
+        tag: 'OBD2 · SkyActiv',
+        tagClass: 'std',
+        engineCc: 1998,
+        sub: 'OBD2 Mode 01 SkyActiv (2.0L / 1.5L) • Sẵn sàng nâng cấp CAN riêng Mazda',
+        keywords: 'mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    hyundai_kia_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Hyundai / Kia — Tucson / SantaFe / Accent / Creta / Seltos / Carnival',
+        shortName: 'Hyundai / Kia',
+        badge: '🚘 Hyundai/Kia',
+        tag: 'OBD2 · Hàn',
+        tagClass: 'std',
+        engineCc: 1591,
+        sub: 'OBD2 Mode 01 chuẩn Hyundai-Kia • Đọc mượt Speed, RPM, Coolant, Boost/MAP',
+        keywords: 'hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    honda_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Honda — CR-V / City / Civic / HR-V / BR-V',
+        shortName: 'Honda OBD2',
+        badge: '🚘 Honda',
+        tag: 'OBD2 · 1.5T',
+        tagClass: 'std',
+        engineCc: 1498,
+        sub: 'OBD2 Mode 01 chuẩn Honda 1.5L / 1.5T Turbo (Tốc độ, RPM, Turbo Boost, Nước)',
+        keywords: 'honda crv cr-v city civic hrv hr-v brv br-v accord turbo',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    ford_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Ford — Territory / Everest / Ranger',
+        shortName: 'Ford OBD2',
+        badge: '🚘 Ford',
+        tag: 'OBD2 · EcoBoost',
+        tagClass: 'std',
+        engineCc: 1490,
+        sub: 'OBD2 Mode 01 chuẩn Ford (Territory 1.5T / Everest / Ranger 2.0L)',
+        keywords: 'ford territory everest ranger raptor ecoboost',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    mitsubishi_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'Mitsubishi — Xpander / Xforce / Outlander / Triton',
+        shortName: 'Mitsubishi',
+        badge: '🚘 Mitsubishi',
+        tag: 'OBD2 · 1.5L',
+        tagClass: 'std',
+        engineCc: 1499,
+        sub: 'OBD2 Mode 01 chuẩn Mitsubishi (Xpander / Xforce 1.5L / Outlander)',
+        keywords: 'mitsubishi xpander xforce outlander triton attrage pajero',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
+    },
+    mg_obd2: {
+        group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
+        icon: '🚘',
+        title: 'MG — ZS / HS / RX5 / MG5 / G50',
+        shortName: 'MG OBD2',
+        badge: '🚘 MG',
+        tag: 'OBD2 · 1.5L/T',
+        tagClass: 'std',
+        engineCc: 1498,
+        sub: 'OBD2 Mode 01 chuẩn SAIC MG (Tốc độ, RPM, Nước, Volt, Boost/MAP)',
+        keywords: 'mg zs hs rx5 mg5 g50 saic',
+        supportsBx7Can: false,
+        supportsObd: true,
+        caps: STD_OBD_CAPS,
+        preset: STD_OBD_PRESET
     },
     vietmap_only: {
+        group: 'Xe điện & Thuần Vietmap Live (Không OBD2)',
+        icon: '⚡',
+        title: 'VinFast VF3 / VF5 / VF6 / VF8 / VF9 & Xe không gắn OBD2',
         shortName: 'Thuần Vietmap',
         badge: '⚡ Thuần Vietmap',
-        fullTitle: 'Thuần Vietmap Live GPS (Không OBD2)',
+        tag: 'Chỉ BLE GPS',
+        tagClass: 'gps',
+        engineCc: 0,
+        sub: 'Tắt quét OBD2 cho siêu mượt • Dùng tốc độ GPS Vietmap + Biển báo + Camera',
+        keywords: 'vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd',
         supportsBx7Can: false,
         supportsObd: false,
         caps: [
             { text: '✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)', on: true },
             { text: '✓ Bảng hiệu chuẩn 32 mốc GPS', on: true },
-            { text: 'OBD2 Vgate iCar Pro (Đã tắt để tiết kiệm tài nguyên)', on: false },
+            { text: 'OBD2 Vgate iCar Pro (Đã tắt)', on: false },
             { text: 'CAN thân xe', on: false },
         ],
         preset: { obd_scan_duration: '0', speed_source: '1', bx7_can_enable: '0', parked_mode: '0', bx7_ui_mask: 0, trip_mask: 0 }
     },
     custom_can: {
+        group: 'Kỹ thuật & Mở rộng',
+        icon: '🛠️',
+        title: 'Hồ sơ Mở rộng / Tùy chỉnh chuyên sâu (OBD2 + CAN)',
         shortName: 'Tùy chỉnh CAN',
         badge: '🛠️ Tùy chỉnh CAN',
-        fullTitle: 'Hồ sơ Mở rộng / Kỹ thuật',
+        tag: 'Chuyên sâu',
+        tagClass: 'std',
+        engineCc: 1500,
+        sub: 'Mở toàn bộ tùy chọn OBD2 + CAN để test hoặc thêm dòng xe CAN mới',
+        keywords: 'custom can mo rong ky thuat tuy chinh dev',
         supportsBx7Can: true,
         supportsObd: true,
         caps: [
             { text: '✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng', on: true },
             { text: '✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT', on: true },
-            { text: '✓ Sẵn sàng mở rộng Mazda / Hyundai-Kia / Toyota TNGA', on: true },
+            { text: '✓ Dùng khi thêm hồ sơ CAN mới cho các dòng xe khác', on: true },
         ],
         preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
     }
 };
+
+function normalizeViText(str) {
+    return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+}
 
 function getActiveCarProfileKey() {
     const el = document.getElementById('car_profile');
     const v = el ? el.value : 'beijing_x7';
     return CAR_PROFILES[v] ? v : 'beijing_x7';
 }
+
+function toggleCarCombo(ev) {
+    if (ev) ev.stopPropagation();
+    const combo = document.getElementById('carCombo');
+    if (!combo) return;
+    const willOpen = !combo.classList.contains('open');
+    document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
+    combo.classList.toggle('open', willOpen);
+    if (willOpen) {
+        renderCarComboList();
+        const inp = document.getElementById('carSearchInput');
+        if (inp) setTimeout(() => inp.focus(), 30);
+    }
+}
+
+function closeCarCombo() {
+    const combo = document.getElementById('carCombo');
+    if (combo) combo.classList.remove('open');
+}
+
+function clearCarSearch() {
+    const inp = document.getElementById('carSearchInput');
+    if (inp) { inp.value = ''; inp.focus(); }
+    renderCarComboList();
+}
+
+function renderCarComboList() {
+    const listEl = document.getElementById('carComboList');
+    if (!listEl) return;
+    const q = normalizeViText((document.getElementById('carSearchInput') || {}).value || '').trim();
+    const activeKey = getActiveCarProfileKey();
+    const groups = new Map();
+
+    Object.entries(CAR_PROFILES).forEach(([key, prof]) => {
+        const hay = normalizeViText(`${prof.title} ${prof.shortName} ${prof.sub} ${prof.keywords || ''} ${prof.group}`);
+        if (q && !q.split(/\s+/).every(tok => hay.includes(tok))) return;
+        if (!groups.has(prof.group)) groups.set(prof.group, []);
+        groups.get(prof.group).push([key, prof]);
+    });
+
+    if (groups.size === 0) {
+        listEl.innerHTML = `<div class="car-empty">Không tìm thấy dòng xe phù hợp — thử chọn <b>Xe Phổ thông OBD2</b> hoặc <b>Thuần Vietmap</b>!</div>`;
+        return;
+    }
+
+    let html = '';
+    groups.forEach((items, groupName) => {
+        html += `<div class="car-group-hdr">${groupName}</div>`;
+        items.forEach(([key, prof]) => {
+            const isAct = (key === activeKey);
+            html += `
+                <div class="car-opt${isAct ? ' active' : ''}" onclick="selectCarProfile('${key}', true); closeCarCombo();">
+                    <div class="car-opt-left">
+                        <div class="car-opt-name">${prof.icon} ${prof.title}</div>
+                        <div class="car-opt-desc">${prof.sub}</div>
+                    </div>
+                    <span class="car-badge-tag ${prof.tagClass}">${isAct ? '✓ Đang chọn' : prof.tag}</span>
+                </div>`;
+        });
+    });
+    listEl.innerHTML = html;
+}
+
+document.addEventListener('click', (e) => {
+    const combo = document.getElementById('carCombo');
+    if (combo && !combo.contains(e.target)) closeCarCombo();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCarCombo();
+});
 
 function refreshCarProfileUI() {
     const key = getActiveCarProfileKey();
@@ -1051,18 +1394,15 @@ function refreshCarProfileUI() {
     const calibTitle = document.getElementById('calibCardTitle');
     if (calibTitle) calibTitle.textContent = '3. Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (' + prof.shortName + ')';
 
-    document.querySelectorAll('#carProfileGrid .car-card').forEach(card => {
-        const isMe = card.dataset.car === key;
-        card.classList.toggle('active', isMe);
-        const tag = card.querySelector('.car-card-tag');
-        if (tag) {
-            if (isMe) tag.textContent = '✓ Đang chọn';
-            else if (card.dataset.car === 'beijing_x7') tag.textContent = 'CAN Full';
-            else if (card.dataset.car === 'generic_obd2') tag.textContent = 'OBD2 chuẩn';
-            else if (card.dataset.car === 'vietmap_only') tag.textContent = 'Chỉ BLE GPS';
-            else tag.textContent = 'Chuyên sâu';
-        }
-    });
+    const tEl = document.getElementById('carComboTitle');
+    const sEl = document.getElementById('carComboSub');
+    const tagEl = document.getElementById('carComboTag');
+    if (tEl) tEl.textContent = `${prof.icon} ${prof.title}`;
+    if (sEl) sEl.textContent = prof.sub;
+    if (tagEl) {
+        tagEl.textContent = prof.tag;
+        tagEl.className = 'car-badge-tag' + (prof.tagClass ? (' ' + prof.tagClass) : '');
+    }
 
     const capEl = document.getElementById('carProfileSummary');
     if (capEl) {
@@ -1071,11 +1411,11 @@ function refreshCarProfileUI() {
         ).join('');
     }
 
-    // Visually highlight whether Beijing X7 CAN section is relevant to active car
     const bx7Card = document.getElementById('bx7SectionCard');
     if (bx7Card) {
         bx7Card.classList.toggle('x7-only-dim', !prof.supportsBx7Can);
     }
+    renderCarComboList();
 }
 
 function selectCarProfile(key, applyPreset) {
@@ -1680,8 +2020,10 @@ function updateConfig() {
     }
 
     const carProfile = getActiveCarProfileKey();
+    const carObj = CAR_PROFILES[carProfile];
     let str = 'BKHN'
         + ';car_profile=' + carProfile
+        + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
         + ';display_rotation=' + document.getElementById('display_rotation').value
         + ';show_clock=' + document.getElementById('show_clock').value
         + ';led_brightness=' + document.getElementById('led_brightness').value
@@ -1721,6 +2063,10 @@ function updateConfig() {
                 configStr: str,
                 parsed: {
                     car_profile: carProfile,
+                    car_badge: carObj ? carObj.badge : '🚙 Beijing X7',
+                    car_supports_can: carObj ? !!carObj.supportsBx7Can : true,
+                    car_supports_obd: carObj ? !!carObj.supportsObd : true,
+                    engine_cc: carObj ? carObj.engineCc : 1499,
                     display_rotation: parseInt(document.getElementById('display_rotation').value, 10) || 3,
                     show_clock: parseInt(document.getElementById('show_clock').value, 10) || 0,
                     led_brightness: parseInt(document.getElementById('led_brightness').value, 10) || 9,
