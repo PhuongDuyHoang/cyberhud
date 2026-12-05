@@ -984,11 +984,11 @@
 
             <div class="grid">
                 <div class="field" style="grid-column: 1 / -1;">
-                    <label for="parked_mode">Chế độ tự chuyển sang Bảng Thông tin xe &amp; Hành trình</label>
+                    <label for="parked_mode">Chế độ màn hình khi gài số P / N</label>
                     <select id="parked_mode" onchange="updateConfig()">
-                        <option value="1">1 — Tự động khi gài số P hoặc N, hoặc có cửa mở (Mặc định — dừng đèn đỏ ở D giữ Vietmap)</option>
-                        <option value="2">2 — Chỉ hiện khi gài số P hoặc có cửa mở</option>
-                        <option value="0">0 — Tắt bảng thông số dừng xe (Chỉ hiện cảnh báo khi có cửa mở)</option>
+                        <option value="0" selected>0 — ★ Giữ nguyên màn hình chính đang cấu hình khi về P / N (Khuyên dùng — đồng nhất, không nhảy màn đỗ xe)</option>
+                        <option value="1">1 — Chuyển sang Bảng Hành trình Trip riêng (lưới ô thông số) khi về số P hoặc N</option>
+                        <option value="2">2 — Chỉ chuyển sang Bảng Hành trình Trip riêng khi về số P</option>
                     </select>
                 </div>
             </div>
@@ -1024,8 +1024,9 @@
                 <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>⛽ Mức bình xăng (%)</span></label>
             </div>
 
+            <div id="parkedTripConfigBlock">
             <div class="chip-group-title" style="margin-top:18px;">
-                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô • Kéo thả hoặc bấm ◀ ▶ để xếp thứ tự hiển thị)</span>
+                <span>Các ô Thông số Hành trình khi Dừng xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô • Chỉ dùng khi chọn chế độ P/N = 1 hoặc 2)</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">1 cột to (3 ô)</button>
                     <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 to (4 ô)</button>
@@ -1049,6 +1050,7 @@
                 <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" title="Lên trước" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" title="Ra sau" onclick="moveTripChip(event,this,1)">▶</button></span></label>
             </div>
             <div id="bx7LayoutPreview" class="raw-box" style="margin-top:12px; color:#a7f3d0;"></div>
+            </div>
         </div>
 
         <!-- Nhóm 5: Tham số ẩn trong firmware gốc + Mở rộng cho Firmware mới -->
@@ -1112,13 +1114,13 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
+let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
 
 const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
 if (isSimMode) {
     defaultConfig = defaultConfig.replace(';screen=1;', ';screen=6;');
 }
-const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v2';
+const SIM_STORAGE_KEY = 'cyberhud_pc_sim_config_v3';
 const isWifiPortal = !isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
 const connectButton = document.getElementById('connectBleButton');
 const exitWifiButton = document.getElementById('exitWifiButton');
@@ -1162,7 +1164,7 @@ const CAR_PROFILES = {
             { text: '✓ CAN 0x540 TPMS 4 lốp', on: true },
             { text: '✓ CAN 0x660/6F1 ODO & Tầm đi', on: true },
         ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '0', bx7_ui_mask: 55, trip_mask: 123 }
     },
     generic_obd2: {
         group: 'Xe Phổ thông OBD2 Quốc tế (Mode 01)',
@@ -1331,7 +1333,7 @@ const CAR_PROFILES = {
             { text: '✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT', on: true },
             { text: '✓ Dùng khi thêm hồ sơ CAN mới cho các dòng xe khác', on: true },
         ],
-        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '1', bx7_ui_mask: 55, trip_mask: 123 }
+        preset: { obd_scan_duration: '5', speed_source: '0', bx7_can_enable: '1', parked_mode: '0', bx7_ui_mask: 55, trip_mask: 123 }
     }
 };
 
@@ -2043,23 +2045,32 @@ function updateConfig() {
     const tripCount = activeLabels.length;
     const tripCountEl = document.getElementById('tripSelectedCount');
     if (tripCountEl) tripCountEl.textContent = String(tripCount);
+    const parkedModeVal = parseInt(document.getElementById('parked_mode').value, 10) || 0;
+    const parkedTripBlock = document.getElementById('parkedTripConfigBlock');
+    if (parkedTripBlock) {
+        parkedTripBlock.classList.toggle('x7-only-dim', parkedModeVal === 0);
+    }
     const layoutPrev = document.getElementById('bx7LayoutPreview');
     if (layoutPrev) {
-        const showCar = (bx7UiMask & 8) !== 0;
-        let cols = 2;
-        if (tripCount <= 3) cols = 1;
-        else if (tripCount <= 6) cols = 2;
-        else cols = showCar ? 2 : 3;
-        const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
-        const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
-        const carText = showCar ? 'Cột trái: Xe SUV lớn + cửa/đèn' : 'Kiểu OEM gọn (không hình xe — hiện icon cửa mở khi hở cửa) → Bảng giãn 100% ngang';
-        if (tripCount > 0) {
-            const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
-            layoutPrev.innerHTML =
-                `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})` +
-                `<div class="hud-mini-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${miniCells}</div>`;
+        if (parkedModeVal === 0) {
+            layoutPrev.innerHTML = `<b>Chế độ về P / N:</b> Đang chọn <b>Giữ nguyên màn hình chính đang cấu hình</b> (tốc độ 0, vòng tua garanty ở dưới, cần số P/N trên thanh trạng thái, mở cửa hiện icon đỏ gọn). Đổi mục trên sang <b>1 hoặc 2</b> nếu muốn bật bảng lưới Trip riêng khi đỗ.`;
         } else {
-            layoutPrev.innerHTML = `<b>Bố cục tự động:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ (tập trung hình xe &amp; cửa)`;
+            const showCar = (bx7UiMask & 8) !== 0;
+            let cols = 2;
+            if (tripCount <= 3) cols = 1;
+            else if (tripCount <= 6) cols = 2;
+            else cols = showCar ? 2 : 3;
+            const rows = tripCount > 0 ? Math.ceil(tripCount / cols) : 0;
+            const sizeDesc = (tripCount <= 3) ? 'ô to rộng 1 cột' : (rows >= 5 ? 'tự thu nhỏ siêu gọn' : 'tự giãn đều đồng bộ cỡ chữ');
+            const carText = showCar ? 'Cột trái: Xe SUV lớn + cửa/đèn' : 'Kiểu OEM gọn (không hình xe — hiện icon cửa mở khi hở cửa) → Bảng giãn 100% ngang';
+            if (tripCount > 0) {
+                const miniCells = activeLabels.map((txt, idx) => `<div class="hud-mini-cell"><b>${idx + 1}.</b>${txt}</div>`).join('');
+                layoutPrev.innerHTML =
+                    `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Bảng thông số: <b>${tripCount} ô</b> (${cols} cột × ${rows} hàng — ${sizeDesc})` +
+                    `<div class="hud-mini-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${miniCells}</div>`;
+            } else {
+                layoutPrev.innerHTML = `<b>Bố cục bảng đỗ xe:</b> ${carText} &nbsp;|&nbsp; Không hiện ô thông số phụ`;
+            }
         }
     }
 
@@ -2357,7 +2368,7 @@ if (isSimMode) {
             selectCarProfile(d.car, true);
         } else if (d.type === 'CYBERHUD_SIM_RESET') {
             try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
-            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=1;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
+            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
             parseData();
             sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
             setTimeout(() => { sendState.innerHTML = ''; }, 2400);
