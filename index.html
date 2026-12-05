@@ -825,6 +825,14 @@
                 </div>
 
                 <div class="field">
+                    <label for="speed_color_mode">Chế độ màu số tốc độ</label>
+                    <select id="speed_color_mode" onchange="updateConfig()">
+                        <option value="1">1 — Toàn màu trắng (Quá tốc độ báo đỏ)</option>
+                        <option value="2" selected>2 — Trắng · Chuyển XANH LÁ khi bật Ga tự động (Cruise Control)</option>
+                    </select>
+                </div>
+
+                <div class="field">
                     <label for="hud_color_theme">Tông màu HUD tối giản (kiểu Geely EX5 / Xe sang)</label>
                     <select id="hud_color_theme" onchange="updateConfig()">
                         <option value="0" selected>0 — ★ Xanh băng &amp; Trắng (Chuẩn Geely EX5 — Rất dịu mắt)</option>
@@ -1123,7 +1131,7 @@ const FIRMWARE_CHARACTERISTIC_UUID = '00002a26-0000-1000-8000-00805f9b34fb';
 
 let bleServer = null;
 let fileBlockCharacteristic = null;
-let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
+let defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=1;speed_font_weight=400;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
 
 const isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
 if (isSimMode) {
@@ -2101,6 +2109,7 @@ function updateConfig() {
         + ';sleep_screen_mode=' + document.getElementById('sleep_screen_mode').value
         + ';screen=' + document.getElementById('screen').value
         + ';speed_font_weight=' + document.getElementById('speed_font_weight').value
+        + ';speed_color_mode=' + document.getElementById('speed_color_mode').value
         + ';hud_color_theme=' + document.getElementById('hud_color_theme').value
         + ';pause_between_beep=' + document.getElementById('pause_between_beep').value
         + ';boot_screen_duration=' + document.getElementById('boot_screen_duration').value
@@ -2147,6 +2156,7 @@ function updateConfig() {
                     sleep_screen_mode: parseInt(document.getElementById('sleep_screen_mode').value, 10) || 1,
                     screen: parseInt(document.getElementById('screen').value, 10) || 0,
                     speed_font_weight: parseInt(document.getElementById('speed_font_weight').value, 10) || 400,
+                    speed_color_mode: parseInt(document.getElementById('speed_color_mode').value, 10) || 2,
                     hud_color_theme: parseInt(document.getElementById('hud_color_theme').value, 10) || 0,
                     speed_source: parseInt(document.getElementById('speed_source').value, 10) || 0,
                     speed_response: respVal,
@@ -2378,11 +2388,14 @@ if (isSimMode) {
         } else if (d.type === 'CYBERHUD_SIM_SET_THEME' && d.theme !== undefined) {
             const sel = document.getElementById('hud_color_theme');
             if (sel) { sel.value = String(d.theme); updateConfig(); }
+        } else if (d.type === 'CYBERHUD_SIM_SET_SPDCOL' && d.mode !== undefined) {
+            const sel = document.getElementById('speed_color_mode');
+            if (sel) { sel.value = String(d.mode); updateConfig(); }
         } else if (d.type === 'CYBERHUD_SIM_SET_CAR' && d.car) {
             selectCarProfile(d.car, true);
         } else if (d.type === 'CYBERHUD_SIM_RESET') {
             try { localStorage.removeItem(SIM_STORAGE_KEY); } catch (e) {}
-            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
+            defaultConfig = 'BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=6;speed_font_weight=400;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=55;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB';
             parseData();
             sendState.innerHTML = '↺ Đã đặt lại cấu hình mặc định Beijing X7!';
             setTimeout(() => { sendState.innerHTML = ''; }, 2400);
