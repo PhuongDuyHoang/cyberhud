@@ -838,6 +838,14 @@
             background: rgba(56, 189, 248, 0.12);
             box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
         }
+        .hbar-slot.center-slot {
+            flex: 0 0 112px;
+            border-color: rgba(255, 255, 255, 0.28);
+            background: #0a101d;
+        }
+        @media (max-width: 600px) {
+            .hbar-slot.center-slot { flex: 0 0 66px; }
+        }
         .hbar-slot.empty {
             border-style: dashed;
             border-color: rgba(148, 163, 184, 0.22);
@@ -1405,10 +1413,10 @@
             <!-- Selected Slot Priority Strip -->
             <div id="hudSlotInspector" class="insp-box"></div>
 
-            <!-- All 11 Real Automotive SVG Icons Palette -->
+            <!-- All 12 Real Automotive SVG Icons + Clock Palette -->
             <div class="palette-wrap">
                 <div class="palette-hdr">
-                    <span>Tất cả 11 Đèn báo (Kéo vào ô ở trên, hoặc bấm để thêm/gỡ vào ô đang chọn):</span>
+                    <span>Tất cả 12 Đèn &amp; Đồng hồ (Nhấn giữ kéo vào Ô 1..Ô 6 / Ô Giữa, hoặc bấm 1 chạm):</span>
                 </div>
                 <div id="hudIconPalette" class="ico-palette"></div>
             </div>
@@ -2024,7 +2032,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
     }
 
     static normalizeViText(str) {
@@ -2080,7 +2088,7 @@ class ConfigModel {
             obdScale: 1000, obdOff: 0, obdLut: [],
             gpsScale: 1000, gpsOff: 0, gpsLut: [],
             bx7UiMask: 47095,
-            topSlots: '3,3:G|M|DST|AP|FR|H',
+            topSlots: '3,3:G|M|DST|C|AP|FR|H',
             driveLeftMask: 15,
             tripMask: 123,
             tripOrder: ConfigModel.DEFAULT_TRIP_ORDER,
@@ -2489,9 +2497,10 @@ class CalibLutController {
  * - Wire format: "<leftCount>,<rightCount>:<L1>|<L2>|<L3>|<R1>|<R2>|<R3>"
  */
 class TopSlotEditor {
-    static DEFAULT_SPEC = '3,3:G|M|DST|AP|FR|H';
+    static DEFAULT_SPEC = '3,3:G|M|DST|C|AP|FR|H';
 
     static SVGS = {
+        C: `<svg viewBox="0 0 54 24" class="hud-svg"><text x="27" y="18.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="17">10:38</text></svg>`,
         G: `<svg viewBox="0 0 32 24" class="hud-svg"><text x="16" y="18" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="17">D3</text></svg>`,
         M: `<svg viewBox="0 0 40 24" class="hud-svg"><rect x="2" y="3" width="36" height="18" rx="5" fill="none" stroke="#ffe600" stroke-width="2"/><text x="20" y="16" text-anchor="middle" fill="#ffe600" font-family="Arial,sans-serif" font-weight="800" font-size="11.5">ECO</text></svg>`,
         D: `<svg viewBox="0 0 28 24" class="hud-svg"><rect x="9" y="3" width="10" height="18" rx="3.5" fill="none" stroke="#ff2a2a" stroke-width="2"/><rect x="11.5" y="6" width="5" height="3" fill="#ff2a2a"/><rect x="11.5" y="15" width="5" height="2.5" fill="#ff2a2a"/><line x1="9" y1="10" x2="3.5" y2="15" stroke="#ff2a2a" stroke-width="2.2" stroke-linecap="round"/><line x1="19" y1="10" x2="24.5" y2="15" stroke="#ff2a2a" stroke-width="2.2" stroke-linecap="round"/></svg>`,
@@ -2506,6 +2515,7 @@ class TopSlotEditor {
     };
 
     static ITEMS = {
+        C: { code: 'C', name: 'Đồng hồ 10:38', bit: 0 },
         G: { code: 'G', name: 'Cần số D3',     bit: 1 },
         M: { code: 'M', name: 'ECO / SPORT',   bit: 64 },
         D: { code: 'D', name: 'Cửa mở',        bit: 1024 },
@@ -2519,14 +2529,15 @@ class TopSlotEditor {
         E: { code: 'E', name: 'Lỗi máy MIL',   bit: 2048 },
     };
 
-    static ALL_CODES = ['G', 'M', 'D', 'S', 'T', 'P', 'A', 'H', 'F', 'R', 'E'];
+    static ALL_CODES = ['C', 'G', 'M', 'D', 'S', 'T', 'P', 'A', 'H', 'F', 'R', 'E'];
 
     constructor(onChanged) {
         this.onChanged = onChanged;
         this.leftCount = 3;
         this.rightCount = 3;
-        this.slots = [['G'], ['M'], ['D', 'S', 'T'], ['A', 'P'], ['F', 'R'], ['H']];
-        this.selectedSlot = 2; // Default focus on Ô Trái 3 (shows priority stack clearly!)
+        // slots[0..2] = Left 1..3, slots[3] = Center, slots[4..6] = Right 1..3
+        this.slots = [['G'], ['M'], ['D', 'S', 'T'], ['C'], ['A', 'P'], ['F', 'R'], ['H']];
+        this.selectedSlot = 3; // Default focus on Ô Giữa (10:38)
         this.dragCode = null;
         this._touchState = null;
         this._suppressNextClick = false;
@@ -2629,10 +2640,15 @@ class TopSlotEditor {
         this.rightCount = Math.max(1, Math.min(3, isNaN(rc) ? 3 : rc));
 
         const parts = (body || '').split('|');
+        const hasCenter = parts.length >= 7;
+        const mappedParts = hasCenter
+            ? parts.slice(0, 7)
+            : [parts[0] || '', parts[1] || '', parts[2] || '', 'C', parts[3] || '', parts[4] || '', parts[5] || ''];
+
         const seen = new Set();
-        this.slots = [[], [], [], [], [], []];
-        for (let s = 0; s < 6; s++) {
-            const p = (parts[s] || '').toUpperCase();
+        this.slots = [[], [], [], [], [], [], []];
+        for (let s = 0; s < 7; s++) {
+            const p = (mappedParts[s] || '').toUpperCase();
             for (let i = 0; i < p.length; i++) {
                 const c = p[i];
                 if (TopSlotEditor.ITEMS[c] && !seen.has(c)) {
@@ -2641,21 +2657,25 @@ class TopSlotEditor {
                 }
             }
         }
-        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 0;
+        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 3;
         this.render();
     }
 
     serialize() {
         const out = [];
-        for (let s = 0; s < 6; s++) {
+        for (let s = 0; s < 7; s++) {
             out.push(this._isSlotActive(s) ? this.slots[s].join('') : '');
         }
         return `${this.leftCount},${this.rightCount}:${out.join('|')}`;
     }
 
+    hasClockVisible() {
+        return this._findSlotOf('C') >= 0;
+    }
+
     getDerivedUiBits() {
         let bits = 0;
-        for (let s = 0; s < 6; s++) {
+        for (let s = 0; s < 7; s++) {
             if (!this._isSlotActive(s)) continue;
             this.slots[s].forEach(c => {
                 const item = TopSlotEditor.ITEMS[c];
@@ -2666,24 +2686,27 @@ class TopSlotEditor {
     }
 
     _isSlotActive(s) {
-        return (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
+        if (s === 3) return true; // Center slot always available!
+        return (s < 3) ? (s < this.leftCount) : ((s - 4) < this.rightCount);
     }
 
     _findSlotOf(code) {
-        for (let s = 0; s < 6; s++) {
+        for (let s = 0; s < 7; s++) {
             if (this._isSlotActive(s) && this.slots[s].includes(code)) return s;
         }
         return -1;
     }
 
     _slotShortName(s) {
+        if (s === 3) return 'Giữa';
         if (s < 3) return `Ô ${s + 1}`;
-        return `Ô ${this.leftCount + (s - 3) + 1}`;
+        return `Ô ${this.leftCount + (s - 4) + 1}`;
     }
 
     _slotFullName(s) {
+        if (s === 3) return 'Ô Giữa (Trung tâm)';
         const num = this._slotShortName(s);
-        return (s < 3) ? `${num} (Trái ${s + 1})` : `${num} (Phải ${s - 2})`;
+        return (s < 3) ? `${num} (Trái ${s + 1})` : `${num} (Phải ${s - 3})`;
     }
 
     setSideCount(side, count) {
@@ -2692,28 +2715,28 @@ class TopSlotEditor {
             for (let s = n; s < 3; s++) this.slots[s] = [];
             this.leftCount = n;
         } else {
-            for (let s = 3 + n; s < 6; s++) this.slots[s] = [];
+            for (let s = 4 + n; s < 7; s++) this.slots[s] = [];
             this.rightCount = n;
         }
-        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 0;
+        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 3;
         this.render();
         if (this.onChanged) this.onChanged();
     }
 
     resetDefault() {
         this.parse(TopSlotEditor.DEFAULT_SPEC);
-        this.selectedSlot = 2;
+        this.selectedSlot = 3;
         this.render();
         if (this.onChanged) this.onChanged();
     }
 
     moveItem(code, targetSlotIdx, beforeIndex = -1) {
         if (!TopSlotEditor.ITEMS[code]) return;
-        for (let s = 0; s < 6; s++) {
+        for (let s = 0; s < 7; s++) {
             const idx = this.slots[s].indexOf(code);
             if (idx >= 0) this.slots[s].splice(idx, 1);
         }
-        if (targetSlotIdx >= 0 && targetSlotIdx < 6 && this._isSlotActive(targetSlotIdx)) {
+        if (targetSlotIdx >= 0 && targetSlotIdx < 7 && this._isSlotActive(targetSlotIdx)) {
             const arr = this.slots[targetSlotIdx];
             if (beforeIndex >= 0 && beforeIndex <= arr.length) arr.splice(beforeIndex, 0, code);
             else arr.push(code);
@@ -2774,9 +2797,9 @@ class TopSlotEditor {
         const makeSlotTile = (s) => {
             const items = this.slots[s];
             const tile = document.createElement('div');
-            tile.className = 'hbar-slot' + (this.selectedSlot === s ? ' selected' : '') + (items.length === 0 ? ' empty' : '');
+            tile.className = 'hbar-slot' + (s === 3 ? ' center-slot' : '') + (this.selectedSlot === s ? ' selected' : '') + (items.length === 0 ? ' empty' : '');
             tile.dataset.dropSlot = String(s);
-            tile.title = `${this._slotFullName(s)} — Bấm để chọn hoặc nhấn giữ kéo thả icon đèn vào đây`;
+            tile.title = `${this._slotFullName(s)} — Bấm để chọn hoặc nhấn giữ kéo thả icon vào đây`;
 
             const lbl = document.createElement('div');
             lbl.className = 'hbar-slot-lbl';
@@ -2838,11 +2861,12 @@ class TopSlotEditor {
         for (let i = 0; i < this.leftCount; i++) leftGrp.appendChild(makeSlotTile(i));
         hudBar.appendChild(leftGrp);
 
-        hudBar.appendChild(makeFixed(`<span class="hbar-clock">10:38</span>`));
+        // Center Slot (s = 3): Default 10:38 Clock, fully replaceable or priority-stacked with any icon!
+        hudBar.appendChild(makeSlotTile(3));
 
         const rightGrp = document.createElement('div');
         rightGrp.className = 'hbar-group';
-        for (let i = 0; i < this.rightCount; i++) rightGrp.appendChild(makeSlotTile(3 + i));
+        for (let i = 0; i < this.rightCount; i++) rightGrp.appendChild(makeSlotTile(4 + i));
         hudBar.appendChild(rightGrp);
 
         hudBar.appendChild(makeFixed(`<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M14 2 L25 11 L14 20 L14 15 L1 15 L1 7 L14 7 Z" fill="#00e85b"/></svg>`));
@@ -3486,7 +3510,11 @@ class CyberHudApp {
             (k, applyPreset) => this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState)
         );
         this.calibCtrl = new CalibLutController(() => this.updateConfig());
-        this.topSlotCtrl = new TopSlotEditor(() => this.updateConfig());
+        this.topSlotCtrl = new TopSlotEditor(() => {
+            const clkEl = document.getElementById('show_clock');
+            if (clkEl) clkEl.value = this.topSlotCtrl.hasClockVisible() ? '1' : '0';
+            this.updateConfig();
+        });
         this.tripCtrl = new TripGridController(() => this.updateConfig());
         this.customSelectSyncFns = [];
 
