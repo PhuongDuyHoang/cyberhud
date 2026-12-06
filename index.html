@@ -1653,34 +1653,14 @@
         <div class="card" id="otaCard">
             <h2>6. Cập nhật Firmware không dây qua Wi-Fi (OTA)</h2>
             <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
-                Bước 1: Tải file <code style="color:#a7f3d0;">.bin</code> mới nhất từ kho Private về điện thoại (lúc đang có 4G/Wi-Fi). Bước 2: Bấm <b style="color:#38bdf8;">Bật Wi-Fi</b> → nối Wi-Fi <b>CyberHUD_X7</b> → mở <b style="color:#38bdf8;">http://192.168.4.1</b> để nạp không cần cáp USB.
+                Bước 1: Bấm tải trực tiếp file <code style="color:#a7f3d0;">.bin</code> mới nhất về điện thoại bên dưới (lúc đang có 4G/Wi-Fi). Bước 2: Bấm <b style="color:#38bdf8;">Bật Wi-Fi</b> → nối Wi-Fi <b>CyberHUD_X7</b> → mở <b style="color:#38bdf8;">http://192.168.4.1</b> để nạp không cần cáp USB.
             </p>
 
-            <!-- Private 1-Tap Firmware Downloader (chỉ hiện trên trang Web có Internet, tự ẩn ở 192.168.4.1 offline) -->
+            <!-- 1-Tap Direct Firmware Downloader (chỉ hiện trên trang Web có Internet, tự ẩn ở 192.168.4.1 offline) -->
             <div class="priv-ota-box" id="privOtaBox" style="display:none;">
                 <div class="priv-ota-hdr">
-                    <span class="priv-ota-badge locked" id="privOtaBadge">🔐 Kho Firmware Riêng tư (Private)</span>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button type="button" class="secondary" id="privOtaCheckBtn" style="padding:5px 10px; font-size:0.8rem; display:none;" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
-                        <button type="button" class="secondary" id="privOtaEditKeyBtn" style="padding:5px 10px; font-size:0.8rem; display:none;" onclick="togglePrivateOtaKeyForm()">🔑 Đổi / Xóa mã</button>
-                    </div>
-                </div>
-
-                <div id="privOtaKeyForm">
-                    <div class="priv-ota-token-row">
-                        <input type="password" id="privOtaTokenInput" placeholder="Dán GitHub Read-Only Token (github_pat_...) — lưu 1 lần trên máy bạn" autocomplete="off" spellcheck="false">
-                        <button type="button" id="privOtaSaveKeyBtn" onclick="savePrivateOtaToken()">Mở khóa &amp; Kiểm tra</button>
-                        <button type="button" class="secondary" id="privOtaClearKeyBtn" style="display:none; color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="clearPrivateOtaToken()">Xóa mã</button>
-                    </div>
-                    <details class="priv-ota-guide">
-                        <summary>📖 Cách tạo mã khóa Read-Only trong 30 giây (chỉ làm 1 lần, an toàn tuyệt đối)</summary>
-                        <ol style="margin:6px 0 0 18px; padding:0;">
-                            <li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#38bdf8;">GitHub Fine-grained Token</a> (đăng nhập tài khoản GitHub của bạn).</li>
-                            <li>Tại <b>Repository access</b> chọn <b>Only select repositories → <code>cyberhud-firmware</code></b>.</li>
-                            <li>Tại <b>Repository permissions → Contents</b> chọn <b>Read-only</b> → bấm <b>Generate token</b> rồi dán vào ô trên.</li>
-                            <li>Mã chỉ lưu cục bộ trong trình duyệt điện thoại của bạn, không gửi lên HUD và không lộ ra ngoài.</li>
-                        </ol>
-                    </details>
+                    <span class="priv-ota-badge" id="privOtaBadge">☁️ Tải Firmware mới nhất (1 chạm)</span>
+                    <button type="button" class="secondary" id="privOtaCheckBtn" style="padding:5px 10px; font-size:0.8rem;" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
                 </div>
 
                 <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none;">
@@ -1699,7 +1679,7 @@
                     </div>
                 </div>
                 <div id="privOtaNextStep" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:0.84rem; color:#dcfce7;">
-                    <div>✅ <b>Bước tiếp theo:</b> File <code>.bin</code> đã lưu trong thư mục <b>Tải về (Downloads / Tệp)</b>. Hãy bấm nút dưới đây để bật Wi-Fi trên HUD, kết nối Wi-Fi <b>CyberHUD_X7</b> (pass <code>12345678</code>) rồi mở <b>http://192.168.4.1</b> để nạp!</div>
+                    <div>✅ <b>Bước tiếp theo:</b> File <code>.bin</code> đã lưu trong thư mục <b>Tải về (Downloads / Tệp)</b>. Bấm nút dưới đây để bật Wi-Fi trên HUD, kết nối Wi-Fi <b>CyberHUD_X7</b> (pass <code>12345678</code>) rồi mở <b>http://192.168.4.1</b> để nạp!</div>
                     <button type="button" style="margin-top:8px;" onclick="triggerWifiPortal()">📶 Bật Wi-Fi HUD ngay (qua BLE)</button>
                 </div>
             </div>
@@ -3646,78 +3626,25 @@ class WifiOtaClient {
 
 // === Module: PrivateOtaClient.js ===
 /**
- * PrivateOtaClient — Secure Private-Repo 1-Tap OTA Firmware Downloader (GitHub Git Blobs API)
+ * PrivateOtaClient — Direct 1-Tap Cloud OTA Firmware Downloader (Zero-Token, Raw GitHub CDN + SHA-256)
  *
- * Security & CORS design:
- *  - Fetches exclusively from PRIVATE repo `PhuongDuyHoang/cyberhud-firmware` branch `ota-releases`.
- *  - Uses `api.github.com` Git Trees + Git Blobs (`Accept: application/vnd.github.raw`) — 100% CORS-safe
- *    on iOS Safari, Bluefy, Android Chrome & Desktop (supports binaries up to 100 MB, zero 302 auth drop).
- *  - User's Fine-Grained Read-Only PAT is stored ONLY in this browser's `localStorage` (never in code or HUD).
- *  - Verifies SHA-256 in browser (`crypto.subtle`) before triggering native `.bin` file download.
+ * Fetches `manifest.json` and compiled `.bin` files directly from `PhuongDuyHoang/cyberhud`
+ * orphan branch `ota-releases` (zero token required, zero GitHub API rate limit, full CORS),
+ * verifies ESP32 magic (0xE9) + SHA-256 in browser, and triggers native file save on phone/PC.
  */
 class PrivateOtaClient {
-    static REPO        = 'PhuongDuyHoang/cyberhud-firmware';
-    static BRANCH      = 'ota-releases';
-    static STORAGE_KEY = 'cyberhud_priv_ota_token_v1';
+    static BASE_URL = 'https://raw.githubusercontent.com/PhuongDuyHoang/cyberhud/ota-releases';
 
     constructor() {
         this.manifest = null;
-        this.treeMap  = {};
         this.busy     = false;
     }
 
-    getToken() {
-        try { return (localStorage.getItem(PrivateOtaClient.STORAGE_KEY) || '').trim(); }
-        catch (_) { return ''; }
-    }
-
-    setToken(tok) {
-        const clean = (tok || '').trim();
-        try {
-            if (clean) localStorage.setItem(PrivateOtaClient.STORAGE_KEY, clean);
-            else localStorage.removeItem(PrivateOtaClient.STORAGE_KEY);
-        } catch (_) {}
-        return clean;
-    }
-
-    clearToken() {
-        this.manifest = null;
-        this.treeMap  = {};
-        return this.setToken('');
-    }
-
-    _headers(accept = 'application/vnd.github+json') {
-        const tok = this.getToken();
-        if (!tok) throw new Error('Chưa nhập mã khóa Private (GitHub Read-Only Token).');
-        return {
-            'Authorization': 'Bearer ' + tok,
-            'Accept': accept,
-        };
-    }
-
     async fetchManifest() {
-        const treeUrl = `https://api.github.com/repos/${PrivateOtaClient.REPO}/git/trees/${PrivateOtaClient.BRANCH}`;
-        const res = await fetch(treeUrl, { headers: this._headers(), cache: 'no-store' });
-        if (res.status === 401) throw new Error('Mã khóa không hợp lệ hoặc đã hết hạn (HTTP 401).');
-        if (res.status === 403) throw new Error('Mã khóa thiếu quyền đọc Contents: Read-only (HTTP 403).');
-        if (res.status === 404) throw new Error('Không thấy nhánh ota-releases hoặc token không có quyền truy cập repo cyberhud-firmware.');
-        if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
-
-        const treeJson = await res.json();
-        const map = {};
-        (treeJson.tree || []).forEach(item => {
-            if (item.type === 'blob' && item.path && item.sha) {
-                map[item.path] = { sha: item.sha, size: item.size || 0 };
-            }
-        });
-        if (!map['manifest.json']) throw new Error('Thiếu manifest.json trên nhánh ota-releases.');
-
-        const mUrl = `https://api.github.com/repos/${PrivateOtaClient.REPO}/git/blobs/${map['manifest.json'].sha}`;
-        const mRes = await fetch(mUrl, { headers: this._headers('application/vnd.github.raw'), cache: 'no-store' });
-        if (!mRes.ok) throw new Error('Không đọc được manifest.json (HTTP ' + mRes.status + ')');
-        const manifest = await mRes.json();
-
-        this.treeMap  = map;
+        const url = `${PrivateOtaClient.BASE_URL}/manifest.json?t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Chưa tải được danh sách bản cập nhật (HTTP ' + res.status + ')');
+        const manifest = await res.json();
         this.manifest = manifest;
         return manifest;
     }
@@ -3727,16 +3654,14 @@ class PrivateOtaClient {
         if (!this.manifest) await this.fetchManifest();
         const b = this.manifest && this.manifest.boards && this.manifest.boards[boardId];
         if (!b) throw new Error('Không tìm thấy firmware cho mạch ' + boardId);
-        const blobMeta = this.treeMap[b.file];
-        if (!blobMeta || !blobMeta.sha) throw new Error('Thiếu blob ' + b.file + ' trên nhánh ota-releases.');
 
         this.busy = true;
         try {
-            const url = `https://api.github.com/repos/${PrivateOtaClient.REPO}/git/blobs/${blobMeta.sha}`;
-            const res = await fetch(url, { headers: this._headers('application/vnd.github.raw'), cache: 'no-store' });
+            const url = `${PrivateOtaClient.BASE_URL}/${encodeURIComponent(b.file)}?t=${Date.now()}`;
+            const res = await fetch(url, { cache: 'no-store' });
             if (!res.ok) throw new Error('Lỗi tải firmware (HTTP ' + res.status + ')');
 
-            const total = b.size || blobMeta.size || Number(res.headers.get('content-length')) || 0;
+            const total = b.size || Number(res.headers.get('content-length')) || 0;
             let bytes;
             if (res.body && typeof res.body.getReader === 'function') {
                 const reader = res.body.getReader();
@@ -4220,78 +4145,24 @@ class CyberHudApp {
             return;
         }
 
-        // Online Web Config (GitHub Pages / HTTPS): show Private 1-Tap Firmware Downloader!
+        // Online Web Config (GitHub Pages / HTTPS): show 1-Tap Direct Firmware Downloader!
         privBox.style.display = 'block';
         if (localRow) localRow.style.display = 'none';
-        const hasTok = Boolean(this.privateOta.getToken());
-        this._syncPrivateOtaKeyState(hasTok);
-        if (hasTok) this.checkPrivateOta(true);
+        this.checkPrivateOta();
     }
 
-    _syncPrivateOtaKeyState(hasToken) {
-        const badge   = document.getElementById('privOtaBadge');
-        const keyForm = document.getElementById('privOtaKeyForm');
-        const chkBtn  = document.getElementById('privOtaCheckBtn');
-        const editBtn = document.getElementById('privOtaEditKeyBtn');
-        const clrBtn  = document.getElementById('privOtaClearKeyBtn');
-        if (badge) {
-            badge.textContent = hasToken ? '🔓 Đã mở khóa kho Private' : '🔐 Kho Firmware Riêng tư (Private)';
-            badge.classList.toggle('locked', !hasToken);
-        }
-        if (keyForm) keyForm.style.display = hasToken ? 'none' : 'block';
-        if (chkBtn)  chkBtn.style.display  = hasToken ? 'inline-block' : 'none';
-        if (editBtn) editBtn.style.display = hasToken ? 'inline-block' : 'none';
-        if (clrBtn)  clrBtn.style.display  = hasToken ? 'inline-block' : 'none';
-    }
-
-    togglePrivateOtaKeyForm() {
-        const keyForm = document.getElementById('privOtaKeyForm');
-        const input   = document.getElementById('privOtaTokenInput');
-        if (!keyForm) return;
-        const show = (keyForm.style.display === 'none');
-        keyForm.style.display = show ? 'block' : 'none';
-        if (show && input) { input.value = ''; input.focus(); }
-    }
-
-    async savePrivateOtaToken() {
-        const input  = document.getElementById('privOtaTokenInput');
-        const status = document.getElementById('privOtaDlStatus');
-        const tok = (input ? input.value : '').trim();
-        if (!tok) {
-            if (status) { status.style.color = '#fbbf24'; status.textContent = '⚠️ Vui lòng dán mã khóa GitHub Read-Only Token trước.'; }
-            return;
-        }
-        this.privateOta.setToken(tok);
-        if (input) input.value = '';
-        await this.checkPrivateOta(false);
-    }
-
-    clearPrivateOtaToken() {
-        if (!confirm('Xóa mã khóa Private khỏi trình duyệt này?')) return;
-        this.privateOta.clearToken();
-        this._syncPrivateOtaKeyState(false);
-        const relCard = document.getElementById('privOtaReleaseCard');
-        const nextSt  = document.getElementById('privOtaNextStep');
-        const status  = document.getElementById('privOtaDlStatus');
-        if (relCard) relCard.style.display = 'none';
-        if (nextSt)  nextSt.style.display  = 'none';
-        if (status) { status.style.color = '#94a3b8'; status.textContent = 'Đã xóa mã khóa khỏi trình duyệt.'; }
-    }
-
-    async checkPrivateOta(silentOnError = false) {
+    async checkPrivateOta() {
         const status  = document.getElementById('privOtaDlStatus');
         const relCard = document.getElementById('privOtaReleaseCard');
         const chkBtn  = document.getElementById('privOtaCheckBtn');
         if (chkBtn) chkBtn.disabled = true;
-        if (status) { status.style.color = '#38bdf8'; status.textContent = 'Đang kiểm tra bản Firmware mới nhất trên kho Private...'; }
+        if (status) { status.style.color = '#38bdf8'; status.textContent = 'Đang kiểm tra bản Firmware mới nhất...'; }
         try {
             const m = await this.privateOta.fetchManifest();
-            this._syncPrivateOtaKeyState(true);
             this._renderPrivateOtaManifest(m);
             if (relCard) relCard.style.display = 'block';
-            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Đã kết nối kho Private! Chọn đúng loại mạch bên trên để tải về máy.'; }
+            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Chọn đúng loại mạch bên trên để tải trực tiếp về máy.'; }
         } catch (e) {
-            if (!silentOnError) this._syncPrivateOtaKeyState(Boolean(this.privateOta.getToken()));
             if (relCard) relCard.style.display = 'none';
             if (status) { status.style.color = '#f87171'; status.textContent = '❌ ' + (e.message || e); }
         } finally {
@@ -4332,7 +4203,7 @@ class CyberHudApp {
         if (progWrap) progWrap.style.display = 'block';
         if (progBar)  progBar.style.width = '5%';
         if (nextStep) nextStep.style.display = 'none';
-        if (status) { status.style.color = '#38bdf8'; status.textContent = 'Đang tải firmware từ kho Private...'; }
+        if (status) { status.style.color = '#38bdf8'; status.textContent = 'Đang tải firmware về máy...'; }
 
         try {
             const res = await this.privateOta.downloadBoardBinary(boardId, {
@@ -4464,10 +4335,7 @@ window.send                = () => app.send();
 window.triggerWifiPortal   = () => app.triggerWifiPortal();
 window.exitWifiMode        = () => app.exitWifiMode();
 window.startWifiOtaUpload  = (el) => app.startWifiOtaUpload(el);
-window.savePrivateOtaToken = () => app.savePrivateOtaToken();
-window.clearPrivateOtaToken= () => app.clearPrivateOtaToken();
-window.checkPrivateOta     = () => app.checkPrivateOta(false);
-window.togglePrivateOtaKeyForm = () => app.togglePrivateOtaKeyForm();
+window.checkPrivateOta     = () => app.checkPrivateOta();
 window.exportBackup        = () => ConfigModel.exportToJsonFile(app.configOutput.value, app.carCtrl.getActiveKey());
 window.importBackup        = () => ConfigModel.importFromFile((txt) => {
     app.parseAndApply(txt);
