@@ -734,6 +734,226 @@
             padding: 14px 16px 86px;
         }
 
+        /* Interactive 9-Slot Fixed-Position & Priority Board for Top Status Bar */
+        .slot-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+            margin-bottom: 10px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #080d18;
+            border: 1px solid var(--border);
+        }
+        .slot-cnt-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+        .slot-cnt-btn {
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            border-radius: 7px;
+            background: #111827;
+            border: 1px solid var(--border);
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .slot-cnt-btn.active {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+            font-weight: 700;
+        }
+        .slot-total-badge {
+            margin-left: auto;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+        .slot-board {
+            display: grid;
+            grid-template-columns: 54px repeat(auto-fit, minmax(105px, 1fr));
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding: 10px 8px;
+            border-radius: 12px;
+            background: #050810;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .slot-col {
+            flex: 1 1 112px;
+            min-width: 112px;
+            background: #0b1220;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
+        }
+        .slot-col.fixed-anchor {
+            flex: 0 0 60px;
+            min-width: 60px;
+            background: #070b14;
+            border-style: dashed;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .slot-col-hdr {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .slot-col.fixed-anchor .slot-col-hdr { justify-content: center; }
+        .slot-fixed-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+        }
+        .slot-cnt-tag {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.18);
+            color: #7dd3fc;
+            font-size: 0.7rem;
+        }
+        .slot-items {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-height: 46px;
+        }
+        .slot-empty {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            color: #475569;
+            border: 1px dashed #1e293b;
+            border-radius: 7px;
+            padding: 10px 4px;
+            text-align: center;
+        }
+        .slot-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 6px;
+            border-radius: 8px;
+            background: #111b2e;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #f1f5f9;
+            font-size: 0.76rem;
+            cursor: grab;
+            user-select: none;
+        }
+        .slot-pill.dragging, .slot-pool-pill.dragging { opacity: 0.4; }
+        .slot-drag-over {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.14) !important;
+        }
+        .slot-prio {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #38bdf8;
+            min-width: 16px;
+        }
+        .slot-ico {
+            font-weight: 700;
+            font-size: 0.76rem;
+            min-width: 22px;
+            text-align: center;
+        }
+        .slot-name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .slot-acts {
+            display: inline-flex;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+        .slot-act-btn {
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            border-radius: 4px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: #0a101d;
+            color: #cbd5e1;
+            font-size: 0.62rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slot-act-btn:disabled { opacity: 0.25; cursor: default; }
+        .slot-act-btn.del { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+        .slot-pool-wrap {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #080d18;
+            border: 1px dashed var(--border);
+        }
+        .slot-pool-title {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .slot-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 36px;
+            align-items: center;
+        }
+        .slot-pool-empty {
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+        .slot-pool-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            font-size: 0.8rem;
+            cursor: grab;
+        }
+        .slot-quick-add {
+            background: #060a12;
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px;
+            padding: 2px 5px;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+
 </style>
 </head>
 <body>
@@ -1025,21 +1245,43 @@
                 </div>
             </div>
 
-            <div class="chip-group-title">
-                <span>Thanh trạng thái cố định &amp; Mô phỏng xe (Bật / Tắt từng thành phần)</span>
+            <div class="chip-group-title" style="margin-top:14px;">
+                <span>Sắp xếp cố định từng Ô trên Thanh trạng thái trên (Kéo thả chọn Ô &amp; Thứ tự ưu tiên)</span>
+                <button type="button" class="secondary chip-preset-btn" onclick="resetTopSlots()">↺ Mặc định 9 ô</button>
+            </div>
+            <div class="note" style="margin-bottom:10px;">
+                Mỗi đèn <b>chỉ hiển thị đúng trong ô bạn kéo thả vào</b> (không nhảy lung tung). Nếu thả nhiều đèn vào cùng 1 ô, đèn xếp trên cùng (<b>#1</b>) ưu tiên hiển thị trước — đèn #1 tắt mới tới đèn #2. Kéo đèn xuống <b>Kho đèn đang ẩn</b> để tắt hẳn.
+            </div>
+
+            <div class="slot-toolbar">
+                <div class="slot-cnt-group">
+                    <span>Số ô Trái đồng hồ:</span>
+                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="1" onclick="setTopSlotCount('left',1)">1 ô</button>
+                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="2" onclick="setTopSlotCount('left',2)">2 ô</button>
+                    <button type="button" class="slot-cnt-btn active" data-side="left" data-cnt="3" onclick="setTopSlotCount('left',3)">3 ô</button>
+                </div>
+                <div class="slot-cnt-group">
+                    <span>Số ô Phải đồng hồ:</span>
+                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="1" onclick="setTopSlotCount('right',1)">1 ô</button>
+                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="2" onclick="setTopSlotCount('right',2)">2 ô</button>
+                    <button type="button" class="slot-cnt-btn active" data-side="right" data-cnt="3" onclick="setTopSlotCount('right',3)">3 ô</button>
+                </div>
+                <div id="topSlotTotalBadge" class="slot-total-badge">9 ô (◀ + 3 trái + 10:38 + 3 phải + ▶)</div>
+            </div>
+
+            <div id="topSlotBoard" class="slot-board"></div>
+
+            <div class="slot-pool-wrap">
+                <div class="slot-pool-title">Kho đèn đang ẩn (Kéo thả vào ô ở trên hoặc chọn ô để bật lại):</div>
+                <div id="topSlotPool" class="slot-pool"></div>
+            </div>
+
+            <div class="chip-group-title" style="margin-top:16px;">
+                <span>Tùy chọn khác của Thanh trên &amp; Thanh vòng tua dưới</span>
             </div>
             <div class="chip-grid" id="bx7UiChipGrid">
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>Cần số P/R/N/D1..D7/S</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>Cụm Đèn + Đèn gầm</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="64" checked onchange="onToggleChipChange(this)"><span>Chế độ lái ECO (vàng) / SPORT (đỏ)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="128" checked onchange="onToggleChipChange(this)"><span>Phanh tay điện tử (P)</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="256" checked onchange="onToggleChipChange(this)"><span>Auto Hold (A) Trắng / Xanh</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="512" checked onchange="onToggleChipChange(this)"><span>Cảnh báo Dây an toàn đỏ</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="1024" checked onchange="onToggleChipChange(this)"><span>Cảnh báo Cửa mở trên thanh trên</span></label>
-                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="32" checked onchange="onToggleChipChange(this)"><span>🛞 Cảnh báo TPMS lốp non (!)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="2048" onchange="onToggleChipChange(this)"><span>Đèn báo lỗi động cơ MIL (mặc định ẩn)</span></label>
-                <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn (tắt = icon cửa mở gọn)</span></label>
+                <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài (◀ ▶)</span></label>
+                <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn khi đỗ xe</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
                 <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="8192" checked onchange="onToggleChipChange(this)"><span>Thanh dưới: Số vòng tua RPM (chỉ bật = chữ to giữa)</span></label>
                 <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="16384" onchange="onToggleChipChange(this)"><span>Thanh dưới: Áp suất Turbo (bật cả 2 = 2 góc)</span></label>
@@ -1645,7 +1887,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
     }
 
     static normalizeViText(str) {
@@ -1701,6 +1943,7 @@ class ConfigModel {
             obdScale: 1000, obdOff: 0, obdLut: [],
             gpsScale: 1000, gpsOff: 0, gpsLut: [],
             bx7UiMask: 47095,
+            topSlots: '3,3:G|M|DST|AP|FR|H',
             driveLeftMask: 15,
             tripMask: 123,
             tripOrder: ConfigModel.DEFAULT_TRIP_ORDER,
@@ -1716,6 +1959,7 @@ class ConfigModel {
             else if (k === 'gps_speed_offset') out.gpsOff = parseInt(v, 10) || 0;
             else if (k === 'gps_lut') out.gpsLut = ConfigModel.parseLutStr(v);
             else if (k === 'bx7_ui_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.bx7UiMask = n; }
+            else if (k === 'top_slots') out.topSlots = v;
             else if (k === 'drive_left_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.driveLeftMask = n; }
             else if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.tripMask = n; }
             else if (k === 'trip_order') out.tripOrder = v;
@@ -2096,6 +2340,322 @@ class CalibLutController {
         const parts = samples.map(raw => `${tag} ${raw} → HUD ${ConfigModel.evalCalibratedSpeed(raw, curSorted, curScale, curOff)}`);
         const modeLabel = (curSorted.length >= 2) ? `Chế độ Bảng đa điểm ${tag} (LUT)` : `Chế độ Công thức ${tag} (% + ±)`;
         document.getElementById('calibPreview').innerHTML = `<b>${modeLabel}:</b> ` + parts.join(' &nbsp;|&nbsp; ');
+    }
+}
+
+// === Module: TopSlotEditor.js ===
+/**
+ * TopSlotEditor — OOP Drag-and-Drop Fixed-Slot & Per-Slot Priority Editor for CyberHUD Top Status Bar (5..9 Slots)
+ * Format: "<leftCount>,<rightCount>:<L1>|<L2>|<L3>|<R1>|<R2>|<R3>"
+ * Default: "3,3:G|M|DST|AP|FR|H" (9 total slots incl. Left Turn, Center Clock, Right Turn)
+ */
+class TopSlotEditor {
+    static DEFAULT_SPEC = '3,3:G|M|DST|AP|FR|H';
+
+    static ITEMS = {
+        G: { code: 'G', short: 'Cần số D3',   icon: 'D3',  color: '#f8fafc', bit: 1 },
+        M: { code: 'M', short: 'ECO / SPORT', icon: 'ECO', color: '#facc15', bit: 64 },
+        D: { code: 'D', short: 'Cửa mở',      icon: '🚪',  color: '#f87171', bit: 1024 },
+        S: { code: 'S', short: 'Dây an toàn', icon: '🪢',  color: '#ef4444', bit: 512 },
+        T: { code: 'T', short: 'Lốp TPMS',    icon: '(!)', color: '#fbbf24', bit: 32 },
+        P: { code: 'P', short: 'Phanh tay',   icon: '(P)', color: '#f87171', bit: 128 },
+        A: { code: 'A', short: 'Auto Hold',   icon: '(A)', color: '#4ade80', bit: 256 },
+        H: { code: 'H', short: 'Đèn pha/cốt', icon: '💡',  color: '#4ade80', bit: 4 },
+        F: { code: 'F', short: 'Gầm trước',   icon: '🔆',  color: '#facc15', bit: 4 },
+        R: { code: 'R', short: 'Gầm sau',     icon: '🟠',  color: '#fb923c', bit: 4 },
+        E: { code: 'E', short: 'Lỗi máy MIL', icon: '⚠',   color: '#facc15', bit: 2048 },
+    };
+
+    static ALL_CODES = ['G', 'M', 'D', 'S', 'T', 'P', 'A', 'H', 'F', 'R', 'E'];
+
+    constructor(onChanged) {
+        this.onChanged = onChanged;
+        this.leftCount = 3;
+        this.rightCount = 3;
+        this.slots = [['G'], ['M'], ['D', 'S', 'T'], ['A', 'P'], ['F', 'R'], ['H']];
+        this.dragCode = null;
+        this.dragFromSlot = null;
+    }
+
+    parse(spec) {
+        const raw = (spec && spec.includes(':')) ? spec : TopSlotEditor.DEFAULT_SPEC;
+        const [hdr, body] = raw.split(':');
+        const [lc, rc] = (hdr || '3,3').split(',').map(n => parseInt(n, 10));
+        this.leftCount  = Math.max(1, Math.min(3, isNaN(lc) ? 3 : lc));
+        this.rightCount = Math.max(1, Math.min(3, isNaN(rc) ? 3 : rc));
+
+        const parts = (body || '').split('|');
+        const seen = new Set();
+        this.slots = [[], [], [], [], [], []];
+        for (let s = 0; s < 6; s++) {
+            const p = (parts[s] || '').toUpperCase();
+            for (let i = 0; i < p.length; i++) {
+                const c = p[i];
+                if (TopSlotEditor.ITEMS[c] && !seen.has(c)) {
+                    seen.add(c);
+                    this.slots[s].push(c);
+                }
+            }
+        }
+        this.render();
+    }
+
+    serialize() {
+        const out = [];
+        for (let s = 0; s < 6; s++) {
+            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
+            out.push(active ? this.slots[s].join('') : '');
+        }
+        return `${this.leftCount},${this.rightCount}:${out.join('|')}`;
+    }
+
+    getDerivedUiBits() {
+        let bits = 0;
+        for (let s = 0; s < 6; s++) {
+            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
+            if (!active) continue;
+            this.slots[s].forEach(c => {
+                const item = TopSlotEditor.ITEMS[c];
+                if (item && item.bit) bits |= item.bit;
+            });
+        }
+        return bits;
+    }
+
+    setSideCount(side, count) {
+        const n = Math.max(1, Math.min(3, parseInt(count, 10) || 3));
+        if (side === 'left') {
+            if (n < this.leftCount) {
+                for (let s = n; s < 3; s++) this.slots[s] = [];
+            }
+            this.leftCount = n;
+        } else {
+            if (n < this.rightCount) {
+                for (let s = 3 + n; s < 6; s++) this.slots[s] = [];
+            }
+            this.rightCount = n;
+        }
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    resetDefault() {
+        this.parse(TopSlotEditor.DEFAULT_SPEC);
+        if (this.onChanged) this.onChanged();
+    }
+
+    moveItem(code, targetSlotIdx, beforeIndex = -1) {
+        if (!TopSlotEditor.ITEMS[code]) return;
+        for (let s = 0; s < 6; s++) {
+            const idx = this.slots[s].indexOf(code);
+            if (idx >= 0) this.slots[s].splice(idx, 1);
+        }
+        if (targetSlotIdx >= 0 && targetSlotIdx < 6) {
+            const arr = this.slots[targetSlotIdx];
+            if (beforeIndex >= 0 && beforeIndex <= arr.length) arr.splice(beforeIndex, 0, code);
+            else arr.push(code);
+        }
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    nudgePriority(slotIdx, code, delta) {
+        const arr = this.slots[slotIdx];
+        if (!arr) return;
+        const i = arr.indexOf(code);
+        const j = i + delta;
+        if (i < 0 || j < 0 || j >= arr.length) return;
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    _getHiddenCodes() {
+        const used = new Set();
+        for (let s = 0; s < 6; s++) {
+            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
+            if (active) this.slots[s].forEach(c => used.add(c));
+        }
+        return TopSlotEditor.ALL_CODES.filter(c => !used.has(c));
+    }
+
+    _slotLabel(s) {
+        return (s < 3) ? `Trái ${s + 1}` : `Phải ${s - 2}`;
+    }
+
+    _activeSlotIndices() {
+        const idx = [];
+        for (let i = 0; i < this.leftCount; i++) idx.push(i);
+        for (let i = 0; i < this.rightCount; i++) idx.push(3 + i);
+        return idx;
+    }
+
+    render() {
+        const board = document.getElementById('topSlotBoard');
+        const pool = document.getElementById('topSlotPool');
+        if (!board || !pool) return;
+
+        // Update count buttons & summary badge
+        document.querySelectorAll('.slot-cnt-btn').forEach(btn => {
+            const side = btn.dataset.side;
+            const n = parseInt(btn.dataset.cnt, 10);
+            const active = (side === 'left' ? this.leftCount : this.rightCount) === n;
+            btn.classList.toggle('active', active);
+        });
+        const totalBadge = document.getElementById('topSlotTotalBadge');
+        if (totalBadge) {
+            const total = 3 + this.leftCount + this.rightCount;
+            totalBadge.textContent = `${total} ô (◀ + ${this.leftCount} trái + 10:38 + ${this.rightCount} phải + ▶)`;
+        }
+
+        // Render visual horizontal HUD bar board
+        board.innerHTML = '';
+
+        const makeFixedAnchor = (icon, title) => {
+            const d = document.createElement('div');
+            d.className = 'slot-col fixed-anchor';
+            d.innerHTML = `<div class="slot-col-hdr">${title}</div><div class="slot-fixed-body">${icon}</div>`;
+            return d;
+        };
+
+        const makeSlotCol = (slotIdx) => {
+            const col = document.createElement('div');
+            col.className = 'slot-col';
+            col.dataset.slot = String(slotIdx);
+
+            const hdr = document.createElement('div');
+            hdr.className = 'slot-col-hdr';
+            const cnt = this.slots[slotIdx].length;
+            hdr.innerHTML = `<span>Ô ${this._slotLabel(slotIdx)}</span><span class="slot-cnt-tag">${cnt}</span>`;
+            col.appendChild(hdr);
+
+            const list = document.createElement('div');
+            list.className = 'slot-items';
+            if (cnt === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'slot-empty';
+                empty.textContent = 'Kéo đèn vào';
+                list.appendChild(empty);
+            } else {
+                this.slots[slotIdx].forEach((code, idx) => {
+                    const meta = TopSlotEditor.ITEMS[code];
+                    const pill = document.createElement('div');
+                    pill.className = 'slot-pill';
+                    pill.draggable = true;
+                    pill.dataset.code = code;
+                    pill.innerHTML = `
+                        <span class="slot-prio">#${idx + 1}</span>
+                        <span class="slot-ico" style="color:${meta.color};">${meta.icon}</span>
+                        <span class="slot-name">${meta.short}</span>
+                        <span class="slot-acts">
+                            <button type="button" class="slot-act-btn" title="Tăng ưu tiên" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                            <button type="button" class="slot-act-btn" title="Giảm ưu tiên" ${idx === cnt - 1 ? 'disabled' : ''}>▼</button>
+                            <button type="button" class="slot-act-btn del" title="Ẩn đèn này">×</button>
+                        </span>
+                    `;
+                    const [upBtn, dnBtn, delBtn] = pill.querySelectorAll('.slot-act-btn');
+                    upBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(slotIdx, code, -1); });
+                    dnBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(slotIdx, code, 1); });
+                    delBtn.addEventListener('click', (e) => { e.stopPropagation(); this.moveItem(code, -1); });
+
+                    pill.addEventListener('dragstart', (e) => {
+                        this.dragCode = code;
+                        this.dragFromSlot = slotIdx;
+                        pill.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', code);
+                    });
+                    pill.addEventListener('dragend', () => {
+                        pill.classList.remove('dragging');
+                        document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
+                        this.dragCode = null;
+                    });
+                    pill.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        pill.classList.add('slot-drag-over');
+                    });
+                    pill.addEventListener('dragleave', () => pill.classList.remove('slot-drag-over'));
+                    pill.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        pill.classList.remove('slot-drag-over');
+                        const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
+                        if (codeDrop) this.moveItem(codeDrop, slotIdx, idx);
+                    });
+                    list.appendChild(pill);
+                });
+            }
+            col.appendChild(list);
+
+            col.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                col.classList.add('slot-drag-over');
+            });
+            col.addEventListener('dragleave', () => col.classList.remove('slot-drag-over'));
+            col.addEventListener('drop', (e) => {
+                e.preventDefault();
+                col.classList.remove('slot-drag-over');
+                const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
+                if (codeDrop) this.moveItem(codeDrop, slotIdx, -1);
+            });
+            return col;
+        };
+
+        board.appendChild(makeFixedAnchor('<span style="color:#4ade80;font-size:1.15rem;">◀</span>', 'Xi-nhan'));
+        for (let i = 0; i < this.leftCount; i++) board.appendChild(makeSlotCol(i));
+        board.appendChild(makeFixedAnchor('<span style="color:#fff;font-weight:700;font-size:0.95rem;">10:38</span>', 'Đồng hồ'));
+        for (let i = 0; i < this.rightCount; i++) board.appendChild(makeSlotCol(3 + i));
+        board.appendChild(makeFixedAnchor('<span style="color:#4ade80;font-size:1.15rem;">▶</span>', 'Xi-nhan'));
+
+        // Render Hidden Pool (also drop target to hide any indicator!)
+        pool.innerHTML = '';
+        const hidden = this._getHiddenCodes();
+        const activeSlots = this._activeSlotIndices();
+        if (hidden.length === 0) {
+            pool.innerHTML = '<div class="slot-pool-empty">Tất cả 11 đèn báo đã được xếp vào các ô (kéo đèn từ trên xuống đây để ẩn)</div>';
+        } else {
+            hidden.forEach(code => {
+                const meta = TopSlotEditor.ITEMS[code];
+                const wrap = document.createElement('div');
+                wrap.className = 'slot-pool-pill';
+                wrap.draggable = true;
+                wrap.innerHTML = `
+                    <span class="slot-ico" style="color:${meta.color};">${meta.icon}</span>
+                    <span class="slot-name">${meta.short}</span>
+                    <select class="slot-quick-add" title="Thêm nhanh vào ô">
+                        <option value="">+ Đưa vào ô...</option>
+                        ${activeSlots.map(s => `<option value="${s}">Ô ${this._slotLabel(s)}</option>`).join('')}
+                    </select>
+                `;
+                const sel = wrap.querySelector('.slot-quick-add');
+                sel.addEventListener('change', () => {
+                    if (sel.value !== '') this.moveItem(code, parseInt(sel.value, 10), -1);
+                });
+                wrap.addEventListener('dragstart', (e) => {
+                    this.dragCode = code;
+                    this.dragFromSlot = -1;
+                    wrap.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', code);
+                });
+                wrap.addEventListener('dragend', () => {
+                    wrap.classList.remove('dragging');
+                    document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
+                    this.dragCode = null;
+                });
+                pool.appendChild(wrap);
+            });
+        }
+
+        pool.ondragover = (e) => { e.preventDefault(); pool.classList.add('slot-drag-over'); };
+        pool.ondragleave = () => pool.classList.remove('slot-drag-over');
+        pool.ondrop = (e) => {
+            e.preventDefault();
+            pool.classList.remove('slot-drag-over');
+            const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
+            if (codeDrop) this.moveItem(codeDrop, -1);
+        };
     }
 }
 
@@ -2623,6 +3183,7 @@ class CyberHudApp {
             (k, applyPreset) => this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState)
         );
         this.calibCtrl = new CalibLutController(() => this.updateConfig());
+        this.topSlotCtrl = new TopSlotEditor(() => this.updateConfig());
         this.tripCtrl = new TripGridController(() => this.updateConfig());
         this.customSelectSyncFns = [];
 
@@ -2785,6 +3346,7 @@ class CyberHudApp {
         this.carCtrl.detectAndApplyFromParsed(p.explicitCarProfile);
         this.tripCtrl.applyOrderHex(p.tripOrder);
         this.tripCtrl.applyBitmask('.bx7-ui-bit', p.bx7UiMask);
+        this.topSlotCtrl.parse(p.topSlots);
         this.tripCtrl.applyBitmask('.drive-left-bit', p.driveLeftMask);
         this.tripCtrl.applyBitmask('.trip-bit', p.tripMask);
         this.calibCtrl.loadParsed(p.obdLut, p.obdScale, p.obdOff, p.gpsLut, p.gpsScale, p.gpsOff);
@@ -2802,7 +3364,9 @@ class CyberHudApp {
         document.getElementById('speed_response_val').textContent =
             respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
 
-        const { bx7UiMask, driveLeftMask, tripMask, tripOrder } = this.tripCtrl.updatePreviews();
+        const { bx7UiMask: rawUiMask, driveLeftMask, tripMask, tripOrder } = this.tripCtrl.updatePreviews();
+        const topSlots  = this.topSlotCtrl.serialize();
+        const bx7UiMask = rawUiMask | this.topSlotCtrl.getDerivedUiBits();
         const carProfile = this.carCtrl.getActiveKey();
         const carObj = this.carCtrl.getActiveProfile();
         const val = (id) => document.getElementById(id).value;
@@ -2840,6 +3404,7 @@ class CyberHudApp {
             + ';bx7_can_enable=' + val('bx7_can_enable')
             + ';parked_mode=' + val('parked_mode')
             + ';bx7_ui_mask=' + bx7UiMask
+            + ';top_slots=' + topSlots
             + ';drive_left_mask=' + driveLeftMask
             + ';trip_mask=' + tripMask
             + ';trip_order=' + tripOrder
@@ -2887,6 +3452,7 @@ class CyberHudApp {
                         bx7_can_enable: valInt('bx7_can_enable', 1),
                         parked_mode: valInt('parked_mode', 0),
                         bx7_ui_mask: bx7UiMask,
+                        top_slots: topSlots,
                         drive_left_mask: driveLeftMask,
                         trip_mask: tripMask,
                         trip_order: tripOrder,
@@ -3078,6 +3644,8 @@ window.clearAllLut       = () => app.calibCtrl.clearAll();
 window.fitFormulaFromLut = () => app.calibCtrl.fitFormula();
 window.onDirectCalibChange = () => app.calibCtrl.onDirectFormulaChange();
 window.onToggleChipChange  = (cb) => app.tripCtrl.onToggleChip(cb);
+window.setTopSlotCount     = (side, cnt) => app.topSlotCtrl.setSideCount(side, cnt);
+window.resetTopSlots       = () => app.topSlotCtrl.resetDefault();
 window.applyDriveLeftPreset= (m) => app.tripCtrl.applyDriveLeftPreset(m);
 window.applyTripPreset     = (m) => app.tripCtrl.applyTripPreset(m);
 window.resetTripOrder      = () => app.tripCtrl.resetOrder();
