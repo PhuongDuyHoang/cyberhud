@@ -734,14 +734,14 @@
             padding: 14px 16px 86px;
         }
 
-        /* Interactive 9-Slot Fixed-Position & Priority Board for Top Status Bar */
+        /* Visual Pure-Black HUD Top-Bar Slot Editor & 11-Icon SVG Palette */
         .slot-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px 16px;
+            gap: 8px 16px;
             margin-bottom: 10px;
-            padding: 9px 12px;
+            padding: 8px 12px;
             border-radius: 10px;
             background: #080d18;
             border: 1px solid var(--border);
@@ -749,7 +749,7 @@
         .slot-cnt-group {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             font-size: 0.82rem;
             color: #cbd5e1;
         }
@@ -770,188 +770,294 @@
         }
         .slot-total-badge {
             margin-left: auto;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
             color: #38bdf8;
         }
-        .slot-board {
-            display: grid;
-            grid-template-columns: 54px repeat(auto-fit, minmax(105px, 1fr));
+
+        /* Live Pure-Black HUD Glass Bar Preview (fits 100% width with ZERO horizontal scroll) */
+        .hbar-shell {
             display: flex;
-            gap: 7px;
-            overflow-x: auto;
-            padding: 10px 8px;
-            border-radius: 12px;
-            background: #050810;
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 10px 10px;
+            border-radius: 14px;
+            background: #000000;
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45);
         }
-        .slot-col {
-            flex: 1 1 112px;
-            min-width: 112px;
-            background: #0b1220;
-            border: 1px solid var(--border);
+        .hbar-fixed {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            user-select: none;
+        }
+        .hud-svg-turn {
+            width: 24px;
+            height: 20px;
+            display: block;
+        }
+        .hbar-clock {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            padding: 0 6px;
+        }
+        .hbar-group {
+            flex: 1 1 0;
+            display: flex;
+            gap: 6px;
+            min-width: 0;
+        }
+        .hbar-slot {
+            flex: 1 1 0;
+            min-width: 0;
+            background: #080c14;
+            border: 1.5px solid rgba(148, 163, 184, 0.2);
             border-radius: 10px;
-            padding: 7px 6px;
+            padding: 5px 4px 4px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
-        }
-        .slot-col.fixed-anchor {
-            flex: 0 0 60px;
-            min-width: 60px;
-            background: #070b14;
-            border-style: dashed;
-            align-items: center;
-            justify-content: flex-start;
-        }
-        .slot-col-hdr {
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: #94a3b8;
-            display: flex;
             align-items: center;
             justify-content: space-between;
+            cursor: pointer;
+            transition: border-color 0.14s, box-shadow 0.14s, background 0.14s, transform 0.12s;
+            min-height: 70px;
+        }
+        .hbar-slot:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: #0c1424;
+        }
+        .hbar-slot.selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+        }
+        .hbar-slot.empty {
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+        .hbar-slot-lbl {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            line-height: 1;
+        }
+        .hbar-slot.selected .hbar-slot-lbl { color: #38bdf8; }
+        .hbar-slot-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
-            padding-bottom: 4px;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            padding: 3px 0;
         }
-        .slot-col.fixed-anchor .slot-col-hdr { justify-content: center; }
-        .slot-fixed-body {
-            flex: 1;
+        .hbar-slot-main .hud-svg {
+            height: 26px;
+            width: auto;
+            max-width: 100%;
+            display: block;
+        }
+        .hbar-plus {
+            font-size: 1.2rem;
+            color: #334155;
+            font-weight: 700;
+        }
+        .hbar-slot-sub {
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 44px;
+            gap: 3px;
+            min-height: 14px;
         }
-        .slot-cnt-tag {
-            padding: 1px 5px;
-            border-radius: 4px;
-            background: rgba(56, 189, 248, 0.18);
-            color: #7dd3fc;
-            font-size: 0.7rem;
+        .hbar-mini-ico .hud-svg {
+            height: 12px;
+            width: auto;
+            opacity: 0.72;
+            display: block;
         }
-        .slot-items {
+
+        /* Selected Slot Single-Row Priority Inspector */
+        .insp-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #0a101d;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+        .insp-hdr {
             display: flex;
-            flex-direction: column;
-            gap: 5px;
-            min-height: 46px;
-        }
-        .slot-empty {
-            flex: 1;
-            display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            justify-content: center;
-            font-size: 0.74rem;
-            color: #475569;
-            border: 1px dashed #1e293b;
-            border-radius: 7px;
-            padding: 10px 4px;
-            text-align: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            margin-bottom: 8px;
         }
-        .slot-pill {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 6px;
-            border-radius: 8px;
-            background: #111b2e;
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            color: #f1f5f9;
+        .insp-hint {
             font-size: 0.76rem;
+            color: #64748b;
+        }
+        .insp-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            min-height: 36px;
+        }
+        .insp-empty {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .insp-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 8px;
+            border-radius: 9px;
+            background: #111b2e;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #f8fafc;
+            font-size: 0.82rem;
             cursor: grab;
             user-select: none;
         }
-        .slot-pill.dragging, .slot-pool-pill.dragging { opacity: 0.4; }
-        .slot-drag-over {
-            border-color: #38bdf8 !important;
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
-            background: rgba(56, 189, 248, 0.14) !important;
-        }
-        .slot-prio {
-            font-size: 0.68rem;
-            font-weight: 700;
+        .insp-rank {
+            font-size: 0.72rem;
+            font-weight: 800;
             color: #38bdf8;
-            min-width: 16px;
         }
-        .slot-ico {
-            font-weight: 700;
-            font-size: 0.76rem;
-            min-width: 22px;
-            text-align: center;
+        .insp-svg .hud-svg {
+            height: 20px;
+            width: auto;
+            display: block;
         }
-        .slot-name {
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .slot-acts {
+        .insp-btns {
             display: inline-flex;
-            gap: 2px;
-            flex-shrink: 0;
+            gap: 3px;
+            margin-left: 2px;
         }
         .slot-act-btn {
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             padding: 0;
-            border-radius: 4px;
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            background: #0a101d;
+            border-radius: 5px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: #080d18;
             color: #cbd5e1;
-            font-size: 0.62rem;
-            line-height: 1;
+            font-size: 0.66rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
         .slot-act-btn:disabled { opacity: 0.25; cursor: default; }
-        .slot-act-btn.del { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
-        .slot-pool-wrap {
+        .slot-act-btn.del { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+
+        /* All 11 Real Automotive SVG Icons Palette Grid */
+        .palette-wrap {
             margin-top: 10px;
             padding: 10px 12px;
             border-radius: 10px;
             background: #080d18;
-            border: 1px dashed var(--border);
+            border: 1px solid var(--border);
         }
-        .slot-pool-title {
+        .palette-hdr {
             font-size: 0.8rem;
             color: #94a3b8;
-            margin-bottom: 8px;
+            margin-bottom: 9px;
         }
-        .slot-pool {
-            display: flex;
-            flex-wrap: wrap;
+        .ico-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
             gap: 8px;
-            min-height: 36px;
-            align-items: center;
         }
-        .slot-pool-empty {
-            font-size: 0.78rem;
-            color: #64748b;
-        }
-        .slot-pool-pill {
-            display: inline-flex;
+        .ico-card {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 6px;
-            padding: 5px 8px;
-            border-radius: 8px;
-            background: #0f172a;
-            border: 1px solid var(--border);
-            color: #e2e8f0;
-            font-size: 0.8rem;
+            gap: 5px;
+            padding: 9px 6px 7px;
+            border-radius: 10px;
+            background: #050810;
+            border: 1.5px solid rgba(148, 163, 184, 0.16);
             cursor: grab;
+            user-select: none;
+            transition: border-color 0.14s, background 0.14s, transform 0.12s, opacity 0.14s;
         }
-        .slot-quick-add {
-            background: #060a12;
-            color: #38bdf8;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 6px;
-            padding: 2px 5px;
-            font-size: 0.74rem;
-            cursor: pointer;
+        .ico-card:hover {
+            border-color: rgba(56, 189, 248, 0.6);
+            background: #0c1424;
+            transform: translateY(-1px);
+        }
+        .ico-card.assigned {
+            border-color: rgba(56, 189, 248, 0.35);
+            background: #091222;
+        }
+        .ico-card.in-selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.16);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+        }
+        .ico-card.hidden-ico {
+            opacity: 0.62;
+        }
+        .ico-card.hidden-ico:hover {
+            opacity: 1;
+        }
+        .ico-card-svg {
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ico-card-svg .hud-svg {
+            height: 26px;
+            width: auto;
+            display: block;
+        }
+        .ico-card-name {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            text-align: center;
+            line-height: 1.15;
+        }
+        .ico-card-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: rgba(148, 163, 184, 0.12);
+            color: #94a3b8;
+        }
+        .ico-card.assigned .ico-card-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+        }
+        .ico-card.in-selected .ico-card-badge {
+            background: #38bdf8;
+            color: #020617;
+        }
+        .dragging { opacity: 0.4 !important; }
+        .slot-drag-over {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45) !important;
+            background: rgba(56, 189, 248, 0.16) !important;
+        }
+        @media (max-width: 600px) {
+            .hbar-shell { gap: 4px; padding: 8px 5px; }
+            .hbar-clock { font-size: 0.95rem; padding: 0 2px; }
+            .hud-svg-turn { width: 16px; height: 14px; }
+            .hbar-slot { min-height: 58px; padding: 4px 2px; }
+            .hbar-slot-main .hud-svg { height: 20px; }
+            .ico-palette { grid-template-columns: repeat(3, 1fr); gap: 6px; }
         }
 
 </style>
@@ -1246,34 +1352,38 @@
             </div>
 
             <div class="chip-group-title" style="margin-top:14px;">
-                <span>Sắp xếp cố định từng Ô trên Thanh trạng thái trên (Kéo thả chọn Ô &amp; Thứ tự ưu tiên)</span>
+                <span>Sắp xếp trực quan Thanh trạng thái trên (Kéo thả icon đèn vào ô hoặc bấm chọn ô)</span>
                 <button type="button" class="secondary chip-preset-btn" onclick="resetTopSlots()">↺ Mặc định 9 ô</button>
-            </div>
-            <div class="note" style="margin-bottom:10px;">
-                Mỗi đèn <b>chỉ hiển thị đúng trong ô bạn kéo thả vào</b> (không nhảy lung tung). Nếu thả nhiều đèn vào cùng 1 ô, đèn xếp trên cùng (<b>#1</b>) ưu tiên hiển thị trước — đèn #1 tắt mới tới đèn #2. Kéo đèn xuống <b>Kho đèn đang ẩn</b> để tắt hẳn.
             </div>
 
             <div class="slot-toolbar">
                 <div class="slot-cnt-group">
-                    <span>Số ô Trái đồng hồ:</span>
-                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="1" onclick="setTopSlotCount('left',1)">1 ô</button>
-                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="2" onclick="setTopSlotCount('left',2)">2 ô</button>
+                    <span>Trái:</span>
+                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="1" onclick="setTopSlotCount('left',1)">1</button>
+                    <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="2" onclick="setTopSlotCount('left',2)">2</button>
                     <button type="button" class="slot-cnt-btn active" data-side="left" data-cnt="3" onclick="setTopSlotCount('left',3)">3 ô</button>
                 </div>
                 <div class="slot-cnt-group">
-                    <span>Số ô Phải đồng hồ:</span>
-                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="1" onclick="setTopSlotCount('right',1)">1 ô</button>
-                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="2" onclick="setTopSlotCount('right',2)">2 ô</button>
+                    <span>Phải:</span>
+                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="1" onclick="setTopSlotCount('right',1)">1</button>
+                    <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="2" onclick="setTopSlotCount('right',2)">2</button>
                     <button type="button" class="slot-cnt-btn active" data-side="right" data-cnt="3" onclick="setTopSlotCount('right',3)">3 ô</button>
                 </div>
-                <div id="topSlotTotalBadge" class="slot-total-badge">9 ô (◀ + 3 trái + 10:38 + 3 phải + ▶)</div>
+                <div id="topSlotTotalBadge" class="slot-total-badge">Tổng 9 ô (3 trái + đồng hồ + 3 phải + 2 xi-nhan)</div>
             </div>
 
-            <div id="topSlotBoard" class="slot-board"></div>
+            <!-- Live Pure-Black HUD Top Bar Preview (Drop any icon straight into Ô 1..Ô 6!) -->
+            <div id="hudVisualBar" class="hbar-shell"></div>
 
-            <div class="slot-pool-wrap">
-                <div class="slot-pool-title">Kho đèn đang ẩn (Kéo thả vào ô ở trên hoặc chọn ô để bật lại):</div>
-                <div id="topSlotPool" class="slot-pool"></div>
+            <!-- Selected Slot Priority Strip -->
+            <div id="hudSlotInspector" class="insp-box"></div>
+
+            <!-- All 11 Real Automotive SVG Icons Palette -->
+            <div class="palette-wrap">
+                <div class="palette-hdr">
+                    <span>Tất cả 11 Đèn báo (Kéo vào ô ở trên, hoặc bấm để thêm/gỡ vào ô đang chọn):</span>
+                </div>
+                <div id="hudIconPalette" class="ico-palette"></div>
             </div>
 
             <div class="chip-group-title" style="margin-top:16px;">
@@ -2345,25 +2455,41 @@ class CalibLutController {
 
 // === Module: TopSlotEditor.js ===
 /**
- * TopSlotEditor — OOP Drag-and-Drop Fixed-Slot & Per-Slot Priority Editor for CyberHUD Top Status Bar (5..9 Slots)
- * Format: "<leftCount>,<rightCount>:<L1>|<L2>|<L3>|<R1>|<R2>|<R3>"
- * Default: "3,3:G|M|DST|AP|FR|H" (9 total slots incl. Left Turn, Center Clock, Right Turn)
+ * TopSlotEditor — Visual Automotive SVG Top-Bar Slot & Priority Editor (5..9 Fixed Slots)
+ * - Live pure-black CyberHUD Top Bar preview showing REAL automotive SVG icons (zero horizontal scroll!)
+ * - Click any slot + click any of the 11 icons (1-tap friendly on phone) OR Drag & Drop any icon straight into any slot!
+ * - Clean single-row priority strip for the selected slot (#1 -> #2 -> #3)
+ * - Wire format: "<leftCount>,<rightCount>:<L1>|<L2>|<L3>|<R1>|<R2>|<R3>"
  */
 class TopSlotEditor {
     static DEFAULT_SPEC = '3,3:G|M|DST|AP|FR|H';
 
+    static SVGS = {
+        G: `<svg viewBox="0 0 32 24" class="hud-svg"><text x="16" y="18" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="17">D3</text></svg>`,
+        M: `<svg viewBox="0 0 40 24" class="hud-svg"><rect x="2" y="3" width="36" height="18" rx="5" fill="none" stroke="#ffe600" stroke-width="2"/><text x="20" y="16" text-anchor="middle" fill="#ffe600" font-family="Arial,sans-serif" font-weight="800" font-size="11.5">ECO</text></svg>`,
+        D: `<svg viewBox="0 0 28 24" class="hud-svg"><rect x="9" y="3" width="10" height="18" rx="3.5" fill="none" stroke="#ff2a2a" stroke-width="2"/><rect x="11.5" y="6" width="5" height="3" fill="#ff2a2a"/><rect x="11.5" y="15" width="5" height="2.5" fill="#ff2a2a"/><line x1="9" y1="10" x2="3.5" y2="15" stroke="#ff2a2a" stroke-width="2.2" stroke-linecap="round"/><line x1="19" y1="10" x2="24.5" y2="15" stroke="#ff2a2a" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+        S: `<svg viewBox="0 0 24 24" class="hud-svg"><circle cx="12" cy="5.5" r="3" fill="#ff2a2a"/><rect x="6.5" y="10" width="11" height="9" rx="3.5" fill="#ff2a2a"/><rect x="4.5" y="19.5" width="15" height="2.2" rx="1" fill="#ff2a2a"/><line x1="6.5" y1="10" x2="17.5" y2="19.5" stroke="#000" stroke-width="2.6"/></svg>`,
+        T: `<svg viewBox="0 0 26 24" class="hud-svg"><path d="M6.5 6 C4 10 4 15 7.5 18.5 L18.5 18.5 C22 15 22 10 19.5 6" fill="none" stroke="#ffd600" stroke-width="2.2" stroke-linecap="round"/><line x1="9" y1="18.5" x2="9" y2="21.5" stroke="#ffd600" stroke-width="1.8"/><line x1="13" y1="18.5" x2="13" y2="21.5" stroke="#ffd600" stroke-width="1.8"/><line x1="17" y1="18.5" x2="17" y2="21.5" stroke="#ffd600" stroke-width="1.8"/><rect x="11.8" y="6" width="2.4" height="7" rx="1" fill="#ffd600"/><circle cx="13" cy="15.5" r="1.4" fill="#ffd600"/></svg>`,
+        P: `<svg viewBox="0 0 28 24" class="hud-svg"><circle cx="14" cy="12" r="7.5" fill="none" stroke="#ff2a2a" stroke-width="1.8"/><path d="M5 6.5 A10.5 10.5 0 0 0 5 17.5" fill="none" stroke="#ff2a2a" stroke-width="1.8" stroke-linecap="round"/><path d="M23 6.5 A10.5 10.5 0 0 1 23 17.5" fill="none" stroke="#ff2a2a" stroke-width="1.8" stroke-linecap="round"/><text x="14" y="16" text-anchor="middle" fill="#ff2a2a" font-family="Arial,sans-serif" font-weight="800" font-size="11.5">P</text></svg>`,
+        A: `<svg viewBox="0 0 28 24" class="hud-svg"><circle cx="14" cy="12" r="7.5" fill="none" stroke="#00e85b" stroke-width="1.8"/><path d="M5 6.5 A10.5 10.5 0 0 0 5 17.5" fill="none" stroke="#00e85b" stroke-width="1.8" stroke-linecap="round"/><path d="M23 6.5 A10.5 10.5 0 0 1 23 17.5" fill="none" stroke="#00e85b" stroke-width="1.8" stroke-linecap="round"/><text x="14" y="16" text-anchor="middle" fill="#00e85b" font-family="Arial,sans-serif" font-weight="800" font-size="11.5">A</text></svg>`,
+        H: `<svg viewBox="0 0 28 24" class="hud-svg"><path d="M16 4 A8 8 0 0 1 16 20 Z" fill="#00e85b"/><line x1="13" y1="6.5" x2="3.5" y2="9.5" stroke="#00e85b" stroke-width="2.2" stroke-linecap="round"/><line x1="13" y1="11.5" x2="3.5" y2="14.5" stroke="#00e85b" stroke-width="2.2" stroke-linecap="round"/><line x1="13" y1="16.5" x2="3.5" y2="19.5" stroke="#00e85b" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+        F: `<svg viewBox="0 0 28 24" class="hud-svg"><path d="M16 4 A8 8 0 0 1 16 20 Z" fill="#ffe600"/><line x1="13" y1="6.5" x2="3.5" y2="9.5" stroke="#ffe600" stroke-width="2" stroke-linecap="round"/><line x1="13" y1="11.5" x2="3.5" y2="14.5" stroke="#ffe600" stroke-width="2" stroke-linecap="round"/><line x1="13" y1="16.5" x2="3.5" y2="19.5" stroke="#ffe600" stroke-width="2" stroke-linecap="round"/><path d="M8.5 3.5 L6.5 9.5 L10 14.5 L7.5 20.5" fill="none" stroke="#ffe600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        R: `<svg viewBox="0 0 28 24" class="hud-svg"><path d="M12 4 A8 8 0 0 0 12 20 Z" fill="#ff9900"/><line x1="15" y1="7" x2="24.5" y2="7" stroke="#ff9900" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="12" x2="24.5" y2="12" stroke="#ff9900" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="17" x2="24.5" y2="17" stroke="#ff9900" stroke-width="2" stroke-linecap="round"/><path d="M19.5 3.5 L17.5 9.5 L21 14.5 L18.5 20.5" fill="none" stroke="#ff9900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        E: `<svg viewBox="0 0 28 24" class="hud-svg"><line x1="9" y1="5" x2="18" y2="5" stroke="#ffd600" stroke-width="2" stroke-linecap="round"/><line x1="13.5" y1="5" x2="13.5" y2="8.5" stroke="#ffd600" stroke-width="2"/><rect x="7.5" y="8.5" width="11.5" height="9.5" rx="2" fill="none" stroke="#ffd600" stroke-width="2"/><line x1="4" y1="10" x2="4" y2="16.5" stroke="#ffd600" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="13.2" x2="7.5" y2="13.2" stroke="#ffd600" stroke-width="2"/><rect x="19" y="10.5" width="4" height="5.5" rx="1" fill="none" stroke="#ffd600" stroke-width="2"/><line x1="9" y1="20" x2="17.5" y2="20" stroke="#ffd600" stroke-width="2" stroke-linecap="round"/></svg>`,
+    };
+
     static ITEMS = {
-        G: { code: 'G', short: 'Cần số D3',   icon: 'D3',  color: '#f8fafc', bit: 1 },
-        M: { code: 'M', short: 'ECO / SPORT', icon: 'ECO', color: '#facc15', bit: 64 },
-        D: { code: 'D', short: 'Cửa mở',      icon: '🚪',  color: '#f87171', bit: 1024 },
-        S: { code: 'S', short: 'Dây an toàn', icon: '🪢',  color: '#ef4444', bit: 512 },
-        T: { code: 'T', short: 'Lốp TPMS',    icon: '(!)', color: '#fbbf24', bit: 32 },
-        P: { code: 'P', short: 'Phanh tay',   icon: '(P)', color: '#f87171', bit: 128 },
-        A: { code: 'A', short: 'Auto Hold',   icon: '(A)', color: '#4ade80', bit: 256 },
-        H: { code: 'H', short: 'Đèn pha/cốt', icon: '💡',  color: '#4ade80', bit: 4 },
-        F: { code: 'F', short: 'Gầm trước',   icon: '🔆',  color: '#facc15', bit: 4 },
-        R: { code: 'R', short: 'Gầm sau',     icon: '🟠',  color: '#fb923c', bit: 4 },
-        E: { code: 'E', short: 'Lỗi máy MIL', icon: '⚠',   color: '#facc15', bit: 2048 },
+        G: { code: 'G', name: 'Cần số D3',     bit: 1 },
+        M: { code: 'M', name: 'ECO / SPORT',   bit: 64 },
+        D: { code: 'D', name: 'Cửa mở',        bit: 1024 },
+        S: { code: 'S', name: 'Dây an toàn',   bit: 512 },
+        T: { code: 'T', name: 'Lốp TPMS',      bit: 32 },
+        P: { code: 'P', name: 'Phanh tay (P)', bit: 128 },
+        A: { code: 'A', name: 'Auto Hold (A)', bit: 256 },
+        H: { code: 'H', name: 'Đèn pha / cốt', bit: 4 },
+        F: { code: 'F', name: 'Gầm trước',     bit: 4 },
+        R: { code: 'R', name: 'Gầm sau',       bit: 4 },
+        E: { code: 'E', name: 'Lỗi máy MIL',   bit: 2048 },
     };
 
     static ALL_CODES = ['G', 'M', 'D', 'S', 'T', 'P', 'A', 'H', 'F', 'R', 'E'];
@@ -2373,8 +2499,8 @@ class TopSlotEditor {
         this.leftCount = 3;
         this.rightCount = 3;
         this.slots = [['G'], ['M'], ['D', 'S', 'T'], ['A', 'P'], ['F', 'R'], ['H']];
+        this.selectedSlot = 2; // Default focus on Ô Trái 3 (shows priority stack clearly!)
         this.dragCode = null;
-        this.dragFromSlot = null;
     }
 
     parse(spec) {
@@ -2397,14 +2523,14 @@ class TopSlotEditor {
                 }
             }
         }
+        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 0;
         this.render();
     }
 
     serialize() {
         const out = [];
         for (let s = 0; s < 6; s++) {
-            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
-            out.push(active ? this.slots[s].join('') : '');
+            out.push(this._isSlotActive(s) ? this.slots[s].join('') : '');
         }
         return `${this.leftCount},${this.rightCount}:${out.join('|')}`;
     }
@@ -2412,8 +2538,7 @@ class TopSlotEditor {
     getDerivedUiBits() {
         let bits = 0;
         for (let s = 0; s < 6; s++) {
-            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
-            if (!active) continue;
+            if (!this._isSlotActive(s)) continue;
             this.slots[s].forEach(c => {
                 const item = TopSlotEditor.ITEMS[c];
                 if (item && item.bit) bits |= item.bit;
@@ -2422,25 +2547,45 @@ class TopSlotEditor {
         return bits;
     }
 
+    _isSlotActive(s) {
+        return (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
+    }
+
+    _findSlotOf(code) {
+        for (let s = 0; s < 6; s++) {
+            if (this._isSlotActive(s) && this.slots[s].includes(code)) return s;
+        }
+        return -1;
+    }
+
+    _slotShortName(s) {
+        if (s < 3) return `Ô ${s + 1}`;
+        return `Ô ${this.leftCount + (s - 3) + 1}`;
+    }
+
+    _slotFullName(s) {
+        const num = this._slotShortName(s);
+        return (s < 3) ? `${num} (Trái ${s + 1})` : `${num} (Phải ${s - 2})`;
+    }
+
     setSideCount(side, count) {
         const n = Math.max(1, Math.min(3, parseInt(count, 10) || 3));
         if (side === 'left') {
-            if (n < this.leftCount) {
-                for (let s = n; s < 3; s++) this.slots[s] = [];
-            }
+            for (let s = n; s < 3; s++) this.slots[s] = [];
             this.leftCount = n;
         } else {
-            if (n < this.rightCount) {
-                for (let s = 3 + n; s < 6; s++) this.slots[s] = [];
-            }
+            for (let s = 3 + n; s < 6; s++) this.slots[s] = [];
             this.rightCount = n;
         }
+        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = 0;
         this.render();
         if (this.onChanged) this.onChanged();
     }
 
     resetDefault() {
         this.parse(TopSlotEditor.DEFAULT_SPEC);
+        this.selectedSlot = 2;
+        this.render();
         if (this.onChanged) this.onChanged();
     }
 
@@ -2450,13 +2595,23 @@ class TopSlotEditor {
             const idx = this.slots[s].indexOf(code);
             if (idx >= 0) this.slots[s].splice(idx, 1);
         }
-        if (targetSlotIdx >= 0 && targetSlotIdx < 6) {
+        if (targetSlotIdx >= 0 && targetSlotIdx < 6 && this._isSlotActive(targetSlotIdx)) {
             const arr = this.slots[targetSlotIdx];
             if (beforeIndex >= 0 && beforeIndex <= arr.length) arr.splice(beforeIndex, 0, code);
             else arr.push(code);
+            this.selectedSlot = targetSlotIdx;
         }
         this.render();
         if (this.onChanged) this.onChanged();
+    }
+
+    toggleInSelectedSlot(code) {
+        const cur = this._findSlotOf(code);
+        if (cur === this.selectedSlot) {
+            this.moveItem(code, -1); // Already in selected slot -> hide it!
+        } else {
+            this.moveItem(code, this.selectedSlot, -1); // Put into selected slot!
+        }
     }
 
     nudgePriority(slotIdx, code, delta) {
@@ -2470,191 +2625,213 @@ class TopSlotEditor {
         if (this.onChanged) this.onChanged();
     }
 
-    _getHiddenCodes() {
-        const used = new Set();
-        for (let s = 0; s < 6; s++) {
-            const active = (s < 3) ? (s < this.leftCount) : ((s - 3) < this.rightCount);
-            if (active) this.slots[s].forEach(c => used.add(c));
-        }
-        return TopSlotEditor.ALL_CODES.filter(c => !used.has(c));
-    }
-
-    _slotLabel(s) {
-        return (s < 3) ? `Trái ${s + 1}` : `Phải ${s - 2}`;
-    }
-
-    _activeSlotIndices() {
-        const idx = [];
-        for (let i = 0; i < this.leftCount; i++) idx.push(i);
-        for (let i = 0; i < this.rightCount; i++) idx.push(3 + i);
-        return idx;
-    }
-
     render() {
-        const board = document.getElementById('topSlotBoard');
-        const pool = document.getElementById('topSlotPool');
-        if (!board || !pool) return;
+        const hudBar = document.getElementById('hudVisualBar');
+        const prioBox = document.getElementById('hudSlotInspector');
+        const palette = document.getElementById('hudIconPalette');
+        if (!hudBar || !prioBox || !palette) return;
 
-        // Update count buttons & summary badge
+        // 1) Update Left/Right slot count buttons & total badge
         document.querySelectorAll('.slot-cnt-btn').forEach(btn => {
             const side = btn.dataset.side;
             const n = parseInt(btn.dataset.cnt, 10);
-            const active = (side === 'left' ? this.leftCount : this.rightCount) === n;
-            btn.classList.toggle('active', active);
+            btn.classList.toggle('active', (side === 'left' ? this.leftCount : this.rightCount) === n);
         });
         const totalBadge = document.getElementById('topSlotTotalBadge');
         if (totalBadge) {
             const total = 3 + this.leftCount + this.rightCount;
-            totalBadge.textContent = `${total} ô (◀ + ${this.leftCount} trái + 10:38 + ${this.rightCount} phải + ▶)`;
+            totalBadge.textContent = `Tổng ${total} ô (${this.leftCount} trái + đồng hồ + ${this.rightCount} phải + 2 xi-nhan)`;
         }
 
-        // Render visual horizontal HUD bar board
-        board.innerHTML = '';
+        // 2) Render Live Pure-Black HUD Top Bar Preview (100% fits width, ZERO scrollbar!)
+        hudBar.innerHTML = '';
 
-        const makeFixedAnchor = (icon, title) => {
-            const d = document.createElement('div');
-            d.className = 'slot-col fixed-anchor';
-            d.innerHTML = `<div class="slot-col-hdr">${title}</div><div class="slot-fixed-body">${icon}</div>`;
-            return d;
+        const makeFixed = (html) => {
+            const el = document.createElement('div');
+            el.className = 'hbar-fixed';
+            el.innerHTML = html;
+            return el;
         };
 
-        const makeSlotCol = (slotIdx) => {
-            const col = document.createElement('div');
-            col.className = 'slot-col';
-            col.dataset.slot = String(slotIdx);
+        const makeSlotTile = (s) => {
+            const items = this.slots[s];
+            const tile = document.createElement('div');
+            tile.className = 'hbar-slot' + (this.selectedSlot === s ? ' selected' : '') + (items.length === 0 ? ' empty' : '');
+            tile.title = `${this._slotFullName(s)} — Bấm để chọn hoặc thả icon đèn vào đây`;
 
-            const hdr = document.createElement('div');
-            hdr.className = 'slot-col-hdr';
-            const cnt = this.slots[slotIdx].length;
-            hdr.innerHTML = `<span>Ô ${this._slotLabel(slotIdx)}</span><span class="slot-cnt-tag">${cnt}</span>`;
-            col.appendChild(hdr);
+            const lbl = document.createElement('div');
+            lbl.className = 'hbar-slot-lbl';
+            lbl.textContent = this._slotShortName(s);
+            tile.appendChild(lbl);
 
-            const list = document.createElement('div');
-            list.className = 'slot-items';
-            if (cnt === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'slot-empty';
-                empty.textContent = 'Kéo đèn vào';
-                list.appendChild(empty);
-            } else {
-                this.slots[slotIdx].forEach((code, idx) => {
-                    const meta = TopSlotEditor.ITEMS[code];
-                    const pill = document.createElement('div');
-                    pill.className = 'slot-pill';
-                    pill.draggable = true;
-                    pill.dataset.code = code;
-                    pill.innerHTML = `
-                        <span class="slot-prio">#${idx + 1}</span>
-                        <span class="slot-ico" style="color:${meta.color};">${meta.icon}</span>
-                        <span class="slot-name">${meta.short}</span>
-                        <span class="slot-acts">
-                            <button type="button" class="slot-act-btn" title="Tăng ưu tiên" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                            <button type="button" class="slot-act-btn" title="Giảm ưu tiên" ${idx === cnt - 1 ? 'disabled' : ''}>▼</button>
-                            <button type="button" class="slot-act-btn del" title="Ẩn đèn này">×</button>
-                        </span>
-                    `;
-                    const [upBtn, dnBtn, delBtn] = pill.querySelectorAll('.slot-act-btn');
-                    upBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(slotIdx, code, -1); });
-                    dnBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(slotIdx, code, 1); });
-                    delBtn.addEventListener('click', (e) => { e.stopPropagation(); this.moveItem(code, -1); });
-
-                    pill.addEventListener('dragstart', (e) => {
-                        this.dragCode = code;
-                        this.dragFromSlot = slotIdx;
-                        pill.classList.add('dragging');
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', code);
-                    });
-                    pill.addEventListener('dragend', () => {
-                        pill.classList.remove('dragging');
-                        document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
-                        this.dragCode = null;
-                    });
-                    pill.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        pill.classList.add('slot-drag-over');
-                    });
-                    pill.addEventListener('dragleave', () => pill.classList.remove('slot-drag-over'));
-                    pill.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        pill.classList.remove('slot-drag-over');
-                        const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
-                        if (codeDrop) this.moveItem(codeDrop, slotIdx, idx);
-                    });
-                    list.appendChild(pill);
-                });
-            }
-            col.appendChild(list);
-
-            col.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                col.classList.add('slot-drag-over');
-            });
-            col.addEventListener('dragleave', () => col.classList.remove('slot-drag-over'));
-            col.addEventListener('drop', (e) => {
-                e.preventDefault();
-                col.classList.remove('slot-drag-over');
-                const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
-                if (codeDrop) this.moveItem(codeDrop, slotIdx, -1);
-            });
-            return col;
-        };
-
-        board.appendChild(makeFixedAnchor('<span style="color:#4ade80;font-size:1.15rem;">◀</span>', 'Xi-nhan'));
-        for (let i = 0; i < this.leftCount; i++) board.appendChild(makeSlotCol(i));
-        board.appendChild(makeFixedAnchor('<span style="color:#fff;font-weight:700;font-size:0.95rem;">10:38</span>', 'Đồng hồ'));
-        for (let i = 0; i < this.rightCount; i++) board.appendChild(makeSlotCol(3 + i));
-        board.appendChild(makeFixedAnchor('<span style="color:#4ade80;font-size:1.15rem;">▶</span>', 'Xi-nhan'));
-
-        // Render Hidden Pool (also drop target to hide any indicator!)
-        pool.innerHTML = '';
-        const hidden = this._getHiddenCodes();
-        const activeSlots = this._activeSlotIndices();
-        if (hidden.length === 0) {
-            pool.innerHTML = '<div class="slot-pool-empty">Tất cả 11 đèn báo đã được xếp vào các ô (kéo đèn từ trên xuống đây để ẩn)</div>';
-        } else {
-            hidden.forEach(code => {
-                const meta = TopSlotEditor.ITEMS[code];
-                const wrap = document.createElement('div');
-                wrap.className = 'slot-pool-pill';
-                wrap.draggable = true;
-                wrap.innerHTML = `
-                    <span class="slot-ico" style="color:${meta.color};">${meta.icon}</span>
-                    <span class="slot-name">${meta.short}</span>
-                    <select class="slot-quick-add" title="Thêm nhanh vào ô">
-                        <option value="">+ Đưa vào ô...</option>
-                        ${activeSlots.map(s => `<option value="${s}">Ô ${this._slotLabel(s)}</option>`).join('')}
-                    </select>
-                `;
-                const sel = wrap.querySelector('.slot-quick-add');
-                sel.addEventListener('change', () => {
-                    if (sel.value !== '') this.moveItem(code, parseInt(sel.value, 10), -1);
-                });
-                wrap.addEventListener('dragstart', (e) => {
-                    this.dragCode = code;
-                    this.dragFromSlot = -1;
-                    wrap.classList.add('dragging');
+            const main = document.createElement('div');
+            main.className = 'hbar-slot-main';
+            if (items.length > 0) {
+                main.innerHTML = TopSlotEditor.SVGS[items[0]];
+                main.draggable = true;
+                main.addEventListener('dragstart', (e) => {
+                    e.stopPropagation();
+                    this.dragCode = items[0];
+                    tile.classList.add('dragging');
                     e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', code);
+                    e.dataTransfer.setData('text/plain', items[0]);
                 });
-                wrap.addEventListener('dragend', () => {
-                    wrap.classList.remove('dragging');
+                main.addEventListener('dragend', () => {
+                    tile.classList.remove('dragging');
                     document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
                     this.dragCode = null;
                 });
-                pool.appendChild(wrap);
+            } else {
+                main.innerHTML = `<span class="hbar-plus">+</span>`;
+            }
+            tile.appendChild(main);
+
+            // Show backup priority icons (#2, #3...) as tiny crisp preview row underneath #1!
+            const sub = document.createElement('div');
+            sub.className = 'hbar-slot-sub';
+            if (items.length > 1) {
+                sub.innerHTML = items.slice(1).map(c => `<span class="hbar-mini-ico" title="Dự phòng: ${TopSlotEditor.ITEMS[c].name}">${TopSlotEditor.SVGS[c]}</span>`).join('');
+            }
+            tile.appendChild(sub);
+
+            tile.addEventListener('click', () => {
+                this.selectedSlot = s;
+                this.render();
+            });
+            tile.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                tile.classList.add('slot-drag-over');
+            });
+            tile.addEventListener('dragleave', () => tile.classList.remove('slot-drag-over'));
+            tile.addEventListener('drop', (e) => {
+                e.preventDefault();
+                tile.classList.remove('slot-drag-over');
+                const code = this.dragCode || e.dataTransfer.getData('text/plain');
+                if (code) this.moveItem(code, s, -1);
+            });
+            return tile;
+        };
+
+        hudBar.appendChild(makeFixed(`<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M12 2 L1 11 L12 20 L12 15 L25 15 L25 7 L12 7 Z" fill="#00e85b"/></svg>`));
+        const leftGrp = document.createElement('div');
+        leftGrp.className = 'hbar-group';
+        for (let i = 0; i < this.leftCount; i++) leftGrp.appendChild(makeSlotTile(i));
+        hudBar.appendChild(leftGrp);
+
+        hudBar.appendChild(makeFixed(`<span class="hbar-clock">10:38</span>`));
+
+        const rightGrp = document.createElement('div');
+        rightGrp.className = 'hbar-group';
+        for (let i = 0; i < this.rightCount; i++) rightGrp.appendChild(makeSlotTile(3 + i));
+        hudBar.appendChild(rightGrp);
+
+        hudBar.appendChild(makeFixed(`<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M14 2 L25 11 L14 20 L14 15 L1 15 L1 7 L14 7 Z" fill="#00e85b"/></svg>`));
+
+        // 3) Render Clean Single-Row Priority Inspector for Selected Slot
+        const selItems = this.slots[this.selectedSlot] || [];
+        prioBox.innerHTML = '';
+        const hdr = document.createElement('div');
+        hdr.className = 'insp-hdr';
+        hdr.innerHTML = `<span><b>${this._slotFullName(this.selectedSlot)}</b> — Thứ tự ưu tiên (trái → phải):</span><span class="insp-hint">Bấm icon đèn ở bảng dưới để thêm/gỡ, hoặc kéo thẳng vào ô bất kỳ</span>`;
+        prioBox.appendChild(hdr);
+
+        const row = document.createElement('div');
+        row.className = 'insp-row';
+        if (selItems.length === 0) {
+            row.innerHTML = `<div class="insp-empty">Ô này đang trống — kéo hoặc bấm 1 icon đèn bên dưới để đặt vào <b>${this._slotShortName(this.selectedSlot)}</b></div>`;
+        } else {
+            selItems.forEach((code, idx) => {
+                const meta = TopSlotEditor.ITEMS[code];
+                const chip = document.createElement('div');
+                chip.className = 'insp-chip';
+                chip.draggable = true;
+                chip.innerHTML = `
+                    <span class="insp-rank">#${idx + 1}</span>
+                    <span class="insp-svg">${TopSlotEditor.SVGS[code]}</span>
+                    <span class="insp-lbl">${meta.name}</span>
+                    <span class="insp-btns">
+                        <button type="button" class="slot-act-btn" title="Ưu tiên hơn" ${idx === 0 ? 'disabled' : ''}>◀</button>
+                        <button type="button" class="slot-act-btn" title="Ưu tiên sau" ${idx === selItems.length - 1 ? 'disabled' : ''}>▶</button>
+                        <button type="button" class="slot-act-btn del" title="Bỏ khỏi ô (Ẩn)">×</button>
+                    </span>
+                `;
+                const [lBtn, rBtn, xBtn] = chip.querySelectorAll('.slot-act-btn');
+                lBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(this.selectedSlot, code, -1); });
+                rBtn.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePriority(this.selectedSlot, code, 1); });
+                xBtn.addEventListener('click', (e) => { e.stopPropagation(); this.moveItem(code, -1); });
+
+                chip.addEventListener('dragstart', (e) => {
+                    this.dragCode = code;
+                    chip.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', code);
+                });
+                chip.addEventListener('dragend', () => {
+                    chip.classList.remove('dragging');
+                    document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
+                    this.dragCode = null;
+                });
+                chip.addEventListener('dragover', (e) => { e.preventDefault(); chip.classList.add('slot-drag-over'); });
+                chip.addEventListener('dragleave', () => chip.classList.remove('slot-drag-over'));
+                chip.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    chip.classList.remove('slot-drag-over');
+                    const dropCode = this.dragCode || e.dataTransfer.getData('text/plain');
+                    if (dropCode) this.moveItem(dropCode, this.selectedSlot, idx);
+                });
+                row.appendChild(chip);
             });
         }
+        prioBox.appendChild(row);
 
-        pool.ondragover = (e) => { e.preventDefault(); pool.classList.add('slot-drag-over'); };
-        pool.ondragleave = () => pool.classList.remove('slot-drag-over');
-        pool.ondrop = (e) => {
+        // 4) Render ALL 11 Real Automotive SVG Icons Palette (Always visible! Drag into any slot OR tap to assign!)
+        palette.innerHTML = '';
+        TopSlotEditor.ALL_CODES.forEach(code => {
+            const meta = TopSlotEditor.ITEMS[code];
+            const inSlot = this._findSlotOf(code);
+            const inSelected = (inSlot === this.selectedSlot);
+            const card = document.createElement('div');
+            card.className = 'ico-card' + (inSlot >= 0 ? ' assigned' : ' hidden-ico') + (inSelected ? ' in-selected' : '');
+            card.draggable = true;
+            card.title = inSelected
+                ? `Đang nằm trong ${this._slotShortName(inSlot)} — bấm để ẩn, hoặc kéo sang ô khác`
+                : `Kéo thả vào ô bất kỳ, hoặc bấm để đưa vào ${this._slotShortName(this.selectedSlot)}`;
+
+            let badgeTxt = 'Đang ẩn';
+            if (inSlot >= 0) {
+                const rank = this.slots[inSlot].indexOf(code) + 1;
+                badgeTxt = `${this._slotShortName(inSlot)} · #${rank}`;
+            }
+
+            card.innerHTML = `
+                <div class="ico-card-svg">${TopSlotEditor.SVGS[code]}</div>
+                <div class="ico-card-name">${meta.name}</div>
+                <div class="ico-card-badge">${badgeTxt}</div>
+            `;
+
+            card.addEventListener('click', () => this.toggleInSelectedSlot(code));
+            card.addEventListener('dragstart', (e) => {
+                this.dragCode = code;
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', code);
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+                document.querySelectorAll('.slot-drag-over').forEach(el => el.classList.remove('slot-drag-over'));
+                this.dragCode = null;
+            });
+            palette.appendChild(card);
+        });
+
+        // Allow dropping any icon from HUD bar back onto the palette to HIDE it
+        palette.ondragover = (e) => { e.preventDefault(); palette.classList.add('slot-drag-over'); };
+        palette.ondragleave = () => palette.classList.remove('slot-drag-over');
+        palette.ondrop = (e) => {
             e.preventDefault();
-            pool.classList.remove('slot-drag-over');
-            const codeDrop = this.dragCode || e.dataTransfer.getData('text/plain');
-            if (codeDrop) this.moveItem(codeDrop, -1);
+            palette.classList.remove('slot-drag-over');
+            const code = this.dragCode || e.dataTransfer.getData('text/plain');
+            if (code) this.moveItem(code, -1);
         };
     }
 }
