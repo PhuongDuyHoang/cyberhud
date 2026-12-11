@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "3.2-DBC-OTA",
+  "commit": "323342c",
+  "built_at": "2026-12-11 21:00 GMT+7",
+  "notes": "W-HUD 25 kHz PWM chống chớp mức 0 cho LED COB",
+  "boards": {
+    "CYD_24_ESP32": {
+      "id": "CYD_24_ESP32",
+      "name": "CYD 2.4\" (ESP32)",
+      "chip": "ESP32",
+      "file": "CyberHUD_CYD_24_ESP32.bin",
+      "download_name": "CyberHUD_CYD_24_ESP32_v3.2-DBC-OTA.bin",
+      "size": 1904608,
+      "ota_max": 1966080,
+      "sha256": "2ed9ad6cb2b04c5bbf7f3cd4df0f8c967db0ccd5836354d779a96e27632f55db"
+    },
+    "ES3C28P_28_S3": {
+      "id": "ES3C28P_28_S3",
+      "name": "ES3C28P 2.8\" IPS (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "file": "CyberHUD_ES3C28P_28_S3.bin",
+      "download_name": "CyberHUD_ES3C28P_28_S3_v3.2-DBC-OTA.bin",
+      "size": 2993920,
+      "ota_max": 4194304,
+      "sha256": "311dc47d599f553d2563ffabc0f41d77abfc808789646254ad4078a4364f19e0"
+    },
+    "WHUD_GMT020_S3": {
+      "id": "WHUD_GMT020_S3",
+      "name": "W-HUD GMT020 2.0\" IPS (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "file": "CyberHUD_WHUD_GMT020_S3.bin",
+      "download_name": "CyberHUD_WHUD_GMT020_S3_v3.2-DBC-OTA.bin",
+      "size": 3001072,
+      "ota_max": 4194304,
+      "sha256": "2ac5dbc62d5065c7757010bb88d7dd0c747790fe57402ee55c4cc5858fab52f9"
+    }
+  }
+}
