@@ -1210,6 +1210,113 @@
             color: #94a3b8;
             font-weight: 500;
         }
+        /* Smart Tuya-Style Wi-Fi Provisioning & 1-Tap Auto Cloud OTA */
+        .cloud-ota-hero {
+            padding: 14px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(14, 165, 233, 0.1), rgba(34, 197, 94, 0.06));
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            margin-bottom: 12px;
+        }
+        .cloud-ota-step-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #7dd3fc;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 12px 0 6px 0;
+        }
+        .cloud-ota-step-title:first-child { margin-top: 0; }
+        .wifi-saved-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .wifi-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .wifi-pill:hover, .wifi-pill.selected {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .wifi-pill-del {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 0 2px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        .wifi-pill-del:hover { color: #f87171; background: none; transform: none; }
+        .wifi-scan-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 6px;
+            margin: 8px 0 10px 0;
+            max-height: 185px;
+            overflow-y: auto;
+        }
+        .wifi-scan-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: #0b1220;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: none;
+        }
+        .wifi-scan-item:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            transform: none;
+        }
+        .cloud-ota-big-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #0284c7, #16a34a);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.25);
+        }
+        .cloud-ota-big-btn:hover { filter: brightness(1.08); }
+        .cloud-ota-big-btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+        .ota-fallback-details {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px dashed rgba(148, 163, 184, 0.28);
+        }
+        .ota-fallback-details summary {
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
 
 </style>
 </head>
@@ -1649,51 +1756,117 @@
             </div>
         </div>
 
-        <!-- Nhóm 6: Cập nhật Firmware không dây qua Wi-Fi (OTA Dual-Slot) -->
+        <!-- Nhóm 6: Cập nhật Firmware Tự động qua Wi-Fi (1 chạm — Không tải file!) -->
         <div class="card" id="otaCard">
-            <h2>6. Cập nhật Firmware không dây qua Wi-Fi (OTA)</h2>
+            <h2>6. Cập nhật Firmware Tự động qua Wi-Fi (1 chạm — Không tải file)</h2>
             <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
-                Bước 1: Bấm tải trực tiếp file <code style="color:#a7f3d0;">.bin</code> mới nhất về điện thoại bên dưới (lúc đang có 4G/Wi-Fi). Bước 2: Bấm <b style="color:#38bdf8;">Bật Wi-Fi</b> → nối Wi-Fi <b>CyberHUD_X7</b> → mở <b style="color:#38bdf8;">http://192.168.4.1</b> để nạp không cần cáp USB.
+                Kết nối BLE (hoặc Wi-Fi HUD), chọn <b>Loại xe</b> + <b>Loại màn hình</b>, lưu Wi-Fi 1 lần duy nhất rồi bấm <b>Tự động cập nhật</b> — HUD tự nối Wi-Fi tải trực tiếp từ Cloud (không tải file <code>.bin</code> về điện thoại!).
             </p>
+            <input type="hidden" id="backlight_mode" value="0">
 
-            <!-- 1-Tap Direct Firmware Downloader (chỉ hiện trên trang Web có Internet, tự ẩn ở 192.168.4.1 offline) -->
-            <div class="priv-ota-box" id="privOtaBox" style="display:none;">
-                <div class="priv-ota-hdr">
-                    <span class="priv-ota-badge" id="privOtaBadge">☁️ Tải Firmware mới nhất (1 chạm)</span>
+            <div class="cloud-ota-hero" id="cloudOtaBox">
+                <div class="priv-ota-hdr" style="margin-bottom:8px;">
+                    <span class="priv-ota-badge" id="cloudOtaStatusBadge">☁️ Cloud OTA 1 chạm (Kiểu công tắc Wi-Fi)</span>
                     <button type="button" class="secondary" id="privOtaCheckBtn" style="padding:5px 10px; font-size:0.8rem;" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
                 </div>
 
-                <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none;">
+                <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none; margin-top:4px; margin-bottom:10px;">
                     <div class="priv-ota-ver">
-                        <span class="priv-ota-ver-pill" id="privOtaVerPill">v3.2</span>
+                        <span class="priv-ota-ver-pill" id="privOtaVerPill">v3.3</span>
                         <span id="privOtaMetaText" style="font-size:0.8rem; color:#94a3b8;"></span>
                     </div>
-                    <div class="priv-ota-notes" id="privOtaNotes"></div>
-                    <div class="priv-ota-grid" id="privOtaBtnGrid"></div>
+                    <div class="priv-ota-notes" id="privOtaNotes" style="margin-bottom:0;"></div>
                 </div>
 
-                <div id="privOtaDlStatus" style="margin-top:8px; font-size:0.85rem; font-weight:600; color:#38bdf8;"></div>
-                <div id="privOtaDlProgWrap" style="display:none; margin-top:8px;">
-                    <div style="height:8px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
-                        <div id="privOtaDlProgBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                <div class="cloud-ota-step-title">Bước 1 • Chọn Loại xe &amp; Loại màn hình</div>
+                <div class="grid" style="margin-top:4px;">
+                    <div class="field">
+                        <label>Loại xe đang chọn (đồng bộ từ Mục 1)</label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div id="otaActiveCarPill" style="flex:1; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid rgba(56,189,248,0.35); color:#f8fafc; font-weight:600; font-size:0.9rem;">🚙 Beijing X7</div>
+                            <button type="button" class="secondary" style="padding:9px 12px; font-size:0.82rem;" onclick="document.getElementById('carProfileCard').scrollIntoView({behavior:'smooth'})">Đổi xe</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="otaScreenSelect">Loại màn hình / Bo mạch HUD</label>
+                        <select id="otaScreenSelect" onchange="onOtaScreenChange()">
+                            <option value="WHUD_GMT020_S3|0">W-HUD GMT020-02 2.0" IPS + Đèn COB 12V (25 kHz • ESP32-S3)</option>
+                            <option value="WHUD_GMT020_S3|1">Màn Tiky 2.4" IPS 800-nit (PWM 5 kHz • ESP32-S3 rời)</option>
+                            <option value="ES3C28P_28_S3|0">Màn ES3C28P 2.8" IPS Cảm ứng (ESP32-S3)</option>
+                            <option value="CYD_24_ESP32|0">Màn CYD 2.4" (ESP32-2432S024 • Nạp offline AP)</option>
+                        </select>
                     </div>
                 </div>
-                <div id="privOtaNextStep" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:0.84rem; color:#dcfce7;">
-                    <div>✅ <b>Bước tiếp theo:</b> File <code>.bin</code> đã lưu trong thư mục <b>Tải về (Downloads / Tệp)</b>. Bấm nút dưới đây để bật Wi-Fi trên HUD, kết nối Wi-Fi <b>CyberHUD_X7</b> (pass <code>12345678</code>) rồi mở <b>http://192.168.4.1</b> để nạp!</div>
-                    <button type="button" style="margin-top:8px;" onclick="triggerWifiPortal()">📶 Bật Wi-Fi HUD ngay (qua BLE)</button>
+
+                <div class="cloud-ota-step-title">Bước 2 • Cài mạng Wi-Fi cho HUD (nhập 1 lần, HUD nhớ mãi tới 3 mạng)</div>
+                <div id="cloudWifiSavedWrap" style="margin-bottom:8px;">
+                    <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:5px;">Mạng Wi-Fi đã lưu trên HUD (bấm chọn hoặc để trống để HUD tự bắt mạng mạnh nhất):</div>
+                    <div id="cloudWifiSavedPills" class="wifi-saved-pills">
+                        <span style="font-size:0.8rem; color:#64748b;">Chưa có mạng nào — nhập Wi-Fi nhà hoặc Điểm phát 4G bên dưới.</span>
+                    </div>
                 </div>
+
+                <div id="portalWifiScanRow" style="display:none; margin-bottom:8px;">
+                    <button type="button" class="secondary" id="wifiScanBtn" style="padding:7px 12px; font-size:0.83rem;" onclick="scanPortalWifi()">🔍 Quét Wi-Fi xung quanh (2.4 GHz)</button>
+                    <span id="wifiScanStatus" style="margin-left:8px; font-size:0.8rem; color:#94a3b8;"></span>
+                    <div id="wifiScanList" class="wifi-scan-list" style="display:none;"></div>
+                </div>
+
+                <div class="grid" style="margin-top:4px;">
+                    <div class="field">
+                        <label for="cloudWifiSsid">Tên Wi-Fi (SSID — 2.4 GHz)</label>
+                        <input type="text" id="cloudWifiSsid" placeholder="VD: Wi-Fi nhà hoặc iPhone 4G" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="cloudWifiPass">Mật khẩu Wi-Fi</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="password" id="cloudWifiPass" placeholder="Nhập mật khẩu (để trống nếu đã lưu)" autocomplete="off" style="flex:1; min-width:0;">
+                            <button type="button" class="secondary" style="padding:0 11px;" title="Hiện/ẩn mật khẩu" onclick="toggleWifiPassVis()">👁️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                    <button type="button" class="secondary" id="cloudWifiSaveBtn" style="padding:8px 13px; font-size:0.84rem;" onclick="saveCloudWifi()">💾 Chỉ lưu Wi-Fi vào HUD</button>
+                    <span style="font-size:0.78rem; color:#94a3b8;">💡 Dùng Wi-Fi 2.4 GHz (trên iPhone nhớ bật <b>Tương thích tối đa</b> trong Điểm phát cá nhân).</span>
+                </div>
+
+                <button type="button" class="cloud-ota-big-btn" id="cloudOtaStartBtn" onclick="triggerAutoCloudOta()">
+                    🚀 Tự động cập nhật ngay (Không tải file .bin)
+                </button>
+                <div id="cloudOtaLiveStatus" style="margin-top:9px; font-size:0.86rem; font-weight:600; color:#38bdf8;"></div>
             </div>
 
-            <div id="otaLocalUploadRow" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <input type="file" id="otaFileInput" accept=".bin" style="display:none;" onchange="startWifiOtaUpload(this)">
-                <button type="button" class="secondary" id="otaUploadBtn" onclick="document.getElementById('otaFileInput').click()">📡 Chọn file Firmware (.bin) &amp; Nạp Wi-Fi OTA</button>
-                <span id="otaStatusText" style="font-size:0.88rem; font-weight:600; color:#38bdf8;"></span>
-            </div>
-            <div id="otaProgressWrap" style="display:none; margin-top:12px;">
-                <div style="height:10px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
-                    <div id="otaProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+            <!-- Dự phòng nạp thủ công offline (.bin) thu gọn -->
+            <details class="ota-fallback-details" id="otaFallbackDetails">
+                <summary>⚙️ Dự phòng: Tải hoặc nạp file .bin thủ công (khi không có Wi-Fi Internet)</summary>
+                <div style="margin-top:10px;">
+                    <div id="privOtaBox" style="display:none; margin-bottom:10px;">
+                        <div class="priv-ota-grid" id="privOtaBtnGrid"></div>
+                        <div id="privOtaDlStatus" style="margin-top:8px; font-size:0.84rem; font-weight:600; color:#38bdf8;"></div>
+                        <div id="privOtaDlProgWrap" style="display:none; margin-top:6px;">
+                            <div style="height:8px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                                <div id="privOtaDlProgBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                            </div>
+                        </div>
+                        <div id="privOtaNextStep" style="display:none; margin-top:8px; padding:9px 11px; border-radius:8px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:0.82rem; color:#dcfce7;">
+                            <div>✅ Đã lưu file <code>.bin</code>. Bấm nút dưới để bật Wi-Fi <b>CyberHUD_X7</b> → mở <b>http://192.168.4.1</b> để nạp!</div>
+                            <button type="button" style="margin-top:6px;" onclick="triggerWifiPortal()">📶 Bật Wi-Fi HUD ngay (qua BLE)</button>
+                        </div>
+                    </div>
+
+                    <div id="otaLocalUploadRow" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <input type="file" id="otaFileInput" accept=".bin" style="display:none;" onchange="startWifiOtaUpload(this)">
+                        <button type="button" class="secondary" id="otaUploadBtn" onclick="document.getElementById('otaFileInput').click()">📡 Chọn file Firmware (.bin) &amp; Nạp qua AP</button>
+                        <span id="otaStatusText" style="font-size:0.86rem; font-weight:600; color:#38bdf8;"></span>
+                    </div>
+                    <div id="otaProgressWrap" style="display:none; margin-top:10px;">
+                        <div style="height:10px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                            <div id="otaProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </details>
         </div>
     </div>
 </div>
@@ -2177,7 +2350,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0`;
     }
 
     static normalizeViText(str) {
@@ -3384,6 +3557,7 @@ class BleTransport {
         this.fileBlockChar = null;
         this.activeNotifChar = null;
         this.activeNotifHandler = null;
+        this.onSysInfoCallback = null;
     }
 
     get isConnected() {
@@ -3428,7 +3602,8 @@ class BleTransport {
         return fwRev;
     }
 
-    async loadConfig(onConfigReceived, onStatus) {
+    async loadConfig(onConfigReceived, onStatus, onSysInfo) {
+        if (onSysInfo) this.onSysInfoCallback = onSysInfo;
         const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
         const notifChar = await service.getCharacteristic(BleTransport.NOTIF_CHAR_UUID);
         if (this.activeNotifChar && this.activeNotifHandler) {
@@ -3437,6 +3612,7 @@ class BleTransport {
         try { await notifChar.stopNotifications(); } catch (_) {}
 
         let cfgRxBuf = '';
+        let sysRxBuf = '';
         let cfgComplete = false;
         let retryTimer = null;
         let retriesLeft = 2;
@@ -3444,6 +3620,7 @@ class BleTransport {
         const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
         const requestLoad = async () => {
             cfgRxBuf = '';
+            sysRxBuf = '';
             cfgComplete = false;
             await this.writeReliable(writeChar, new TextEncoder().encode('LOAD'));
             clearTimeout(retryTimer);
@@ -3466,6 +3643,16 @@ class BleTransport {
         this.activeNotifHandler = (event) => {
             const chunk = new TextDecoder().decode(event.target.value);
             if (!chunk) return;
+            if (chunk.startsWith('SYSINFO') || sysRxBuf.length > 0) {
+                if (chunk.startsWith('SYSINFO')) sysRxBuf = chunk;
+                else sysRxBuf += chunk;
+                if (sysRxBuf.includes('\n')) {
+                    const line = sysRxBuf.split('\n')[0].trim();
+                    sysRxBuf = '';
+                    if (this.onSysInfoCallback) this.onSysInfoCallback(BleTransport.parseSysInfo(line));
+                }
+                return;
+            }
             if (chunk.startsWith('BKHN')) cfgRxBuf = chunk;
             else if (cfgRxBuf.length > 0) cfgRxBuf += chunk;
             else return;
@@ -3486,6 +3673,53 @@ class BleTransport {
 
         if (onStatus) onStatus('Đang tải cấu hình từ HUD...');
         await requestLoad();
+    }
+
+    static parseSysInfo(rawLine) {
+        const out = { board: '', chip: '', fw: '', cloud_ota: false, bl_mode: 0, saved_wifi: [] };
+        (rawLine || '').split(';').forEach(pair => {
+            const eq = pair.indexOf('=');
+            if (eq <= 0) return;
+            const k = pair.slice(0, eq);
+            const v = pair.slice(eq + 1);
+            if (k === 'board') out.board = v;
+            else if (k === 'chip') out.chip = v;
+            else if (k === 'fw') out.fw = v;
+            else if (k === 'cloud_ota') out.cloud_ota = (v === '1' || v === 'true');
+            else if (k === 'bl_mode') out.bl_mode = parseInt(v, 10) || 0;
+            else if (k === 'wifi') out.saved_wifi = v ? v.split(',').filter(Boolean) : [];
+        });
+        return out;
+    }
+
+    async sendWifiCmd(cmdStr) {
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        const enc = new TextEncoder();
+        const bytes = enc.encode(cmdStr);
+        if (bytes.length <= 85) {
+            await this.writeReliable(writeChar, bytes);
+        } else {
+            const chunkSize = 72;
+            for (let i = 0; i < cmdStr.length; i += chunkSize) {
+                const part = 'WCMD_CHUNK\t' + cmdStr.slice(i, i + chunkSize);
+                await this.writeReliable(writeChar, enc.encode(part));
+                await BleTransport.delay(20);
+            }
+            await this.writeReliable(writeChar, enc.encode('WCMD_END'));
+        }
+    }
+
+    async saveWifiCred(ssid, pass) {
+        await this.sendWifiCmd(`WIFI_SAVE\t${ssid}\t${pass || ''}`);
+    }
+
+    async deleteWifiCred(ssid) {
+        await this.sendWifiCmd(`WIFI_DEL\t${ssid}`);
+    }
+
+    async startCloudOta(boardId, ssid, pass) {
+        await this.sendWifiCmd(`CLOUD_OTA\t${boardId || ''}\t${ssid || ''}\t${pass || ''}`);
     }
 
     async saveConfig(payload) {
@@ -3598,6 +3832,44 @@ class WifiOtaClient {
 
     async exitWifiMode() {
         try { await fetch('/api/exit_wifi', { method: 'POST' }); } catch (_) {}
+    }
+
+    async scanWifi() {
+        const res = await fetch('/api/wifi_scan', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    }
+
+    async saveWifiCred(ssid, pass) {
+        const res = await fetch('/api/wifi_save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: `${ssid}\n${pass || ''}`,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error('Không lưu được Wi-Fi');
+        return data.saved_wifi || [];
+    }
+
+    async deleteWifiCred(ssid) {
+        const res = await fetch('/api/wifi_save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: `DEL\n${ssid}`,
+        });
+        const data = await res.json();
+        return data.saved_wifi || [];
+    }
+
+    async startCloudOta(boardId, ssid, pass, carProfile, blMode) {
+        const body = [boardId || '', ssid || '', pass || '', carProfile || '', String(blMode ?? 0)].join('\n');
+        const res = await fetch('/api/cloud_ota', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body,
+        });
+        if (!res.ok) throw new Error((await res.text()) || ('HTTP ' + res.status));
+        return true;
     }
 
     uploadFirmwareOta(file, { onProgress, onSuccess, onError }) {
@@ -3750,6 +4022,8 @@ class CyberHudApp {
         this.ble = new BleTransport();
         this.wifi = new WifiOtaClient();
         this.privateOta = new PrivateOtaClient();
+        this.hudSysInfo = null;
+        this.savedWifiList = [];
         this.carCtrl = new CarProfileController(
             CAR_PROFILES,
             () => this.updateConfig(),
@@ -3863,11 +4137,7 @@ class CyberHudApp {
                 if (cfgStr) this.parseAndApply(cfgStr);
             }).catch(() => {});
             this.wifi.loadBoardInfo().then(info => {
-                const el = document.getElementById('otaBoardInfo');
-                if (el && info && info.board) {
-                    const mb = info.ota_max ? (info.ota_max / (1024 * 1024)).toFixed(2) + ' MB' : '—';
-                    el.innerHTML = `✅ Đã nhận diện mạch: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Firmware: <b style="color:#a7f3d0;">${info.fw || ''}</b> &nbsp;•&nbsp; Slot OTA: <b>${info.slot || ''}</b> (tối đa <b>${mb}</b>)`;
-                }
+                if (info) this._applyHudSysInfo(info);
             }).catch(() => {});
         } else if (!navigator.bluetooth) {
             document.getElementById('browserWarning').style.display = 'block';
@@ -3909,7 +4179,8 @@ class CyberHudApp {
         this.parseAndApply(this.defaultConfig);
         await this.ble.loadConfig(
             (cfgStr) => this.parseAndApply(cfgStr),
-            (st) => { this.sendState.innerHTML = st; }
+            (st) => { this.sendState.innerHTML = st; },
+            (sysInfo) => this._applyHudSysInfo(sysInfo)
         );
     }
 
@@ -3986,7 +4257,14 @@ class CyberHudApp {
             + ';drive_left_mask=' + driveLeftMask
             + ';trip_mask=' + tripMask
             + ';trip_order=' + tripOrder
-            + ';nav_mode=' + val('nav_mode');
+            + ';nav_mode=' + val('nav_mode')
+            + ';backlight_mode=' + val('backlight_mode');
+
+        const carPill = document.getElementById('otaActiveCarPill');
+        if (carPill && carObj) {
+            carPill.textContent = `${carObj.badge || carObj.shortName} (${carObj.engineCc || 1500} cc)`;
+        }
+        this._syncOtaScreenDropdownFromBlMode();
 
         this.configOutput.value = str;
         this.syncAllCustomSelects();
@@ -4132,23 +4410,278 @@ class CyberHudApp {
         const otaCard  = document.getElementById('otaCard');
         const privBox  = document.getElementById('privOtaBox');
         const localRow = document.getElementById('otaLocalUploadRow');
-        if (!otaCard || !privBox) return;
+        const scanRow  = document.getElementById('portalWifiScanRow');
+        const chkBtn   = document.getElementById('privOtaCheckBtn');
+        if (!otaCard) return;
 
         if (this.isSimMode) {
             otaCard.style.display = 'none';
             return;
         }
         if (this.isWifiPortal) {
-            // Offline ESP32 AP (192.168.4.1): focus directly on local .bin upload!
-            privBox.style.display = 'none';
+            if (privBox) privBox.style.display = 'none';
             if (localRow) localRow.style.display = 'flex';
+            if (scanRow) scanRow.style.display = 'block';
+            if (chkBtn) chkBtn.style.display = 'none';
             return;
         }
 
-        // Online Web Config (GitHub Pages / HTTPS): show 1-Tap Direct Firmware Downloader!
-        privBox.style.display = 'block';
+        if (privBox) privBox.style.display = 'block';
         if (localRow) localRow.style.display = 'none';
+        if (scanRow) scanRow.style.display = 'none';
         this.checkPrivateOta();
+    }
+
+    _syncOtaScreenDropdownFromBlMode() {
+        const sel = document.getElementById('otaScreenSelect');
+        const blEl = document.getElementById('backlight_mode');
+        if (!sel || !blEl) return;
+        const curBoard = (this.hudSysInfo && this.hudSysInfo.board) ? this.hudSysInfo.board : sel.value.split('|')[0];
+        if (curBoard === 'WHUD_GMT020_S3') {
+            const target = `WHUD_GMT020_S3|${blEl.value === '1' ? '1' : '0'}`;
+            if (sel.value !== target) { sel.value = target; this.syncAllCustomSelects(); }
+        }
+    }
+
+    onOtaScreenChange() {
+        const sel = document.getElementById('otaScreenSelect');
+        const blEl = document.getElementById('backlight_mode');
+        if (!sel || !blEl) return;
+        const [, blMode] = sel.value.split('|');
+        blEl.value = blMode === '1' ? '1' : '0';
+        this.updateConfig();
+    }
+
+    _applyHudSysInfo(info) {
+        if (!info) return;
+        this.hudSysInfo = info;
+        if (Array.isArray(info.saved_wifi)) {
+            this.savedWifiList = info.saved_wifi;
+            this._renderSavedWifiPills();
+        }
+        const blEl = document.getElementById('backlight_mode');
+        if (blEl && info.bl_mode !== undefined) blEl.value = String(info.bl_mode ? 1 : 0);
+
+        const sel = document.getElementById('otaScreenSelect');
+        if (sel && info.board) {
+            const desired = `${info.board}|${info.board === 'WHUD_GMT020_S3' ? (info.bl_mode ? 1 : 0) : 0}`;
+            if (Array.from(sel.options).some(o => o.value === desired)) {
+                sel.value = desired;
+                this.syncAllCustomSelects();
+            }
+        }
+        this._refreshOtaStatusBanner();
+    }
+
+    _refreshOtaStatusBanner() {
+        const el = document.getElementById('otaBoardInfo');
+        const badge = document.getElementById('cloudOtaStatusBadge');
+        const info = this.hudSysInfo;
+        const m = this.privateOta.manifest;
+
+        if (el && info && info.board) {
+            const mb = info.ota_max ? ` • Slot tối đa <b>${(info.ota_max / (1024 * 1024)).toFixed(2)} MB</b>` : '';
+            const cloudTxt = info.cloud_ota
+                ? '<span style="color:#4ade80; font-weight:700;">Cloud OTA 1 chạm: SẴN SÀNG</span>'
+                : '<span style="color:#fbbf24; font-weight:700;">Mạch 4MB (dùng nạp AP bên dưới)</span>';
+            el.innerHTML = `✅ Mạch đang kết nối: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Bản đang chạy: <b style="color:#a7f3d0;">v${info.fw || '?'}</b>${mb} &nbsp;•&nbsp; ${cloudTxt}`;
+        }
+        if (badge && m && m.version) {
+            if (info && info.fw && info.fw === m.version) {
+                badge.textContent = `✓ Đang ở bản mới nhất (v${m.version})`;
+                badge.classList.remove('locked');
+            } else if (info && info.fw) {
+                badge.textContent = `✨ Có bản mới v${m.version} (hiện tại v${info.fw})`;
+                badge.classList.remove('locked');
+            } else {
+                badge.textContent = `☁️ Bản Cloud mới nhất: v${m.version}`;
+            }
+        }
+    }
+
+    _renderSavedWifiPills() {
+        const wrap = document.getElementById('cloudWifiSavedPills');
+        if (!wrap) return;
+        if (!this.savedWifiList || this.savedWifiList.length === 0) {
+            wrap.innerHTML = '<span style="font-size:0.8rem; color:#64748b;">Chưa có mạng nào — nhập Wi-Fi nhà hoặc Điểm phát 4G bên dưới.</span>';
+            return;
+        }
+        const curSsid = (document.getElementById('cloudWifiSsid')?.value || '').trim();
+        wrap.innerHTML = '';
+        this.savedWifiList.forEach(ssid => {
+            const pill = document.createElement('span');
+            pill.className = 'wifi-pill' + (curSsid === ssid ? ' selected' : '');
+            const lbl = document.createElement('span');
+            lbl.textContent = '📶 ' + ssid;
+            lbl.addEventListener('click', () => {
+                const ssidIn = document.getElementById('cloudWifiSsid');
+                const passIn = document.getElementById('cloudWifiPass');
+                if (ssidIn) ssidIn.value = ssid;
+                if (passIn) { passIn.value = ''; passIn.placeholder = 'Đã lưu mật khẩu trên HUD (để trống giữ nguyên)'; }
+                this._renderSavedWifiPills();
+            });
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'wifi-pill-del';
+            del.title = 'Quên mạng Wi-Fi này';
+            del.textContent = '✕';
+            del.addEventListener('click', (e) => { e.stopPropagation(); this.deleteCloudWifi(ssid); });
+            pill.appendChild(lbl);
+            pill.appendChild(del);
+            wrap.appendChild(pill);
+        });
+    }
+
+    toggleWifiPassVis() {
+        const el = document.getElementById('cloudWifiPass');
+        if (el) el.type = (el.type === 'password') ? 'text' : 'password';
+    }
+
+    async scanPortalWifi() {
+        if (!this.isWifiPortal) return;
+        const btn = document.getElementById('wifiScanBtn');
+        const st  = document.getElementById('wifiScanStatus');
+        const box = document.getElementById('wifiScanList');
+        if (btn) btn.disabled = true;
+        if (st)  { st.style.color = '#38bdf8'; st.textContent = 'Đang quét sóng 2.4 GHz (~2 giây)...'; }
+        try {
+            const list = await this.wifi.scanWifi();
+            if (!box) return;
+            box.innerHTML = '';
+            if (!list || list.length === 0) {
+                box.style.display = 'none';
+                if (st) { st.style.color = '#fbbf24'; st.textContent = 'Không thấy mạng 2.4 GHz nào quanh đây.'; }
+                return;
+            }
+            list.forEach(item => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'wifi-scan-item';
+                const bars = item.rssi >= -55 ? '📶' : (item.rssi >= -72 ? '📡' : '▫️');
+                b.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${bars} ${item.ssid}</span><span style="color:#94a3b8; font-size:0.74rem; flex-shrink:0;">${item.rssi}dBm ${item.enc ? '🔒' : ''}</span>`;
+                b.addEventListener('click', () => {
+                    const ssidIn = document.getElementById('cloudWifiSsid');
+                    const passIn = document.getElementById('cloudWifiPass');
+                    if (ssidIn) ssidIn.value = item.ssid;
+                    if (passIn) { passIn.focus(); passIn.placeholder = 'Nhập mật khẩu Wi-Fi này'; }
+                });
+                box.appendChild(b);
+            });
+            box.style.display = 'grid';
+            if (st) { st.style.color = '#4ade80'; st.textContent = `Tìm thấy ${list.length} mạng — chạm để chọn!`; }
+        } catch (e) {
+            if (st) { st.style.color = '#f87171'; st.textContent = 'Lỗi quét Wi-Fi: ' + (e.message || e); }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    async saveCloudWifi() {
+        const ssid = (document.getElementById('cloudWifiSsid')?.value || '').trim();
+        const pass = document.getElementById('cloudWifiPass')?.value || '';
+        const st   = document.getElementById('cloudOtaLiveStatus');
+        if (!ssid) { alert('Vui lòng nhập hoặc chọn Tên Wi-Fi (SSID) trước!'); return; }
+        if (!this.isWifiPortal && !this.ble.isConnected) {
+            alert('Hãy bấm "Kết nối BLE" với HUD trước (hoặc mở http://192.168.4.1)!');
+            return;
+        }
+        try {
+            if (st) { st.style.color = '#38bdf8'; st.textContent = `Đang lưu Wi-Fi "${ssid}" vào bộ nhớ HUD...`; }
+            if (this.isWifiPortal) {
+                this.savedWifiList = await this.wifi.saveWifiCred(ssid, pass);
+                this._renderSavedWifiPills();
+            } else {
+                await this.ble.saveWifiCred(ssid, pass);
+            }
+            if (st) { st.style.color = '#4ade80'; st.textContent = `✅ Đã lưu Wi-Fi "${ssid}" vào HUD! Lần sau chỉ việc bấm Cập nhật luôn.`; }
+        } catch (e) {
+            if (st) { st.style.color = '#f87171'; st.textContent = '❌ Lỗi lưu Wi-Fi: ' + (e.message || e); }
+        }
+    }
+
+    async deleteCloudWifi(ssid) {
+        if (!confirm(`Quên mạng Wi-Fi "${ssid}" khỏi HUD?`)) return;
+        try {
+            if (this.isWifiPortal) {
+                this.savedWifiList = await this.wifi.deleteWifiCred(ssid);
+                this._renderSavedWifiPills();
+            } else if (this.ble.isConnected) {
+                await this.ble.deleteWifiCred(ssid);
+            }
+        } catch (e) {
+            alert('Lỗi xóa Wi-Fi: ' + (e.message || e));
+        }
+    }
+
+    async triggerAutoCloudOta() {
+        const st  = document.getElementById('cloudOtaLiveStatus');
+        const btn = document.getElementById('cloudOtaStartBtn');
+        const sel = document.getElementById('otaScreenSelect');
+        const [targetBoard, blModeStr] = (sel ? sel.value : 'WHUD_GMT020_S3|0').split('|');
+        const blMode = (blModeStr === '1') ? 1 : 0;
+        const ssid = (document.getElementById('cloudWifiSsid')?.value || '').trim();
+        const pass = document.getElementById('cloudWifiPass')?.value || '';
+        const carProfile = this.carCtrl.getActiveKey();
+        const carObj = this.carCtrl.getActiveProfile();
+
+        if (!this.isWifiPortal && !this.ble.isConnected) {
+            alert('Chưa kết nối với HUD! Bấm "Kết nối BLE" ở góc trên bên phải (hoặc mở qua Wi-Fi http://192.168.4.1) trước nhé.');
+            return;
+        }
+        if (this.hudSysInfo) {
+            const targetIsS3 = targetBoard.includes('_S3');
+            const hudIsS3 = (this.hudSysInfo.chip || '').toUpperCase().includes('S3');
+            if (this.hudSysInfo.chip && targetIsS3 !== hudIsS3) {
+                alert(`❌ Sai loại chip!\nMạch HUD đang cắm là ${this.hudSysInfo.chip} (${this.hudSysInfo.board}), không thể nạp firmware ${targetBoard}.`);
+                return;
+            }
+            if (this.hudSysInfo.cloud_ota === false) {
+                alert('⚠️ Mạch CYD 4MB hiện dùng nạp file .bin qua AP CyberHUD_X7 (mục Dự phòng bên dưới).');
+                const det = document.getElementById('otaFallbackDetails');
+                if (det) det.open = true;
+                return;
+            }
+        }
+        if (!ssid && (!this.savedWifiList || this.savedWifiList.length === 0)) {
+            alert('Vui lòng nhập Tên Wi-Fi & Mật khẩu (Wi-Fi nhà hoặc Điểm phát 4G) ở Bước 2 để HUD tự kết nối tải bản mới!');
+            document.getElementById('cloudWifiSsid')?.focus();
+            return;
+        }
+
+        const wifiDesc = ssid ? `Wi-Fi "${ssid}"` : `Wi-Fi đã lưu (${this.savedWifiList.join(', ')})`;
+        if (!confirm(`Bắt đầu Tự động Cập nhật Cloud OTA?\n\n• Xe: ${carObj ? carObj.shortName : carProfile}\n• Màn hình: ${sel.options[sel.selectedIndex].text}\n• Mạng: ${wifiDesc}\n\nHUD sẽ tự nối Wi-Fi, tự tải bản mới, kiểm tra SHA-256 và khởi động lại (~25 giây). Không tắt nguồn HUD!`)) {
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+        try {
+            const blEl = document.getElementById('backlight_mode');
+            if (blEl) blEl.value = String(blMode);
+            this.updateConfig();
+            const payload = this.configOutput.value;
+            const canProf = (carObj && carObj.canProfile) ? carObj.canProfile : '';
+
+            if (st) { st.style.color = '#38bdf8'; st.textContent = '⏳ Bước 1/2: Đang lưu cấu hình xe & loại màn hình vào HUD...'; }
+            if (this.isWifiPortal) {
+                await this.wifi.saveConfig(payload);
+                await this.wifi.saveCanProfile(canProf);
+                if (st) st.textContent = '🚀 Bước 2/2: Đang kích hoạt HUD tự nối Wi-Fi tải bản mới...';
+                await this.wifi.startCloudOta(targetBoard, ssid, pass, carProfile, blMode);
+            } else {
+                await this.ble.saveConfig(payload);
+                await this.ble.saveCanProfile(canProf || '');
+                if (st) st.textContent = '🚀 Bước 2/2: Đang gửi lệnh Cloud OTA qua BLE...';
+                await this.ble.startCloudOta(targetBoard, ssid, pass);
+            }
+            if (st) {
+                st.style.color = '#4ade80';
+                st.textContent = '✅ Đã kích hoạt thành công! Hãy nhìn lên màn hình HUD — máy đang tự nối Wi-Fi, tải Firmware, kiểm tra SHA-256 và tự khởi động lại!';
+            }
+        } catch (e) {
+            if (st) { st.style.color = '#f87171'; st.textContent = '❌ Không kích hoạt được Cloud OTA: ' + (e.message || e); }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     }
 
     async checkPrivateOta() {
@@ -4160,8 +4693,9 @@ class CyberHudApp {
         try {
             const m = await this.privateOta.fetchManifest();
             this._renderPrivateOtaManifest(m);
+            this._refreshOtaStatusBanner();
             if (relCard) relCard.style.display = 'block';
-            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Chọn đúng loại mạch bên trên để tải trực tiếp về máy.'; }
+            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Sẵn sàng cập nhật tự động (hoặc tải file .bin dự phòng bên trên).'; }
         } catch (e) {
             if (relCard) relCard.style.display = 'none';
             if (status) { status.style.color = '#f87171'; status.textContent = '❌ ' + (e.message || e); }
@@ -4336,6 +4870,11 @@ window.triggerWifiPortal   = () => app.triggerWifiPortal();
 window.exitWifiMode        = () => app.exitWifiMode();
 window.startWifiOtaUpload  = (el) => app.startWifiOtaUpload(el);
 window.checkPrivateOta     = () => app.checkPrivateOta();
+window.onOtaScreenChange   = () => app.onOtaScreenChange();
+window.toggleWifiPassVis   = () => app.toggleWifiPassVis();
+window.scanPortalWifi      = () => app.scanPortalWifi();
+window.saveCloudWifi       = () => app.saveCloudWifi();
+window.triggerAutoCloudOta = () => app.triggerAutoCloudOta();
 window.exportBackup        = () => ConfigModel.exportToJsonFile(app.configOutput.value, app.carCtrl.getActiveKey());
 window.importBackup        = () => ConfigModel.importFromFile((txt) => {
     app.parseAndApply(txt);
