@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "4.4-BLE-ULTRA",
+  "commit": "7a91eca",
+  "built_at": "2026-12-15 17:42 GMT+7",
+  "notes": "v4.4-BLE-ULTRA: Exact factory single-packet ADV_IND + Vgate OBD BLE coexistence fix for Android car head units",
+  "boards": {
+    "CYD_24_ESP32": {
+      "id": "CYD_24_ESP32",
+      "name": "CYD 2.4\" (ESP32)",
+      "chip": "ESP32",
+      "file": "CyberHUD_CYD_24_ESP32.bin",
+      "download_name": "CyberHUD_CYD_24_ESP32_v4.4-BLE-ULTRA.bin",
+      "size": 1937616,
+      "ota_max": 1966080,
+      "sha256": "3d405d0d03e83821f59b453769b33078a13415b15da0e803e15125f4c187bdd7"
+    },
+    "ES3C28P_28_S3": {
+      "id": "ES3C28P_28_S3",
+      "name": "ES3C28P 2.8\" IPS (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "file": "CyberHUD_ES3C28P_28_S3.bin",
+      "download_name": "CyberHUD_ES3C28P_28_S3_v4.4-BLE-ULTRA.bin",
+      "size": 3154640,
+      "ota_max": 4194304,
+      "sha256": "1f6ce79a5ca4965b28cd093a7baf7fe161b7aea07b1c243d49ece4ae3b3a71d0"
+    },
+    "WHUD_GMT020_S3": {
+      "id": "WHUD_GMT020_S3",
+      "name": "W-HUD GMT020 2.0\" IPS (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "file": "CyberHUD_WHUD_GMT020_S3.bin",
+      "download_name": "CyberHUD_WHUD_GMT020_S3_v4.4-BLE-ULTRA.bin",
+      "size": 3161888,
+      "ota_max": 4194304,
+      "sha256": "0bb99fe325224c616064bded81bf793c7c8b9212d9e4b6bc5eaf4667d8dd0cf1"
+    }
+  }
+}
