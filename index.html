@@ -1756,115 +1756,131 @@
             </div>
         </div>
 
-        <!-- Nhóm 6: Cập nhật Firmware Tự động qua Wi-Fi (1 chạm — Không tải file!) -->
+        <!-- Nhóm 6: Cập nhật & Tải Firmware HUD (.bin & Cloud OTA 1 chạm) -->
         <div class="card" id="otaCard">
-            <h2>6. Cập nhật Firmware Tự động qua Wi-Fi (1 chạm — Không tải file)</h2>
+            <h2>6. Cập nhật &amp; Tải file Firmware HUD (Cloud OTA &amp; Tải .bin)</h2>
             <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
-                Kết nối BLE (hoặc Wi-Fi HUD), chọn <b>Loại xe</b> + <b>Loại màn hình</b>, lưu Wi-Fi 1 lần duy nhất rồi bấm <b>Tự động cập nhật</b> — HUD tự nối Wi-Fi tải trực tiếp từ Cloud (không tải file <code>.bin</code> về điện thoại!).
+                Chọn đúng <b>Loại màn hình / Bo mạch HUD</b> để tải trực tiếp file firmware <code>.bin</code> mới nhất (đã kiểm tra SHA-256) về máy, hoặc dùng <b>Cloud OTA 1 chạm</b> qua Wi-Fi cho mạch ESP32-S3.
             </p>
             <input type="hidden" id="backlight_mode" value="0">
 
-            <div class="cloud-ota-hero" id="cloudOtaBox">
+            <!-- Khu vực Chọn & Tải trực tiếp file Firmware (.bin) luôn hiển thị rõ ràng -->
+            <div class="cloud-ota-hero" id="privOtaBox" style="margin-bottom:14px;">
                 <div class="priv-ota-hdr" style="margin-bottom:8px;">
-                    <span class="priv-ota-badge" id="cloudOtaStatusBadge">☁️ Cloud OTA 1 chạm (Kiểu công tắc Wi-Fi)</span>
+                    <span class="priv-ota-badge" id="cloudOtaStatusBadge">📦 Tải file Firmware (.bin) mới nhất</span>
                     <button type="button" class="secondary" id="privOtaCheckBtn" style="padding:5px 10px; font-size:0.8rem;" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
                 </div>
 
                 <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none; margin-top:4px; margin-bottom:10px;">
                     <div class="priv-ota-ver">
-                        <span class="priv-ota-ver-pill" id="privOtaVerPill">v3.3</span>
+                        <span class="priv-ota-ver-pill" id="privOtaVerPill">v5.2</span>
                         <span id="privOtaMetaText" style="font-size:0.8rem; color:#94a3b8;"></span>
                     </div>
                     <div class="priv-ota-notes" id="privOtaNotes" style="margin-bottom:0;"></div>
                 </div>
 
-                <div class="cloud-ota-step-title">Bước 1 • Chọn Loại xe &amp; Loại màn hình</div>
-                <div class="grid" style="margin-top:4px;">
+                <div class="grid" style="margin-top:4px; align-items:end;">
                     <div class="field">
-                        <label>Loại xe đang chọn (đồng bộ từ Mục 1)</label>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <div id="otaActiveCarPill" style="flex:1; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid rgba(56,189,248,0.35); color:#f8fafc; font-weight:600; font-size:0.9rem;">🚙 Beijing X7</div>
-                            <button type="button" class="secondary" style="padding:9px 12px; font-size:0.82rem;" onclick="document.getElementById('carProfileCard').scrollIntoView({behavior:'smooth'})">Đổi xe</button>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="otaScreenSelect">Loại màn hình / Bo mạch HUD</label>
-                        <select id="otaScreenSelect" onchange="onOtaScreenChange()">
-                            <option value="WHUD_GMT020_S3|0">W-HUD GMT020-02 2.0" IPS + Đèn COB 12V (25 kHz • ESP32-S3)</option>
-                            <option value="WHUD_GMT020_S3|1">Màn Tiky 2.4" IPS 800-nit (PWM 5 kHz • ESP32-S3 rời)</option>
-                            <option value="ES3C28P_28_S3|0">Màn ES3C28P 2.8" IPS Cảm ứng (ESP32-S3)</option>
-                            <option value="CYD_24_ESP32|0">Màn CYD 2.4" (ESP32-2432S024 • Nạp offline AP)</option>
+                        <label for="fwDownloadSelect">Chọn file Firmware (.bin) cần tải xuống</label>
+                        <select id="fwDownloadSelect">
+                            <option value="CYD_24_ESP32">CYD 2.4" (ESP32 • Dual-Mode BTDM) — Đang tải danh sách...</option>
+                            <option value="ES3C28P_28_S3">ES3C28P 2.8" IPS (ESP32-S3)</option>
+                            <option value="WHUD_GMT020_S3">W-HUD GMT020 2.0" / Tiky 2.4" (ESP32-S3)</option>
                         </select>
                     </div>
-                </div>
-
-                <div class="cloud-ota-step-title">Bước 2 • Cài mạng Wi-Fi cho HUD (nhập 1 lần, HUD nhớ mãi tới 3 mạng)</div>
-                <div id="cloudWifiSavedWrap" style="margin-bottom:8px;">
-                    <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:5px;">Mạng Wi-Fi đã lưu trên HUD (bấm chọn hoặc để trống để HUD tự bắt mạng mạnh nhất):</div>
-                    <div id="cloudWifiSavedPills" class="wifi-saved-pills">
-                        <span style="font-size:0.8rem; color:#64748b;">Chưa có mạng nào — nhập Wi-Fi nhà hoặc Điểm phát 4G bên dưới.</span>
-                    </div>
-                </div>
-
-                <div id="portalWifiScanRow" style="display:none; margin-bottom:8px;">
-                    <button type="button" class="secondary" id="wifiScanBtn" style="padding:7px 12px; font-size:0.83rem;" onclick="scanPortalWifi()">🔍 Quét Wi-Fi xung quanh (2.4 GHz)</button>
-                    <span id="wifiScanStatus" style="margin-left:8px; font-size:0.8rem; color:#94a3b8;"></span>
-                    <div id="wifiScanList" class="wifi-scan-list" style="display:none;"></div>
-                </div>
-
-                <div class="grid" style="margin-top:4px;">
                     <div class="field">
-                        <label for="cloudWifiSsid">Tên Wi-Fi (SSID — 2.4 GHz)</label>
-                        <input type="text" id="cloudWifiSsid" placeholder="VD: Wi-Fi nhà hoặc iPhone 4G" autocomplete="off">
-                    </div>
-                    <div class="field">
-                        <label for="cloudWifiPass">Mật khẩu Wi-Fi</label>
-                        <div style="display:flex; gap:6px;">
-                            <input type="password" id="cloudWifiPass" placeholder="Nhập mật khẩu (để trống nếu đã lưu)" autocomplete="off" style="flex:1; min-width:0;">
-                            <button type="button" class="secondary" style="padding:0 11px;" title="Hiện/ẩn mật khẩu" onclick="toggleWifiPassVis()">👁️</button>
-                        </div>
+                        <button type="button" class="cloud-ota-big-btn" id="fwDownloadSelectedBtn" style="margin-top:0; padding:11px 16px;" onclick="downloadSelectedFirmware()">
+                            ⬇️ Tải file Firmware (.bin) về máy
+                        </button>
                     </div>
                 </div>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
-                    <button type="button" class="secondary" id="cloudWifiSaveBtn" style="padding:8px 13px; font-size:0.84rem;" onclick="saveCloudWifi()">💾 Chỉ lưu Wi-Fi vào HUD</button>
-                    <span style="font-size:0.78rem; color:#94a3b8;">💡 Dùng Wi-Fi 2.4 GHz (trên iPhone nhớ bật <b>Tương thích tối đa</b> trong Điểm phát cá nhân).</span>
+                <div class="priv-ota-grid" id="privOtaBtnGrid" style="margin-top:10px;"></div>
+                <div id="privOtaDlStatus" style="margin-top:8px; font-size:0.84rem; font-weight:600; color:#38bdf8;"></div>
+                <div id="privOtaDlProgWrap" style="display:none; margin-top:6px;">
+                    <div style="height:8px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                        <div id="privOtaDlProgBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                    </div>
                 </div>
-
-                <button type="button" class="cloud-ota-big-btn" id="cloudOtaStartBtn" onclick="triggerAutoCloudOta()">
-                    🚀 Tự động cập nhật ngay (Không tải file .bin)
-                </button>
-                <div id="cloudOtaLiveStatus" style="margin-top:9px; font-size:0.86rem; font-weight:600; color:#38bdf8;"></div>
+                <div id="privOtaNextStep" style="display:none; margin-top:8px; padding:9px 11px; border-radius:8px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:0.82rem; color:#dcfce7;">
+                    <div id="privOtaNextStepText">✅ Đã lưu file <code>.bin</code>. Với mạch ESP32-S3, bấm nút dưới để bật Wi-Fi <b>CyberHUD_X7</b> → mở <b>http://192.168.4.1</b> để nạp (hoặc nạp USB với CYD 2.4" BTDM).</div>
+                    <button type="button" style="margin-top:6px;" onclick="triggerWifiPortal()">📶 Bật Wi-Fi HUD ngay (qua BLE)</button>
+                </div>
             </div>
 
-            <!-- Dự phòng nạp thủ công offline (.bin) thu gọn -->
+            <!-- Khu vực nạp file .bin thủ công qua Wi-Fi AP (hiện sẵn khi mở 192.168.4.1) -->
+            <div id="otaLocalUploadRow" style="display:none; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:12px; border-radius:12px; background:#0b1220; border:1px solid rgba(56,189,248,0.35);">
+                <input type="file" id="otaFileInput" accept=".bin" style="display:none;" onchange="startWifiOtaUpload(this)">
+                <button type="button" class="secondary" id="otaUploadBtn" onclick="document.getElementById('otaFileInput').click()">📡 Chọn file Firmware (.bin) từ máy &amp; Nạp qua Wi-Fi AP</button>
+                <span id="otaStatusText" style="font-size:0.86rem; font-weight:600; color:#38bdf8;"></span>
+                <div id="otaProgressWrap" style="display:none; width:100%; margin-top:8px;">
+                    <div style="height:10px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                        <div id="otaProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cloud OTA 1 chạm qua Wi-Fi (thu gọn gọn gàng cho ESP32-S3) -->
             <details class="ota-fallback-details" id="otaFallbackDetails">
-                <summary>⚙️ Dự phòng: Tải hoặc nạp file .bin thủ công (khi không có Wi-Fi Internet)</summary>
-                <div style="margin-top:10px;">
-                    <div id="privOtaBox" style="display:none; margin-bottom:10px;">
-                        <div class="priv-ota-grid" id="privOtaBtnGrid"></div>
-                        <div id="privOtaDlStatus" style="margin-top:8px; font-size:0.84rem; font-weight:600; color:#38bdf8;"></div>
-                        <div id="privOtaDlProgWrap" style="display:none; margin-top:6px;">
-                            <div style="height:8px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
-                                <div id="privOtaDlProgBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                <summary>☁️ Nâng cao: Cloud OTA 1 chạm qua Wi-Fi (tự tải &amp; nạp trực tiếp cho mạch ESP32-S3)</summary>
+                <div class="cloud-ota-hero" id="cloudOtaBox" style="margin-top:10px;">
+                    <div class="cloud-ota-step-title">Bước 1 • Chọn Loại xe &amp; Loại màn hình</div>
+                    <div class="grid" style="margin-top:4px;">
+                        <div class="field">
+                            <label>Loại xe đang chọn (đồng bộ từ Mục 0)</label>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div id="otaActiveCarPill" style="flex:1; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid rgba(56,189,248,0.35); color:#f8fafc; font-weight:600; font-size:0.9rem;">🚙 Beijing X7</div>
+                                <button type="button" class="secondary" style="padding:9px 12px; font-size:0.82rem;" onclick="document.getElementById('carProfileCard').scrollIntoView({behavior:'smooth'})">Đổi xe</button>
                             </div>
                         </div>
-                        <div id="privOtaNextStep" style="display:none; margin-top:8px; padding:9px 11px; border-radius:8px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:0.82rem; color:#dcfce7;">
-                            <div>✅ Đã lưu file <code>.bin</code>. Bấm nút dưới để bật Wi-Fi <b>CyberHUD_X7</b> → mở <b>http://192.168.4.1</b> để nạp!</div>
-                            <button type="button" style="margin-top:6px;" onclick="triggerWifiPortal()">📶 Bật Wi-Fi HUD ngay (qua BLE)</button>
+                        <div class="field">
+                            <label for="otaScreenSelect">Loại màn hình / Bo mạch HUD</label>
+                            <select id="otaScreenSelect" onchange="onOtaScreenChange()">
+                                <option value="CYD_24_ESP32|0">Màn CYD 2.4" (ESP32 • Dual-Mode BTDM)</option>
+                                <option value="WHUD_GMT020_S3|0">W-HUD GMT020-02 2.0" IPS + Đèn COB 12V (25 kHz • ESP32-S3)</option>
+                                <option value="WHUD_GMT020_S3|1">Màn Tiky 2.4" IPS 800-nit (PWM 5 kHz • ESP32-S3 rời)</option>
+                                <option value="ES3C28P_28_S3|0">Màn ES3C28P 2.8" IPS Cảm ứng (ESP32-S3)</option>
+                            </select>
                         </div>
                     </div>
 
-                    <div id="otaLocalUploadRow" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <input type="file" id="otaFileInput" accept=".bin" style="display:none;" onchange="startWifiOtaUpload(this)">
-                        <button type="button" class="secondary" id="otaUploadBtn" onclick="document.getElementById('otaFileInput').click()">📡 Chọn file Firmware (.bin) &amp; Nạp qua AP</button>
-                        <span id="otaStatusText" style="font-size:0.86rem; font-weight:600; color:#38bdf8;"></span>
-                    </div>
-                    <div id="otaProgressWrap" style="display:none; margin-top:10px;">
-                        <div style="height:10px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
-                            <div id="otaProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.15s;"></div>
+                    <div class="cloud-ota-step-title">Bước 2 • Cài mạng Wi-Fi cho HUD (nhập 1 lần, HUD nhớ mãi tới 3 mạng)</div>
+                    <div id="cloudWifiSavedWrap" style="margin-bottom:8px;">
+                        <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:5px;">Mạng Wi-Fi đã lưu trên HUD (bấm chọn hoặc để trống để HUD tự bắt mạng mạnh nhất):</div>
+                        <div id="cloudWifiSavedPills" class="wifi-saved-pills">
+                            <span style="font-size:0.8rem; color:#64748b;">Chưa có mạng nào — nhập Wi-Fi nhà hoặc Điểm phát 4G bên dưới.</span>
                         </div>
                     </div>
+
+                    <div id="portalWifiScanRow" style="display:none; margin-bottom:8px;">
+                        <button type="button" class="secondary" id="wifiScanBtn" style="padding:7px 12px; font-size:0.83rem;" onclick="scanPortalWifi()">🔍 Quét Wi-Fi xung quanh (2.4 GHz)</button>
+                        <span id="wifiScanStatus" style="margin-left:8px; font-size:0.8rem; color:#94a3b8;"></span>
+                        <div id="wifiScanList" class="wifi-scan-list" style="display:none;"></div>
+                    </div>
+
+                    <div class="grid" style="margin-top:4px;">
+                        <div class="field">
+                            <label for="cloudWifiSsid">Tên Wi-Fi (SSID — 2.4 GHz)</label>
+                            <input type="text" id="cloudWifiSsid" placeholder="VD: Wi-Fi nhà hoặc iPhone 4G" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label for="cloudWifiPass">Mật khẩu Wi-Fi</label>
+                            <div style="display:flex; gap:6px;">
+                                <input type="password" id="cloudWifiPass" placeholder="Nhập mật khẩu (để trống nếu đã lưu)" autocomplete="off" style="flex:1; min-width:0;">
+                                <button type="button" class="secondary" style="padding:0 11px;" title="Hiện/ẩn mật khẩu" onclick="toggleWifiPassVis()">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                        <button type="button" class="secondary" id="cloudWifiSaveBtn" style="padding:8px 13px; font-size:0.84rem;" onclick="saveCloudWifi()">💾 Chỉ lưu Wi-Fi vào HUD</button>
+                        <span style="font-size:0.78rem; color:#94a3b8;">💡 Dùng Wi-Fi 2.4 GHz (trên iPhone nhớ bật <b>Tương thích tối đa</b> trong Điểm phát cá nhân).</span>
+                    </div>
+
+                    <button type="button" class="cloud-ota-big-btn" id="cloudOtaStartBtn" onclick="triggerAutoCloudOta()">
+                        🚀 Tự động cập nhật ngay (Cloud OTA ESP32-S3)
+                    </button>
+                    <div id="cloudOtaLiveStatus" style="margin-top:9px; font-size:0.86rem; font-weight:600; color:#38bdf8;"></div>
                 </div>
             </details>
         </div>
@@ -4447,8 +4463,13 @@ class CyberHudApp {
         const sel = document.getElementById('otaScreenSelect');
         const blEl = document.getElementById('backlight_mode');
         if (!sel || !blEl) return;
-        const [, blMode] = sel.value.split('|');
+        const [boardId, blMode] = sel.value.split('|');
         blEl.value = blMode === '1' ? '1' : '0';
+        const dlSel = document.getElementById('fwDownloadSelect');
+        if (dlSel && boardId && Array.from(dlSel.options).some(o => o.value === boardId)) {
+            dlSel.value = boardId;
+            this.syncAllCustomSelects();
+        }
         this.updateConfig();
     }
 
@@ -4467,9 +4488,13 @@ class CyberHudApp {
             const desired = `${info.board}|${info.board === 'WHUD_GMT020_S3' ? (info.bl_mode ? 1 : 0) : 0}`;
             if (Array.from(sel.options).some(o => o.value === desired)) {
                 sel.value = desired;
-                this.syncAllCustomSelects();
             }
         }
+        const dlSel = document.getElementById('fwDownloadSelect');
+        if (dlSel && info.board && Array.from(dlSel.options).some(o => o.value === info.board)) {
+            dlSel.value = info.board;
+        }
+        this.syncAllCustomSelects();
         this._refreshOtaStatusBanner();
     }
 
@@ -4695,7 +4720,7 @@ class CyberHudApp {
             this._renderPrivateOtaManifest(m);
             this._refreshOtaStatusBanner();
             if (relCard) relCard.style.display = 'block';
-            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Sẵn sàng cập nhật tự động (hoặc tải file .bin dự phòng bên trên).'; }
+            if (status) { status.style.color = '#4ade80'; status.textContent = '✓ Sẵn sàng — chọn file Firmware bên trên rồi bấm Tải về máy.'; }
         } catch (e) {
             if (relCard) relCard.style.display = 'none';
             if (status) { status.style.color = '#f87171'; status.textContent = '❌ ' + (e.message || e); }
@@ -4709,22 +4734,48 @@ class CyberHudApp {
         const metaText = document.getElementById('privOtaMetaText');
         const notesEl  = document.getElementById('privOtaNotes');
         const grid     = document.getElementById('privOtaBtnGrid');
+        const dlSel    = document.getElementById('fwDownloadSelect');
         if (verPill)  verPill.textContent  = 'v' + (m.version || '?');
         if (metaText) metaText.textContent = `${m.built_at || ''}  •  commit ${m.commit || ''}`;
         if (notesEl)  notesEl.textContent  = m.notes ? ('📝 ' + m.notes) : '';
+
+        const boards = Object.values(m.boards || {});
+        if (dlSel && boards.length > 0) {
+            const prevVal = (this.hudSysInfo && this.hudSysInfo.board) ? this.hudSysInfo.board : dlSel.value;
+            dlSel.innerHTML = '';
+            boards.forEach(b => {
+                const mb  = (b.size / (1024 * 1024)).toFixed(2);
+                const ver = b.version || m.version || '?';
+                const opt = document.createElement('option');
+                opt.value = b.id;
+                opt.textContent = `${b.name} — v${ver} (${b.chip} • ${mb} MB)`;
+                dlSel.appendChild(opt);
+            });
+            if (prevVal && Array.from(dlSel.options).some(o => o.value === prevVal)) {
+                dlSel.value = prevVal;
+            }
+            this.syncAllCustomSelects();
+        }
         if (!grid) return;
 
         grid.innerHTML = '';
-        Object.values(m.boards || {}).forEach(b => {
-            const mb = (b.size / (1024 * 1024)).toFixed(2);
+        boards.forEach(b => {
+            const mb  = (b.size / (1024 * 1024)).toFixed(2);
+            const ver = b.version || m.version || '?';
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'priv-ota-dl-btn';
             btn.dataset.boardId = b.id;
-            btn.innerHTML = `<span>⬇️ Tải ${b.name}</span><span class="dl-sub">${b.chip} • ${mb} MB • SHA-256 verified</span>`;
+            btn.innerHTML = `<span>⬇️ ${b.name}</span><span class="dl-sub">v${ver} • ${b.chip} • ${mb} MB • SHA-256</span>`;
             btn.addEventListener('click', () => this.downloadPrivateOtaBoard(b.id));
             grid.appendChild(btn);
         });
+    }
+
+    async downloadSelectedFirmware() {
+        const dlSel = document.getElementById('fwDownloadSelect');
+        const boardId = dlSel ? dlSel.value : 'CYD_24_ESP32';
+        return this.downloadPrivateOtaBoard(boardId);
     }
 
     async downloadPrivateOtaBoard(boardId) {
@@ -4732,8 +4783,10 @@ class CyberHudApp {
         const progWrap = document.getElementById('privOtaDlProgWrap');
         const progBar  = document.getElementById('privOtaDlProgBar');
         const nextStep = document.getElementById('privOtaNextStep');
+        const selBtn   = document.getElementById('fwDownloadSelectedBtn');
         const btns     = document.querySelectorAll('.priv-ota-dl-btn');
         btns.forEach(b => { b.disabled = true; });
+        if (selBtn) selBtn.disabled = true;
         if (progWrap) progWrap.style.display = 'block';
         if (progBar)  progBar.style.width = '5%';
         if (nextStep) nextStep.style.display = 'none';
@@ -4762,6 +4815,7 @@ class CyberHudApp {
             if (status) { status.style.color = '#f87171'; status.textContent = '❌ Lỗi tải: ' + (e.message || e); }
         } finally {
             btns.forEach(b => { b.disabled = false; });
+            if (selBtn) selBtn.disabled = false;
         }
     }
 
@@ -4870,6 +4924,7 @@ window.triggerWifiPortal   = () => app.triggerWifiPortal();
 window.exitWifiMode        = () => app.exitWifiMode();
 window.startWifiOtaUpload  = (el) => app.startWifiOtaUpload(el);
 window.checkPrivateOta     = () => app.checkPrivateOta();
+window.downloadSelectedFirmware = () => app.downloadSelectedFirmware();
 window.onOtaScreenChange   = () => app.onOtaScreenChange();
 window.toggleWifiPassVis   = () => app.toggleWifiPassVis();
 window.scanPortalWifi      = () => app.scanPortalWifi();
