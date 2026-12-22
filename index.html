@@ -1397,9 +1397,34 @@
         }
         .lux-thresh-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 12px;
         }
+        .lux-zone-card {
+            padding: 12px 13px;
+            border-radius: 11px;
+            background: rgba(10, 16, 29, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .lux-zone-day {
+            border-color: rgba(250, 204, 21, 0.26);
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.06), rgba(10, 16, 29, 0.78));
+        }
+        .lux-zone-night {
+            border-color: rgba(56, 189, 248, 0.26);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), rgba(10, 16, 29, 0.78));
+        }
+        .lux-zone-hdr {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.35px;
+            color: #cbd5e1;
+        }
+        .lux-zone-day .lux-zone-hdr { color: #fde047; }
+        .lux-zone-night .lux-zone-hdr { color: #7dd3fc; }
         .lux-input-row {
             display: flex;
             align-items: stretch;
@@ -1547,32 +1572,22 @@
                     </select>
                 </div>
 
-                <div class="field">
-                    <label for="auto_brightness">Chế độ độ sáng tự động (Cảm biến ánh sáng LDR)</label>
-                    <select id="auto_brightness" onchange="updateConfig()">
-                        <option value="1">1 — Tự động (Trời sáng tự tăng, trời tối/vào hầm tự giảm)</option>
-                        <option value="0">0 — Thủ công (Giữ cố định theo độ sáng mặc định)</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="day_brightness">Độ sáng ban ngày / Mặc định: <b id="day_brightness_val">9</b> / 9</label>
-                    <input type="range" id="day_brightness" min="1" max="9" value="9" oninput="updateConfig()">
-                </div>
-
-                <div class="field">
-                    <label for="night_brightness">Độ sáng ban đêm khi trời tối: <b id="night_brightness_val">3</b> / 9</label>
-                    <input type="range" id="night_brightness" min="0" max="9" value="3" oninput="updateConfig()">
-                </div>
-
                 <div class="lux-calib-box" id="luxCalibBox">
                     <div class="lux-hdr">
-                        <div class="lux-title">☀️ Căn chỉnh Cảm biến Ánh sáng thực tế (BH1750 Lux)</div>
+                        <div class="lux-title">☀️ Độ sáng màn hình &amp; Cảm biến Ánh sáng (BH1750 / LDR)</div>
                         <div class="lux-actions">
                             <button type="button" class="secondary lux-mini-btn" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
                             <button type="button" class="secondary lux-mini-btn" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
                             <button type="button" class="secondary lux-mini-btn" id="luxOverlayBtn" onclick="toggleHudLuxOverlay()">🖥️ Hiện lên HUD</button>
                         </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="auto_brightness">Chế độ điều chỉnh độ sáng</label>
+                        <select id="auto_brightness" onchange="updateConfig()">
+                            <option value="1">1 — Tự động theo cảm biến (Trời sáng tự tăng, trời tối / vào hầm tự giảm)</option>
+                            <option value="0">0 — Thủ công (Giữ cố định theo Độ sáng ban ngày / mặc định)</option>
+                        </select>
                     </div>
 
                     <div class="lux-live-row">
@@ -1586,27 +1601,41 @@
                     </div>
 
                     <div class="lux-thresh-grid">
-                        <div class="field">
-                            <label for="lux_day">Ngưỡng Lux Ban Ngày (đạt 100% sáng ngày)</label>
-                            <div class="lux-input-row">
-                                <input type="number" id="lux_day" min="10" max="50000" step="1" value="500" oninput="updateConfig()" onchange="updateConfig()">
-                                <button type="button" class="secondary lux-cap-btn" id="capLuxDayBtn" onclick="captureCurrentLux('day')">☀️ Lấy mức hiện tại</button>
+                        <div class="lux-zone-card lux-zone-day">
+                            <div class="lux-zone-hdr">☀️ BAN NGÀY (Trời sáng / Nắng)</div>
+                            <div class="field">
+                                <label for="day_brightness">Độ sáng ban ngày / Mặc định: <b id="day_brightness_val">9</b> / 9</label>
+                                <input type="range" id="day_brightness" min="1" max="9" value="9" oninput="updateConfig()">
                             </div>
-                            <span class="note">Cảm biến đo <b>≥ ngưỡng này</b> → bật tối đa <b>Độ sáng ban ngày</b> (vd: 205 lx).</span>
+                            <div class="field">
+                                <label for="lux_day">Ngưỡng Lux đạt độ sáng tối đa</label>
+                                <div class="lux-input-row">
+                                    <input type="number" id="lux_day" min="10" max="50000" step="1" value="500" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" id="capLuxDayBtn" onclick="captureCurrentLux('day')">☀️ Lấy mức hiện tại</button>
+                                </div>
+                                <span class="note">Cảm biến đo <b>≥ ngưỡng này</b> → đẩy lên tối đa <b>Độ sáng ban ngày</b> (vd: 205 lx).</span>
+                            </div>
                         </div>
 
-                        <div class="field">
-                            <label for="lux_night">Ngưỡng Lux Ban Đêm (hạ về sáng đêm)</label>
-                            <div class="lux-input-row">
-                                <input type="number" id="lux_night" min="0" max="10000" step="1" value="5" oninput="updateConfig()" onchange="updateConfig()">
-                                <button type="button" class="secondary lux-cap-btn" id="capLuxNightBtn" onclick="captureCurrentLux('night')">🌙 Lấy mức hiện tại</button>
+                        <div class="lux-zone-card lux-zone-night">
+                            <div class="lux-zone-hdr">🌙 BAN ĐÊM (Trời tối / Vào hầm)</div>
+                            <div class="field">
+                                <label for="night_brightness">Độ sáng ban đêm khi trời tối: <b id="night_brightness_val">3</b> / 9</label>
+                                <input type="range" id="night_brightness" min="0" max="9" value="3" oninput="updateConfig()">
                             </div>
-                            <span class="note">Cảm biến đo <b>≤ ngưỡng này</b> → hạ về đúng <b>Độ sáng ban đêm</b> (vd: 3–10 lx).</span>
+                            <div class="field">
+                                <label for="lux_night">Ngưỡng Lux hạ về độ sáng đêm</label>
+                                <div class="lux-input-row">
+                                    <input type="number" id="lux_night" min="0" max="10000" step="1" value="5" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" id="capLuxNightBtn" onclick="captureCurrentLux('night')">🌙 Lấy mức hiện tại</button>
+                                </div>
+                                <span class="note">Cảm biến đo <b>≤ ngưỡng này</b> → hạ về đúng <b>Độ sáng ban đêm</b> (vd: 3–10 lx).</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="lux-calc-hint" id="luxCalcPreview">
-                        📊 Chỉnh <b>Ngưỡng Ban Ngày / Ban Đêm</b> rồi bấm <b>Lưu cấu hình xuống HUD</b> — khoảng giữa tự chuyển mượt theo mắt người (log10).
+                        📊 Chỉnh <b>Độ sáng</b> &amp; <b>Ngưỡng Lux Ngày/Đêm</b> rồi bấm <b>Lưu cấu hình xuống HUD</b> — khoảng giữa tự chuyển mượt theo mắt người (log10).
                     </div>
                 </div>
 
