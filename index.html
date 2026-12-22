@@ -1317,6 +1317,113 @@
             font-weight: 600;
             color: #94a3b8;
         }
+        /* Live BH1750 Lux Calibration Box */
+        .lux-calib-box {
+            grid-column: 1 / -1;
+            padding: 14px 16px;
+            border-radius: 13px;
+            background: linear-gradient(180deg, rgba(14, 165, 233, 0.08), rgba(15, 23, 42, 0.72));
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .lux-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .lux-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #e0f2fe;
+        }
+        .lux-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .lux-mini-btn {
+            padding: 5px 10px !important;
+            font-size: 0.78rem !important;
+            border-radius: 8px !important;
+        }
+        .lux-mini-btn.active {
+            background: rgba(14, 165, 233, 0.28) !important;
+            border-color: #38bdf8 !important;
+            color: #e0f2fe !important;
+        }
+        .lux-live-row {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(6, 10, 18, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .lux-live-metrics {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .lux-big-val {
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: #facc15;
+            letter-spacing: 0.2px;
+        }
+        .lux-sub-meta {
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+        .lux-meter-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.95);
+            overflow: hidden;
+        }
+        .lux-meter-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #22c55e 55%, #facc15 100%);
+            transition: width 0.22s ease;
+        }
+        .lux-thresh-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .lux-input-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .lux-input-row input[type="number"] {
+            flex: 1;
+            min-width: 86px;
+        }
+        .lux-cap-btn {
+            white-space: nowrap;
+            padding: 8px 11px !important;
+            font-size: 0.8rem !important;
+            border-radius: 9px !important;
+        }
+        .lux-calc-hint {
+            padding: 8px 11px;
+            border-radius: 9px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
 
 </style>
 </head>
@@ -1456,6 +1563,51 @@
                 <div class="field">
                     <label for="night_brightness">Độ sáng ban đêm khi trời tối: <b id="night_brightness_val">3</b> / 9</label>
                     <input type="range" id="night_brightness" min="0" max="9" value="3" oninput="updateConfig()">
+                </div>
+
+                <div class="lux-calib-box" id="luxCalibBox">
+                    <div class="lux-hdr">
+                        <div class="lux-title">☀️ Căn chỉnh Cảm biến Ánh sáng thực tế (BH1750 Lux)</div>
+                        <div class="lux-actions">
+                            <button type="button" class="secondary lux-mini-btn" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
+                            <button type="button" class="secondary lux-mini-btn" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
+                            <button type="button" class="secondary lux-mini-btn" id="luxOverlayBtn" onclick="toggleHudLuxOverlay()">🖥️ Hiện lên HUD</button>
+                        </div>
+                    </div>
+
+                    <div class="lux-live-row">
+                        <div class="lux-live-metrics">
+                            <span class="lux-big-val" id="liveLuxVal">-- lx</span>
+                            <span class="lux-sub-meta" id="liveLuxMeta">Kết nối BLE hoặc Wi-Fi HUD để đọc trực tiếp ánh sáng từ cảm biến</span>
+                        </div>
+                        <div class="lux-meter-track">
+                            <div class="lux-meter-fill" id="liveLuxBar" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="lux-thresh-grid">
+                        <div class="field">
+                            <label for="lux_day">Ngưỡng Lux Ban Ngày (đạt 100% sáng ngày)</label>
+                            <div class="lux-input-row">
+                                <input type="number" id="lux_day" min="10" max="50000" step="1" value="500" oninput="updateConfig()" onchange="updateConfig()">
+                                <button type="button" class="secondary lux-cap-btn" id="capLuxDayBtn" onclick="captureCurrentLux('day')">☀️ Lấy mức hiện tại</button>
+                            </div>
+                            <span class="note">Cảm biến đo <b>≥ ngưỡng này</b> → bật tối đa <b>Độ sáng ban ngày</b> (vd: 205 lx).</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="lux_night">Ngưỡng Lux Ban Đêm (hạ về sáng đêm)</label>
+                            <div class="lux-input-row">
+                                <input type="number" id="lux_night" min="0" max="10000" step="1" value="5" oninput="updateConfig()" onchange="updateConfig()">
+                                <button type="button" class="secondary lux-cap-btn" id="capLuxNightBtn" onclick="captureCurrentLux('night')">🌙 Lấy mức hiện tại</button>
+                            </div>
+                            <span class="note">Cảm biến đo <b>≤ ngưỡng này</b> → hạ về đúng <b>Độ sáng ban đêm</b> (vd: 3–10 lx).</span>
+                        </div>
+                    </div>
+
+                    <div class="lux-calc-hint" id="luxCalcPreview">
+                        📊 Chỉnh <b>Ngưỡng Ban Ngày / Ban Đêm</b> rồi bấm <b>Lưu cấu hình xuống HUD</b> — khoảng giữa tự chuyển mượt theo mắt người (log10).
+                    </div>
                 </div>
 
                 <div class="field">
@@ -2368,7 +2520,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=500;lux_night=5`;
     }
 
     static normalizeViText(str) {
@@ -3576,6 +3728,8 @@ class BleTransport {
         this.activeNotifChar = null;
         this.activeNotifHandler = null;
         this.onSysInfoCallback = null;
+        this.onLuxInfoCallback = null;
+        this._writeInFlight = false;
     }
 
     get isConnected() {
@@ -3620,8 +3774,9 @@ class BleTransport {
         return fwRev;
     }
 
-    async loadConfig(onConfigReceived, onStatus, onSysInfo) {
+    async loadConfig(onConfigReceived, onStatus, onSysInfo, onLuxInfo) {
         if (onSysInfo) this.onSysInfoCallback = onSysInfo;
+        if (onLuxInfo) this.onLuxInfoCallback = onLuxInfo;
         const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
         const notifChar = await service.getCharacteristic(BleTransport.NOTIF_CHAR_UUID);
         if (this.activeNotifChar && this.activeNotifHandler) {
@@ -3631,6 +3786,7 @@ class BleTransport {
 
         let cfgRxBuf = '';
         let sysRxBuf = '';
+        let luxRxBuf = '';
         let cfgComplete = false;
         let retryTimer = null;
         let retriesLeft = 2;
@@ -3639,6 +3795,7 @@ class BleTransport {
         const requestLoad = async () => {
             cfgRxBuf = '';
             sysRxBuf = '';
+            luxRxBuf = '';
             cfgComplete = false;
             await this.writeReliable(writeChar, new TextEncoder().encode('LOAD'));
             clearTimeout(retryTimer);
@@ -3661,6 +3818,16 @@ class BleTransport {
         this.activeNotifHandler = (event) => {
             const chunk = new TextDecoder().decode(event.target.value);
             if (!chunk) return;
+            if (chunk.startsWith('LUXINFO') || luxRxBuf.length > 0) {
+                if (chunk.startsWith('LUXINFO')) luxRxBuf = chunk;
+                else luxRxBuf += chunk;
+                if (luxRxBuf.includes('\n')) {
+                    const line = luxRxBuf.split('\n')[0].trim();
+                    luxRxBuf = '';
+                    if (this.onLuxInfoCallback) this.onLuxInfoCallback(BleTransport.parseLuxInfo(line));
+                }
+                return;
+            }
             if (chunk.startsWith('SYSINFO') || sysRxBuf.length > 0) {
                 if (chunk.startsWith('SYSINFO')) sysRxBuf = chunk;
                 else sysRxBuf += chunk;
@@ -3708,6 +3875,43 @@ class BleTransport {
             else if (k === 'wifi') out.saved_wifi = v ? v.split(',').filter(Boolean) : [];
         });
         return out;
+    }
+
+    static parseLuxInfo(rawLine) {
+        const out = { has_ldr: 0, lux: -1, raw: -1, pwm: 0, pct: 0, freq: 0, ov: 0 };
+        (rawLine || '').split(';').forEach(pair => {
+            const eq = pair.indexOf('=');
+            if (eq <= 0) return;
+            const k = pair.slice(0, eq);
+            const v = pair.slice(eq + 1);
+            if (k === 'has_ldr') out.has_ldr = parseInt(v, 10) || 0;
+            else if (k === 'lux') out.lux = parseFloat(v);
+            else if (k === 'raw') out.raw = parseInt(v, 10);
+            else if (k === 'pwm') out.pwm = parseInt(v, 10) || 0;
+            else if (k === 'pct') out.pct = parseInt(v, 10) || 0;
+            else if (k === 'freq') out.freq = parseInt(v, 10) || 0;
+            else if (k === 'ov') out.ov = parseInt(v, 10) || 0;
+        });
+        return out;
+    }
+
+    async requestLux() {
+        if (!this.isConnected || this._writeInFlight) return;
+        this._writeInFlight = true;
+        try {
+            const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+            const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+            await this.writeReliable(writeChar, new TextEncoder().encode('GET_LUX'));
+        } finally {
+            this._writeInFlight = false;
+        }
+    }
+
+    async setLdrOverlay(enabled) {
+        if (!this.isConnected) return;
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        await this.writeReliable(writeChar, new TextEncoder().encode(enabled ? 'LDRHUD_ON' : 'LDRHUD_OFF'));
     }
 
     async sendWifiCmd(cmdStr) {
@@ -3837,6 +4041,12 @@ class WifiOtaClient {
         if (!res.ok) return null;
         this.boardInfo = await res.json();
         return this.boardInfo;
+    }
+
+    async loadLux() {
+        const res = await fetch('/api/lux', { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
     }
 
     async uploadLogo(arrayBuffer) {
@@ -4042,6 +4252,10 @@ class CyberHudApp {
         this.privateOta = new PrivateOtaClient();
         this.hudSysInfo = null;
         this.savedWifiList = [];
+        this.liveLuxInfo = null;
+        this.luxAutoPollOn = true;
+        this._luxPollTimer = null;
+        this._bleBusy = false;
         this.carCtrl = new CarProfileController(
             CAR_PROFILES,
             () => this.updateConfig(),
@@ -4167,6 +4381,7 @@ class CyberHudApp {
             this.wifi.loadBoardInfo().then(info => {
                 if (info) this._applyHudSysInfo(info);
             }).catch(() => {});
+            this._startLuxPolling();
         } else if (!navigator.bluetooth) {
             document.getElementById('browserWarning').style.display = 'block';
             this.connectButton.style.display = 'none';
@@ -4194,6 +4409,7 @@ class CyberHudApp {
     async connectBle() {
         const fwRev = await this.ble.connect(
             () => {
+                this._stopLuxPolling();
                 this.bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
                 this.bleStateContainer.classList.remove('connected');
                 this.connectButton.style.display = 'inline-block';
@@ -4206,9 +4422,13 @@ class CyberHudApp {
         this.connectButton.style.display = 'none';
         this.parseAndApply(this.defaultConfig);
         await this.ble.loadConfig(
-            (cfgStr) => this.parseAndApply(cfgStr),
+            (cfgStr) => {
+                this.parseAndApply(cfgStr);
+                this._startLuxPolling();
+            },
             (st) => { this.sendState.innerHTML = st; },
-            (sysInfo) => this._applyHudSysInfo(sysInfo)
+            (sysInfo) => this._applyHudSysInfo(sysInfo),
+            (luxInfo) => this._applyLiveLuxInfo(luxInfo)
         );
     }
 
@@ -4249,6 +4469,9 @@ class CyberHudApp {
         const val = (id) => document.getElementById(id).value;
         const valInt = (id, fb) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? fb : n; };
 
+        const luxDay   = Math.max(10, Math.min(50000, valInt('lux_day', 500)));
+        const luxNight = Math.max(0, Math.min(luxDay - 5, valInt('lux_night', 5)));
+
         const str = 'BKHN'
             + ';car_profile=' + carProfile
             + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
@@ -4286,7 +4509,11 @@ class CyberHudApp {
             + ';trip_mask=' + tripMask
             + ';trip_order=' + tripOrder
             + ';nav_mode=' + val('nav_mode')
-            + ';backlight_mode=' + val('backlight_mode');
+            + ';backlight_mode=' + val('backlight_mode')
+            + ';lux_day=' + luxDay
+            + ';lux_night=' + luxNight;
+
+        this._renderLuxPreview();
 
         const carPill = document.getElementById('otaActiveCarPill');
         if (carPill && carObj) {
@@ -4374,6 +4601,7 @@ class CyberHudApp {
             alert('Chưa kết nối Bluetooth với HUD! Hãy bấm nút "Kết nối BLE" ở góc trên bên phải trước.');
             return;
         }
+        this._bleBusy = true;
         try {
             this.sendState.innerHTML = 'Đang gửi cấu hình...';
             await this.ble.saveConfig(payload);
@@ -4386,10 +4614,176 @@ class CyberHudApp {
                 this.sendState.innerHTML = '✓ Đã lưu cấu hình thành công!';
             }
             setTimeout(() => { this.sendState.innerHTML = ''; }, 3200);
+            setTimeout(() => this.pollLiveLux(false), 450);
         } catch (e) {
             this.sendState.innerHTML = 'Lỗi lưu BLE: ' + (e.message || e);
             alert('Không gửi được cấu hình qua Bluetooth (' + (e.message || e) + '). Hãy bấm Kết nối BLE lại rồi thử lại!');
+        } finally {
+            this._bleBusy = false;
         }
+    }
+
+    _startLuxPolling() {
+        this._stopLuxPolling();
+        if (this.isSimMode) return;
+        this._updateLuxAutoPollBtn();
+        setTimeout(() => this.pollLiveLux(false), 350);
+        if (this.luxAutoPollOn) {
+            this._luxPollTimer = setInterval(() => this.pollLiveLux(false), 1600);
+        }
+    }
+
+    _stopLuxPolling() {
+        if (this._luxPollTimer) {
+            clearInterval(this._luxPollTimer);
+            this._luxPollTimer = null;
+        }
+    }
+
+    _updateLuxAutoPollBtn() {
+        const btn = document.getElementById('luxAutoPollBtn');
+        if (!btn) return;
+        btn.textContent = this.luxAutoPollOn ? '📡 Tự đọc: BẬT' : '📡 Tự đọc: TẮT';
+        btn.classList.toggle('active', !!this.luxAutoPollOn);
+    }
+
+    toggleLuxAutoPoll() {
+        this.luxAutoPollOn = !this.luxAutoPollOn;
+        this._updateLuxAutoPollBtn();
+        if (this.luxAutoPollOn && (this.ble.isConnected || this.isWifiPortal)) {
+            this._startLuxPolling();
+        } else {
+            this._stopLuxPolling();
+        }
+    }
+
+    async pollLiveLux(manual = false) {
+        if (this.isSimMode || this._bleBusy) return;
+        try {
+            if (this.isWifiPortal) {
+                const info = await this.wifi.loadLux();
+                if (info) this._applyLiveLuxInfo(info);
+            } else if (this.ble.isConnected) {
+                await this.ble.requestLux();
+            } else if (manual) {
+                alert('Hãy bấm "Kết nối BLE" với HUD (hoặc vào Wi-Fi 192.168.4.1) trước để đọc số Lux trực tiếp!');
+            }
+        } catch (_) {}
+    }
+
+    async toggleHudLuxOverlay() {
+        if (this.isWifiPortal) {
+            alert('Tính năng hiện thanh đo Lux trực tiếp lên màn HUD dùng khi kết nối BLE ở chế độ lái xe!');
+            return;
+        }
+        if (!this.ble.isConnected) {
+            alert('Hãy bấm "Kết nối BLE" với HUD trước!');
+            return;
+        }
+        const nextOn = !(this.liveLuxInfo && this.liveLuxInfo.ov === 1);
+        this._bleBusy = true;
+        try {
+            await this.ble.setLdrOverlay(nextOn);
+        } catch (e) {
+            alert('Không đổi được hiển thị Lux trên HUD: ' + (e.message || e));
+        } finally {
+            this._bleBusy = false;
+        }
+    }
+
+    captureCurrentLux(which) {
+        if (!this.liveLuxInfo || this.liveLuxInfo.lux < 0) {
+            alert('Chưa đọc được số Lux từ cảm biến BH1750! Hãy kết nối HUD và bấm "🔄 Đọc Lux" trước.');
+            return;
+        }
+        const cur = Math.round(this.liveLuxInfo.lux);
+        const dayEl = document.getElementById('lux_day');
+        const nightEl = document.getElementById('lux_night');
+        if (!dayEl || !nightEl) return;
+
+        if (which === 'day') {
+            const newDay = Math.max(10, Math.min(50000, cur));
+            dayEl.value = String(newDay);
+            if ((parseInt(nightEl.value, 10) || 0) >= newDay) {
+                nightEl.value = String(Math.max(0, newDay - 5));
+            }
+        } else {
+            const newNight = Math.max(0, Math.min(10000, cur));
+            nightEl.value = String(newNight);
+            if ((parseInt(dayEl.value, 10) || 500) <= newNight) {
+                dayEl.value = String(Math.min(50000, newNight + 10));
+            }
+        }
+        this.updateConfig();
+        this.sendState.innerHTML = which === 'day'
+            ? `☀️ Đã lấy ${cur} lx làm Ngưỡng Ban Ngày — bấm "Lưu cấu hình" để áp dụng ngay!`
+            : `🌙 Đã lấy ${cur} lx làm Ngưỡng Ban Đêm — bấm "Lưu cấu hình" để áp dụng ngay!`;
+    }
+
+    _applyLiveLuxInfo(info) {
+        if (!info) return;
+        this.liveLuxInfo = info;
+        const valEl  = document.getElementById('liveLuxVal');
+        const metaEl = document.getElementById('liveLuxMeta');
+        const barEl  = document.getElementById('liveLuxBar');
+        const ovBtn  = document.getElementById('luxOverlayBtn');
+
+        if (ovBtn) {
+            const ovOn = info.ov === 1;
+            ovBtn.textContent = ovOn ? '🖥️ Đang hiện trên HUD' : '🖥️ Hiện lên HUD';
+            ovBtn.classList.toggle('active', ovOn);
+        }
+
+        if (info.lux >= 0) {
+            const luxText = info.lux < 10 ? info.lux.toFixed(1) : Math.round(info.lux).toLocaleString('vi-VN');
+            if (valEl) valEl.textContent = `☀️ ${luxText} lx`;
+            const freqTxt = info.freq >= 1000 ? ` • ${Math.round(info.freq / 1000)} kHz` : '';
+            if (metaEl) metaEl.textContent = `Đèn nền HUD đang xuất: ${info.pct}% (PWM ${info.pwm}/255)${freqTxt}`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
+        } else if (info.has_ldr) {
+            if (valEl) valEl.textContent = `LDR: ${info.raw}`;
+            if (metaEl) metaEl.textContent = `Cảm biến quang trở (CYD) • Đèn nền: ${info.pct}% (${info.pwm}/255)`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
+        } else {
+            if (valEl) valEl.textContent = 'Không có cảm biến';
+            if (metaEl) metaEl.textContent = `Đèn nền cố định: ${info.pct}% (${info.pwm}/255)`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
+        }
+        this._renderLuxPreview();
+    }
+
+    _renderLuxPreview() {
+        const el = document.getElementById('luxCalcPreview');
+        if (!el) return;
+        const autoOn  = (parseInt(document.getElementById('auto_brightness')?.value, 10) || 0) === 1;
+        const dayLv   = Math.max(1, Math.min(9, parseInt(document.getElementById('day_brightness')?.value, 10) || 9));
+        const nightLv = Math.max(0, Math.min(9, parseInt(document.getElementById('night_brightness')?.value, 10) || 3));
+        const luxDay  = Math.max(10, Math.min(50000, parseInt(document.getElementById('lux_day')?.value, 10) || 500));
+        const luxNight = Math.max(0, Math.min(luxDay - 5, parseInt(document.getElementById('lux_night')?.value, 10) || 5));
+
+        const dayPwm   = Math.round(45 + ((dayLv - 1) / 8) * (255 - 45));
+        const nightPwm = Math.min(dayPwm, Math.round(15 + (nightLv / 9) * (255 - 15)));
+
+        if (!this.liveLuxInfo || this.liveLuxInfo.lux < 0) {
+            el.innerHTML = `📊 Khoảng tự động: <b>≤ ${luxNight} lx</b> → sáng đêm <b>${Math.round(nightPwm * 100 / 255)}%</b> (${nightPwm}/255) &nbsp;|&nbsp; <b>≥ ${luxDay} lx</b> → sáng ngày <b>${Math.round(dayPwm * 100 / 255)}%</b> (${dayPwm}/255).`;
+            return;
+        }
+
+        const lux = Math.max(0, this.liveLuxInfo.lux);
+        let predPwm = dayPwm;
+        if (autoOn) {
+            const lNow   = Math.log10(lux + 1);
+            const lNight = Math.log10(luxNight + 1);
+            const lDay   = Math.log10(Math.max(luxNight + 5, luxDay) + 1);
+            const brightNorm = Math.max(0, Math.min(1, (lNow - lNight) / Math.max(0.05, lDay - lNight)));
+            predPwm = Math.round(nightPwm + brightNorm * (dayPwm - nightPwm));
+        }
+        const predPct = Math.round(predPwm * 100 / 255);
+        const luxFmt  = lux < 10 ? lux.toFixed(1) : Math.round(lux);
+        const stateTag = !autoOn
+            ? 'Thủ công'
+            : (lux >= luxDay ? '☀️ Kịch trần sáng ngày!' : (lux <= luxNight ? '🌙 Kịch sàn sáng đêm!' : '🌗 Đang nội suy êm'));
+        el.innerHTML = `📊 <b>Dự tính tại ${luxFmt} lx</b> (ngưỡng <b>${luxNight} → ${luxDay} lx</b>): Đèn nền sẽ xuất <b style="color:#38bdf8;">${predPct}% (PWM ${predPwm}/255)</b> · ${stateTag}`;
     }
 
     async triggerWifiPortal() {
@@ -4949,6 +5343,10 @@ window.toggleWifiPassVis   = () => app.toggleWifiPassVis();
 window.scanPortalWifi      = () => app.scanPortalWifi();
 window.saveCloudWifi       = () => app.saveCloudWifi();
 window.triggerAutoCloudOta = () => app.triggerAutoCloudOta();
+window.pollLiveLux         = (m) => app.pollLiveLux(m);
+window.toggleLuxAutoPoll   = () => app.toggleLuxAutoPoll();
+window.captureCurrentLux   = (w) => app.captureCurrentLux(w);
+window.toggleHudLuxOverlay = () => app.toggleHudLuxOverlay();
 window.exportBackup        = () => ConfigModel.exportToJsonFile(app.configOutput.value, app.carCtrl.getActiveKey());
 window.importBackup        = () => ConfigModel.importFromFile((txt) => {
     app.parseAndApply(txt);
