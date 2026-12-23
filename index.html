@@ -1449,6 +1449,66 @@
             color: #cbd5e1;
             line-height: 1.45;
         }
+        .bright-heat-warn {
+            margin-top: 2px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .bright-heat-warn[hidden] {
+            display: none;
+        }
+        .bright-heat-warn.warn-mild {
+            background: rgba(245, 158, 11, 0.13);
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            color: #fde68a;
+        }
+        .bright-heat-warn.warn-high {
+            background: rgba(239, 68, 68, 0.17);
+            border: 1px solid rgba(248, 113, 113, 0.62);
+            color: #fecaca;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.18);
+        }
+        .bright-heat-warn-foot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+        .bright-quick-btn {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(15, 23, 42, 0.65);
+            color: #f8fafc;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .bright-quick-btn:hover {
+            background: rgba(56, 189, 248, 0.24);
+            border-color: rgba(56, 189, 248, 0.65);
+        }
+        .field label b.bright-val-mild {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.2);
+        }
+        .field label b.bright-val-high {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.26);
+        }
+        input[type="range"].range-mild {
+            accent-color: #f59e0b;
+        }
+        input[type="range"].range-high {
+            accent-color: #ef4444;
+        }
 
 </style>
 </head>
@@ -1611,6 +1671,7 @@
                             <div class="field">
                                 <label for="day_brightness">Độ sáng ban ngày / Mặc định: <b id="day_brightness_val">9</b> / 9</label>
                                 <input type="range" id="day_brightness" min="1" max="9" value="9" oninput="updateConfig()">
+                                <div class="bright-heat-warn" id="day_brightness_warn" role="alert" hidden></div>
                             </div>
                             <div class="field">
                                 <label for="lux_day">Ngưỡng Lux đạt độ sáng tối đa</label>
@@ -1627,6 +1688,7 @@
                             <div class="field">
                                 <label for="night_brightness">Độ sáng ban đêm khi trời tối: <b id="night_brightness_val">3</b> / 9</label>
                                 <input type="range" id="night_brightness" min="0" max="9" value="3" oninput="updateConfig()">
+                                <div class="bright-heat-warn" id="night_brightness_warn" role="alert" hidden></div>
                             </div>
                             <div class="field">
                                 <label for="lux_night">Ngưỡng Lux hạ về độ sáng đêm</label>
@@ -4491,6 +4553,8 @@ class CyberHudApp {
         document.getElementById('day_brightness_val').textContent = document.getElementById('day_brightness').value;
         document.getElementById('night_brightness_val').textContent = document.getElementById('night_brightness').value;
         document.getElementById('led_brightness_val').textContent = document.getElementById('led_brightness').value;
+        this._updateBrightnessHeatWarning('day_brightness', 'day_brightness_val', 'day_brightness_warn');
+        this._updateBrightnessHeatWarning('night_brightness', 'night_brightness_val', 'night_brightness_warn');
         const respVal = parseInt(document.getElementById('speed_response').value, 10) || 0;
         document.getElementById('speed_response_val').textContent =
             respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
@@ -4784,6 +4848,49 @@ class CyberHudApp {
             if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
         }
         this._renderLuxPreview();
+    }
+
+    _updateBrightnessHeatWarning(sliderId, valId, warnId) {
+        const sliderEl = document.getElementById(sliderId);
+        const valEl    = document.getElementById(valId);
+        const warnEl   = document.getElementById(warnId);
+        if (!sliderEl || !warnEl) return;
+
+        const lv = parseInt(sliderEl.value, 10) || 0;
+        sliderEl.classList.remove('range-mild', 'range-high');
+        if (valEl) valEl.classList.remove('bright-val-mild', 'bright-val-high');
+        warnEl.classList.remove('warn-mild', 'warn-high');
+
+        const safeLv    = (sliderId === 'night_brightness') ? 3 : 7;
+        const safeLabel = (sliderId === 'night_brightness') ? 'Mức 3 (Ban đêm)' : 'Mức 7 (An toàn)';
+
+        if (lv >= 9) {
+            sliderEl.classList.add('range-high');
+            if (valEl) valEl.classList.add('bright-val-high');
+            warnEl.classList.add('warn-high');
+            warnEl.hidden = false;
+            warnEl.innerHTML =
+                `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Chạy liên tục dưới nắng hè có thể đẩy nhiệt mặt màn LCD lên cao (&gt;75°C), dễ ố màn &amp; giảm tuổi thọ phim. Chỉ nên bật tạm lúc nắng cực gắt — <b>khuyên hạ về Mức 7 trở xuống</b>!</div>`
+                + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
+        } else if (lv === 8) {
+            sliderEl.classList.add('range-mild');
+            if (valEl) valEl.classList.add('bright-val-mild');
+            warnEl.classList.add('warn-mild');
+            warnEl.hidden = false;
+            warnEl.innerHTML =
+                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~82% công suất):</b> Đèn khá ấm nếu chạy kéo dài trời nắng. Khuyên dùng <b>Mức 7 (~66%)</b> để máy mát và bền màn lâu dài.</div>`
+                + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
+        } else {
+            warnEl.hidden = true;
+            warnEl.innerHTML = '';
+        }
+    }
+
+    setBrightnessLevel(sliderId, lv) {
+        const el = document.getElementById(sliderId);
+        if (!el) return;
+        el.value = String(lv);
+        this.updateConfig();
     }
 
     _renderLuxPreview() {
@@ -5350,6 +5457,7 @@ window.renderCarComboList= () => app.carCtrl.renderList();
 window.clearCarSearch    = () => app.carCtrl.clearSearch();
 window.selectCarProfile  = (k, pr) => app.carCtrl.select(k, pr, app.tripCtrl, app.calibCtrl, app.sendState);
 window.updateConfig      = () => app.updateConfig();
+window.setBrightnessLevel= (id, lv) => app.setBrightnessLevel(id, lv);
 window.switchCalibTab    = (t) => app.calibCtrl.switchTab(t);
 window.addLutRow         = (o, c) => app.calibCtrl.addRow(o, c);
 window.updateLutVal      = (i, k, v) => app.calibCtrl.updateVal(i, k, v);
