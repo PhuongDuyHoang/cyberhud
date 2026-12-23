@@ -1509,6 +1509,186 @@
         input[type="range"].range-high {
             accent-color: #ef4444;
         }
+        /* Prominent Firmware Update Alert Banner & Current-vs-Latest Comparison */
+        .fw-update-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 13px 16px;
+            margin-bottom: 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(14, 165, 233, 0.16));
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.16);
+        }
+        .fw-update-banner-body {
+            flex: 1;
+            min-width: 220px;
+        }
+        .fw-update-banner-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #fef08a;
+        }
+        .fw-update-banner-sub {
+            margin-top: 4px;
+            font-size: 0.83rem;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
+        .fw-update-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .fw-pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+            animation: fwPulse 1.6s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes fwPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+            70%  { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .fw-banner-go-btn {
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border: 1px solid rgba(254, 240, 138, 0.55);
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+        }
+        .fw-banner-go-btn:hover { filter: brightness(1.08); }
+        .fw-banner-close-btn {
+            padding: 7px 10px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #cbd5e1;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        .fw-banner-close-btn:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.5); }
+        .priv-ota-badge.has-update {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(251, 191, 36, 0.7);
+            color: #fef08a;
+        }
+        .ota-ver-compare {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: stretch;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .ota-ver-tile {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(11, 18, 32, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .ota-ver-tile.is-outdated {
+            border-color: rgba(251, 191, 36, 0.55);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .ota-ver-tile.is-uptodate {
+            border-color: rgba(34, 197, 94, 0.55);
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .ota-ver-tile.is-latest-new {
+            border-color: rgba(56, 189, 248, 0.6);
+            background: rgba(14, 165, 233, 0.11);
+        }
+        .ota-ver-tile-lbl {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #94a3b8;
+        }
+        .ota-ver-tile-val {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #f8fafc;
+            word-break: break-word;
+        }
+        .ota-ver-tile.is-outdated .ota-ver-tile-val { color: #fde047; }
+        .ota-ver-tile.is-uptodate .ota-ver-tile-val { color: #4ade80; }
+        .ota-ver-tile.is-latest-new .ota-ver-tile-val { color: #38bdf8; }
+        .ota-ver-tile-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            line-height: 1.35;
+        }
+        .ota-ver-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #64748b;
+            padding: 0 2px;
+        }
+        .ota-ver-arrow.is-update { color: #fbbf24; }
+        .ota-ver-arrow.is-uptodate { color: #4ade80; }
+        .ota-update-callout {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .ota-update-callout.is-update {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.6);
+            color: #fef08a;
+        }
+        .ota-update-callout.is-uptodate {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #bbf7d0;
+        }
+        .ota-update-callout.is-hint {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        .cloud-ota-hero.flash-focus {
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.75), 0 0 28px rgba(245, 158, 11, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+        @media (max-width: 600px) {
+            .ota-ver-compare {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .ota-ver-arrow {
+                transform: rotate(90deg);
+                padding: 0;
+                line-height: 1;
+            }
+        }
 
 </style>
 </head>
@@ -1530,6 +1710,20 @@
 
     <div id="browserWarning" class="card" style="display:none; border-color: var(--danger);">
         Trình duyệt này không hỗ trợ Web Bluetooth. Vui lòng mở bằng <b>Google Chrome / Edge trên máy tính hoặc Android</b> (hoặc ứng dụng <b>Bluefy</b> trên iPhone).
+    </div>
+
+    <div id="fwUpdateBanner" class="fw-update-banner" style="display:none;">
+        <div class="fw-update-banner-body">
+            <div class="fw-update-banner-title">
+                <span class="fw-pulse-dot"></span>
+                <span id="fwBannerTitle">🔔 Đã có bản Firmware mới! Bạn hãy cập nhật ngay</span>
+            </div>
+            <div id="fwBannerDetail" class="fw-update-banner-sub"></div>
+        </div>
+        <div class="fw-update-banner-actions">
+            <button type="button" class="fw-banner-go-btn" onclick="scrollToOtaCard()">🚀 Cập nhật ngay</button>
+            <button type="button" class="fw-banner-close-btn" title="Ẩn thông báo này" onclick="dismissFwBanner()">✕</button>
+        </div>
     </div>
 
     <div id="configBlock">
@@ -2014,10 +2208,25 @@
 
             <!-- Cloud OTA 1 chạm qua Wi-Fi (luôn xổ sẵn để bấm cập nhật ngay) -->
             <div class="cloud-ota-hero" id="cloudOtaBox" style="margin-bottom:12px;">
-                <div class="priv-ota-hdr" style="margin-bottom:8px;">
+                <div class="priv-ota-hdr" style="margin-bottom:10px;">
                     <span class="priv-ota-badge" id="cloudOtaStatusBadge">☁️ Cloud OTA 1 chạm qua Wi-Fi</span>
                     <button type="button" class="secondary" id="privOtaCheckBtn" style="padding:5px 10px; font-size:0.8rem;" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
                 </div>
+
+                <div class="ota-ver-compare" id="otaVersionCompare">
+                    <div class="ota-ver-tile" id="otaCurVerTile">
+                        <div class="ota-ver-tile-lbl">📱 Bản hiện tại trên HUD</div>
+                        <div class="ota-ver-tile-val" id="otaCurVerVal">Chưa kết nối</div>
+                        <div class="ota-ver-tile-sub" id="otaCurVerSub">Bấm "Kết nối BLE" ở góc trên để đọc phiên bản</div>
+                    </div>
+                    <div class="ota-ver-arrow" id="otaVerArrow">→</div>
+                    <div class="ota-ver-tile" id="otaNewVerTile">
+                        <div class="ota-ver-tile-lbl">☁️ Bản mới nhất trên Cloud</div>
+                        <div class="ota-ver-tile-val" id="otaNewVerVal">Đang kiểm tra...</div>
+                        <div class="ota-ver-tile-sub" id="otaNewVerSub">Tự khớp đúng loại bo mạch đang kết nối / đang chọn</div>
+                    </div>
+                </div>
+                <div class="ota-update-callout" id="otaUpdateCallout" style="display:none;"></div>
 
                 <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none; margin-top:4px; margin-bottom:10px;">
                     <div class="priv-ota-ver">
@@ -4003,6 +4212,13 @@ class BleTransport {
         }
     }
 
+    async requestSysInfo() {
+        if (!this.isConnected) return;
+        const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
+        const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
+        await this.writeReliable(writeChar, new TextEncoder().encode('SYSINFO'));
+    }
+
     async setLdrOverlay(enabled) {
         if (!this.isConnected) return;
         const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
@@ -4347,6 +4563,8 @@ class CyberHudApp {
         this.wifi = new WifiOtaClient();
         this.privateOta = new PrivateOtaClient();
         this.hudSysInfo = null;
+        this.bleFwRev = '';
+        this._fwBannerDismissed = false;
         this.savedWifiList = [];
         this.liveLuxInfo = null;
         this.luxAutoPollOn = true;
@@ -4506,21 +4724,33 @@ class CyberHudApp {
         const fwRev = await this.ble.connect(
             () => {
                 this._stopLuxPolling();
+                this.hudSysInfo = null;
+                this.bleFwRev = '';
+                this._fwBannerDismissed = false;
                 this.bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
                 this.bleStateContainer.classList.remove('connected');
                 this.connectButton.style.display = 'inline-block';
+                this._refreshOtaStatusBanner();
             },
             (msg) => { this.bleStateContainer.innerHTML = msg; }
         );
+        this.bleFwRev = (fwRev || '').trim();
+        this._fwBannerDismissed = false;
         this.bleStateContainer.classList.add('connected');
         this.bleStateContainer.innerHTML = 'Đã kết nối ' + fwRev;
         this.configBlock.style.display = 'block';
         this.connectButton.style.display = 'none';
         this.parseAndApply(this.defaultConfig);
+        this._refreshOtaStatusBanner();
         await this.ble.loadConfig(
             (cfgStr) => {
                 this.parseAndApply(cfgStr);
                 this._startLuxPolling();
+                setTimeout(() => {
+                    if (this.ble.isConnected && (!this.hudSysInfo || !this.hudSysInfo.fw)) {
+                        this.ble.requestSysInfo().catch(() => {});
+                    }
+                }, 600);
             },
             (st) => { this.sendState.innerHTML = st; },
             (sysInfo) => this._applyHudSysInfo(sysInfo),
@@ -5018,6 +5248,36 @@ class CyberHudApp {
             this.syncAllCustomSelects();
         }
         this.updateConfig();
+        this._refreshOtaStatusBanner();
+    }
+
+    _normalizeFwVer(ver) {
+        const s = String(ver || '').trim();
+        if (!s || s === '?' || s.toLowerCase() === 'unknown') return '';
+        return s.replace(/^v/i, '').trim();
+    }
+
+    _getActiveOtaBoardId() {
+        if (this.hudSysInfo && this.hudSysInfo.board) return this.hudSysInfo.board;
+        const sel = document.getElementById('otaScreenSelect');
+        if (sel && sel.value) return sel.value.split('|')[0];
+        return 'WHUD_GMT020_S3';
+    }
+
+    scrollToOtaCard() {
+        const card = document.getElementById('otaCard');
+        const box  = document.getElementById('cloudOtaBox');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (box) {
+            box.classList.add('flash-focus');
+            setTimeout(() => box.classList.remove('flash-focus'), 2200);
+        }
+    }
+
+    dismissFwBanner() {
+        this._fwBannerDismissed = true;
+        const banner = document.getElementById('fwUpdateBanner');
+        if (banner) banner.style.display = 'none';
     }
 
     _applyHudSysInfo(info) {
@@ -5050,30 +5310,145 @@ class CyberHudApp {
     }
 
     _refreshOtaStatusBanner() {
-        const el = document.getElementById('otaBoardInfo');
-        const badge = document.getElementById('cloudOtaStatusBadge');
+        const el       = document.getElementById('otaBoardInfo');
+        const badge    = document.getElementById('cloudOtaStatusBadge');
+        const curTile  = document.getElementById('otaCurVerTile');
+        const curVal   = document.getElementById('otaCurVerVal');
+        const curSub   = document.getElementById('otaCurVerSub');
+        const newTile  = document.getElementById('otaNewVerTile');
+        const newVal   = document.getElementById('otaNewVerVal');
+        const newSub   = document.getElementById('otaNewVerSub');
+        const arrow    = document.getElementById('otaVerArrow');
+        const callout  = document.getElementById('otaUpdateCallout');
+        const startBtn = document.getElementById('cloudOtaStartBtn');
+        const verPill  = document.getElementById('privOtaVerPill');
+        const banner   = document.getElementById('fwUpdateBanner');
+        const banTitle = document.getElementById('fwBannerTitle');
+        const banDet   = document.getElementById('fwBannerDetail');
+
         const info = this.hudSysInfo;
         const m = this.privateOta.manifest;
+        const isConnected = this.isWifiPortal || this.ble.isConnected || !!(info && (info.board || info.fw));
+        const activeBoardId = this._getActiveOtaBoardId();
+        const boardEntry = (m && m.boards && m.boards[activeBoardId]) ? m.boards[activeBoardId] : null;
+        const latestVer = this._normalizeFwVer((boardEntry && boardEntry.version) || (m && m.version) || '');
+        const curVer = this._normalizeFwVer((info && info.fw) || '');
+        const hasUpdate = !!(isConnected && curVer && latestVer && curVer !== latestVer);
+        const isUpToDate = !!(isConnected && curVer && latestVer && curVer === latestVer);
 
-        if (el && info && info.board) {
-            const mb = info.ota_max ? ` • Slot tối đa <b>${(info.ota_max / (1024 * 1024)).toFixed(2)} MB</b>` : '';
-            const cloudTxt = info.cloud_ota
-                ? '<span style="color:#4ade80; font-weight:700;">Cloud OTA 1 chạm: SẴN SÀNG</span>'
-                : '<span style="color:#fbbf24; font-weight:700;">Mạch 4MB (dùng nạp AP bên dưới)</span>';
-            el.innerHTML = `✅ Mạch đang kết nối: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Bản đang chạy: <b style="color:#a7f3d0;">v${info.fw || '?'}</b>${mb} &nbsp;•&nbsp; ${cloudTxt}`;
+        if (this.bleStateContainer && this.ble.isConnected && curVer) {
+            this.bleStateContainer.innerHTML = `Đã kết nối • v${curVer}`;
         }
-        if (badge && m && m.version) {
-            const boardLatestVer = (info && info.board && m.boards && m.boards[info.board] && m.boards[info.board].version)
-                ? m.boards[info.board].version
-                : m.version;
-            if (info && info.fw && info.fw === boardLatestVer) {
-                badge.textContent = `✓ Đang ở bản mới nhất (v${boardLatestVer})`;
-                badge.classList.remove('locked');
-            } else if (info && info.fw) {
-                badge.textContent = `✨ Có bản mới v${boardLatestVer} (hiện tại v${info.fw})`;
-                badge.classList.remove('locked');
+
+        if (verPill && latestVer) {
+            verPill.textContent = 'v' + latestVer;
+        }
+
+        if (el) {
+            if (info && info.board) {
+                const mb = info.ota_max ? ` • Slot tối đa <b>${(info.ota_max / (1024 * 1024)).toFixed(2)} MB</b>` : '';
+                const cloudTxt = info.cloud_ota
+                    ? '<span style="color:#4ade80; font-weight:700;">Cloud OTA 1 chạm: SẴN SÀNG</span>'
+                    : '<span style="color:#fbbf24; font-weight:700;">Mạch 4MB (dùng nạp AP bên dưới)</span>';
+                el.innerHTML = `✅ Mạch đang kết nối: <b style="color:#38bdf8;">${info.board_name || info.board}</b> (${info.chip || ''}) &nbsp;•&nbsp; Bản đang chạy: <b style="color:#a7f3d0;">${curVer ? ('v' + curVer) : '?'}</b>${mb} &nbsp;•&nbsp; ${cloudTxt}`;
             } else {
-                badge.textContent = `☁️ Bản Cloud mới nhất: v${m.version}`;
+                el.innerHTML = 'Kết nối BLE (hoặc Wi-Fi HUD), chọn <b>Loại xe</b> + <b>Loại màn hình</b>, lưu Wi-Fi 1 lần duy nhất rồi bấm <b>Tự động cập nhật</b> — HUD tự nối Wi-Fi tải trực tiếp từ Cloud (hoặc mở mục <b>Tải file .bin</b> thu gọn bên dưới nếu cần nạp thủ công).';
+            }
+        }
+
+        if (curTile && curVal && curSub) {
+            curTile.classList.remove('is-outdated', 'is-uptodate');
+            if (isConnected && curVer) {
+                curVal.textContent = 'v' + curVer;
+                const boardLabel = (info && info.board) ? `${info.board_name || info.board}${info.chip ? (' • ' + info.chip) : ''}` : 'Đã kết nối qua BLE';
+                curSub.textContent = hasUpdate ? `${boardLabel} (Bản cũ)` : (isUpToDate ? `${boardLabel} (Mới nhất)` : boardLabel);
+                if (hasUpdate) curTile.classList.add('is-outdated');
+                else if (isUpToDate) curTile.classList.add('is-uptodate');
+            } else if (isConnected) {
+                curVal.textContent = 'Đang đọc phiên bản...';
+                curSub.textContent = 'Đang nhận thông tin hệ thống từ HUD';
+            } else {
+                curVal.textContent = 'Chưa kết nối HUD';
+                curSub.textContent = 'Bấm "Kết nối BLE" ở góc trên để đọc phiên bản hiện tại';
+            }
+        }
+
+        if (newTile && newVal && newSub) {
+            newTile.classList.remove('is-uptodate', 'is-latest-new');
+            if (latestVer) {
+                newVal.textContent = 'v' + latestVer;
+                const bName = (boardEntry && boardEntry.name) ? boardEntry.name : activeBoardId;
+                newSub.textContent = `${bName}${m && m.built_at ? (' • ' + m.built_at) : ''}`;
+                newTile.classList.add(isUpToDate ? 'is-uptodate' : 'is-latest-new');
+            } else if (this.isWifiPortal) {
+                newVal.textContent = 'Chế độ Wi-Fi nội bộ';
+                newSub.textContent = 'Mở trang web khi có mạng để kiểm tra Cloud (hoặc nạp .bin bên dưới)';
+            } else {
+                newVal.textContent = 'Đang kiểm tra...';
+                newSub.textContent = 'Tự khớp đúng loại bo mạch đang kết nối / đang chọn';
+            }
+        }
+
+        if (arrow) {
+            arrow.classList.remove('is-update', 'is-uptodate');
+            if (hasUpdate) { arrow.textContent = '➜'; arrow.classList.add('is-update'); }
+            else if (isUpToDate) { arrow.textContent = '✓'; arrow.classList.add('is-uptodate'); }
+            else { arrow.textContent = '→'; }
+        }
+
+        if (badge) {
+            badge.classList.remove('locked', 'has-update');
+            if (hasUpdate) {
+                badge.textContent = `🔔 Có bản mới v${latestVer} (hiện tại v${curVer}) — Hãy cập nhật!`;
+                badge.classList.add('has-update');
+            } else if (isUpToDate) {
+                badge.textContent = `✅ Đang ở bản mới nhất (v${latestVer})`;
+            } else if (latestVer) {
+                badge.textContent = `☁️ Bản Cloud mới nhất: v${latestVer}`;
+            } else {
+                badge.textContent = '☁️ Cloud OTA 1 chạm qua Wi-Fi';
+            }
+        }
+
+        if (callout) {
+            callout.classList.remove('is-update', 'is-uptodate', 'is-hint');
+            if (hasUpdate) {
+                callout.style.display = 'block';
+                callout.classList.add('is-update');
+                callout.innerHTML = `🔔 <b>Đã có bản Firmware mới v${latestVer}!</b> HUD của bạn đang chạy bản cũ <b>v${curVer}</b> — hãy chọn đúng loại màn hình bên dưới rồi bấm <b>Cập nhật ngay</b> nhé!`;
+            } else if (isUpToDate) {
+                callout.style.display = 'block';
+                callout.classList.add('is-uptodate');
+                callout.innerHTML = `✅ <b>HUD đang ở phiên bản mới nhất (v${latestVer})</b> — chưa cần cập nhật thêm.`;
+            } else if (!isConnected && latestVer) {
+                callout.style.display = 'block';
+                callout.classList.add('is-hint');
+                callout.innerHTML = `💡 Bấm <b>Kết nối BLE</b> ở góc trên bên phải để trang web đọc <b>bản hiện tại trên HUD</b> và tự báo khi có bản cập nhật mới.`;
+            } else {
+                callout.style.display = 'none';
+            }
+        }
+
+        if (startBtn) {
+            if (hasUpdate) {
+                startBtn.textContent = `🚀 Cập nhật ngay lên v${latestVer} (Cloud OTA)`;
+            } else if (isUpToDate) {
+                startBtn.textContent = `🔄 Cài lại bản mới nhất v${latestVer} (Cloud OTA)`;
+            } else if (latestVer) {
+                startBtn.textContent = `🚀 Tự động cập nhật ngay lên v${latestVer} (Cloud OTA)`;
+            } else {
+                startBtn.textContent = '🚀 Tự động cập nhật ngay (Cloud OTA ESP32-S3)';
+            }
+        }
+
+        if (banner && banTitle && banDet) {
+            if (hasUpdate && !this._fwBannerDismissed) {
+                banTitle.textContent = `🔔 Đã có bản Firmware mới v${latestVer} — Bạn hãy cập nhật ngay!`;
+                const noteTxt = (m && m.notes) ? ` • ${m.notes}` : '';
+                banDet.innerHTML = `Bản hiện tại trên HUD: <b style="color:#fde047;">v${curVer}</b> → Bản Cloud mới nhất: <b style="color:#38bdf8;">v${latestVer}</b>${noteTxt}`;
+                banner.style.display = 'flex';
+            } else {
+                banner.style.display = 'none';
             }
         }
     }
@@ -5481,6 +5856,8 @@ window.startWifiOtaUpload  = (el) => app.startWifiOtaUpload(el);
 window.checkPrivateOta     = () => app.checkPrivateOta();
 window.downloadSelectedFirmware = () => app.downloadSelectedFirmware();
 window.onOtaScreenChange   = () => app.onOtaScreenChange();
+window.scrollToOtaCard     = () => app.scrollToOtaCard();
+window.dismissFwBanner     = () => app.dismissFwBanner();
 window.toggleWifiPassVis   = () => app.toggleWifiPassVis();
 window.scanPortalWifi      = () => app.scanPortalWifi();
 window.saveCloudWifi       = () => app.saveCloudWifi();
