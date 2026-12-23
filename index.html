@@ -1510,13 +1510,18 @@
             <h2>1. Hiển thị & Quang học HUD (Tương thích Firmware gốc & mới)</h2>
             <div class="grid">
                 <div class="field">
-                    <label for="display_rotation">Xoay & Lật ngược màn hình (Mirroring)</label>
+                    <label for="display_rotation">Hướng màn hình (Ngang / Dọc) &amp; Lật ngược hắt kính lái</label>
                     <select id="display_rotation" onchange="updateConfig()">
-                        <option value="1">1 — Bình thường (cổng sạc bên phải)</option>
-                        <option value="3">3 — Bình thường (cổng sạc bên trái)</option>
-                        <option value="5">5 — Ảnh ngược hắt kính lái (cổng sạc phải)</option>
-                        <option value="7">7 — Ảnh ngược hắt kính lái (cổng sạc trái)</option>
+                        <option value="1">1 — [Ngang] Bình thường (cổng sạc bên phải)</option>
+                        <option value="3">3 — [Ngang] Bình thường (cổng sạc bên trái)</option>
+                        <option value="5">5 — [Ngang] Hắt kính lái / Ảnh ngược (cổng sạc phải)</option>
+                        <option value="7">7 — [Ngang] Hắt kính lái / Ảnh ngược (cổng sạc trái)</option>
+                        <option value="4">4 — ★ [Dọc 240×320] Hắt kính lái / Ảnh ngược (chiều 1 — sáng mạnh không cần phim!)</option>
+                        <option value="6">6 — ★ [Dọc 240×320] Hắt kính lái / Ảnh ngược (chiều 2 — xoay ngược 180°)</option>
+                        <option value="0">0 — [Dọc 240×320] Bình thường / Nhìn trực tiếp (chiều 1)</option>
+                        <option value="2">2 — [Dọc 240×320] Bình thường / Nhìn trực tiếp (chiều 2 — xoay 180°)</option>
                     </select>
+                    <span class="note">Mẹo test sáng cực đại: đặt dọc hộp HUD lên taplo rồi chọn <b>4</b> hoặc <b>6</b> (nếu chữ bị lộn ngược đầu thì đổi giữa <b>4 ↔ 6</b>). Cần Firmware từ <b>v4.7 / v5.5</b> trở lên!</span>
                 </div>
 
                 <div class="field">
