@@ -4870,7 +4870,7 @@ class CyberHudApp {
             warnEl.classList.add('warn-high');
             warnEl.hidden = false;
             warnEl.innerHTML =
-                `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Chạy liên tục dưới nắng hè có thể đẩy nhiệt mặt màn LCD lên cao (&gt;75°C), dễ ố màn &amp; giảm tuổi thọ phim. Chỉ nên bật tạm lúc nắng cực gắt — <b>khuyên hạ về Mức 7 trở xuống</b>!</div>`
+                `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Đo thực tế 1h phòng mát đạt <b>~64°C</b>; chạy nắng hè taplo nóng dễ lên <b>75–82°C</b> (vượt ngưỡng bền 70°C của LCD &amp; phim λ/2 nếu gió điều hòa không thổi tới). Chỉ nên bật tạm lúc nắng gắt — <b>khuyên dùng Mức 7 (~51–68°C)</b>!</div>`
                 + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
         } else if (lv === 8) {
             sliderEl.classList.add('range-mild');
@@ -4878,7 +4878,7 @@ class CyberHudApp {
             warnEl.classList.add('warn-mild');
             warnEl.hidden = false;
             warnEl.innerHTML =
-                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~82% công suất):</b> Đèn khá ấm nếu chạy kéo dài trời nắng. Khuyên dùng <b>Mức 7 (~66%)</b> để máy mát và bền màn lâu dài.</div>`
+                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — 82% công suất):</b> Phòng mát <b>~57°C</b>, trưa nắng có điều hòa <b>~68–74°C</b> (hơi sát ngưỡng 70°C khi đi đường dài). Muốn mát &amp; bền lâu dài khuyên dùng <b>Mức 7 (66%)</b>.</div>`
                 + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
         } else {
             warnEl.hidden = true;
