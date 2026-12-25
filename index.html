@@ -929,7 +929,150 @@ select.cselect-native { display: none !important; }
     transition: opacity 0.2s ease;
 }
 
-/* Visual Pure-Black HUD Top-Bar Slot Editor & 11-Icon SVG Palette */
+/* Auto-Calculated Per-Screen Status Bar Pixel Capacity Box */
+.slot-cap-box {
+    margin-bottom: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(8, 15, 29, 0.96), rgba(12, 22, 40, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.slot-cap-box.fit-warn {
+    border-color: rgba(250, 204, 21, 0.55);
+    background: linear-gradient(135deg, rgba(24, 18, 6, 0.92), rgba(15, 23, 42, 0.94));
+}
+.cap-formula-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+}
+.cap-f-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+}
+.cap-f-chip.locked {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.34);
+    color: #86efac;
+}
+.cap-f-chip.usable {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+}
+.cap-f-op { font-weight: 800; color: #64748b; }
+.cap-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 680px) {
+    .cap-stats-row { grid-template-columns: 1fr; gap: 6px; }
+}
+.cap-stat {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(5, 10, 20, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.cap-stat.has-room {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(14, 165, 233, 0.1);
+}
+.cap-stat.has-room .cap-stat-val { color: #38bdf8; }
+.cap-stat.is-full .cap-stat-val  { color: #4ade80; }
+.cap-stat-lbl {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+}
+.cap-stat-val {
+    font-size: 0.84rem;
+    color: #f8fafc;
+}
+.cap-stat-val small { color: #94a3b8; font-weight: 500; }
+.cap-meter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.cap-meter-track {
+    flex: 1 1 120px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+}
+.cap-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0ea5e9, #22c55e);
+    transition: width 0.2s ease;
+}
+.slot-cap-box.fit-warn .cap-meter-fill {
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+.cap-fit-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.cap-fit-pill.roomy    { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+.cap-fit-pill.balanced { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+.cap-fit-pill.warn     { background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); }
+.cap-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cap-act-btn {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 7px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    cursor: pointer;
+}
+.cap-act-btn:hover { background: rgba(56, 189, 248, 0.28); color: #ffffff; }
+.cap-act-btn.warn {
+    background: rgba(250, 204, 21, 0.2);
+    border-color: rgba(250, 204, 21, 0.55);
+    color: #fef08a;
+}
+.cap-warn-row {
+    font-size: 0.78rem;
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px dashed rgba(250, 204, 21, 0.38);
+    border-radius: 8px;
+    padding: 6px 10px;
+    line-height: 1.4;
+}
+.slot-mid-hint {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: #7dd3fc;
+}
+
+/* Visual Pure-Black HUD Top-Bar Slot Editor & 12-Icon SVG Palette */
 .slot-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -985,14 +1128,33 @@ select.cselect-native { display: none !important; }
 .hbar-fixed {
     flex: 0 0 auto;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 0 4px;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: rgba(34, 197, 94, 0.07);
+    border: 1px dashed rgba(34, 197, 94, 0.36);
     user-select: none;
+    cursor: not-allowed;
+}
+.turn-lock-tag {
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: #86efac;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.turn-lock-sub {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
 }
 .hud-svg-turn {
-    width: 24px;
-    height: 20px;
+    width: 22px;
+    height: 18px;
     display: block;
 }
 .hbar-clock {
@@ -1043,15 +1205,27 @@ select.cselect-native { display: none !important; }
 }
 .hbar-slot.empty {
     border-style: dashed;
-    border-color: rgba(148, 163, 184, 0.22);
+    border-color: rgba(56, 189, 248, 0.35);
+    background: rgba(14, 165, 233, 0.05);
+}
+.hbar-slot.clock-wide {
+    flex: 1.45 1 0;
 }
 .hbar-slot-lbl {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
-    color: #64748b;
+    color: #94a3b8;
     line-height: 1;
+    white-space: nowrap;
+}
+.hbar-px {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 2px;
 }
 .hbar-slot.selected .hbar-slot-lbl { color: #38bdf8; }
+.hbar-slot.selected .hbar-px { color: #7dd3fc; }
 .hbar-slot-main {
     flex: 1;
     display: flex;
@@ -1066,10 +1240,15 @@ select.cselect-native { display: none !important; }
     max-width: 100%;
     display: block;
 }
-.hbar-plus {
-    font-size: 1.2rem;
-    color: #334155;
+.hbar-plus-badge {
+    font-size: 0.7rem;
     font-weight: 700;
+    color: #38bdf8;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px dashed rgba(56, 189, 248, 0.38);
+    white-space: nowrap;
 }
 .hbar-slot-sub {
     display: flex;
@@ -1281,12 +1460,21 @@ select.cselect-native { display: none !important; }
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45) !important;
     background: rgba(56, 189, 248, 0.16) !important;
 }
+.hbar-shell.bar-wide { gap: 4px; padding: 8px 6px; overflow-x: auto; }
+.hbar-shell.bar-wide .hbar-group { gap: 4px; }
+.hbar-shell.bar-wide .hbar-slot { padding: 4px 2px 3px; min-width: 44px; }
+.hbar-shell.bar-wide .hbar-slot.center-slot { flex: 0 0 74px; }
+.hbar-shell.bar-wide .hbar-px { display: none; }
 @media (max-width: 600px) {
     .hbar-shell { gap: 4px; padding: 8px 5px; }
+    .hbar-fixed { padding: 4px 4px; }
+    .turn-lock-tag, .turn-lock-sub { font-size: 0.52rem; }
+    .hbar-px { display: none; }
     .hbar-clock { font-size: 0.95rem; padding: 0 2px; }
     .hud-svg-turn { width: 16px; height: 14px; }
     .hbar-slot { min-height: 58px; padding: 4px 2px; }
     .hbar-slot-main .hud-svg { height: 20px; }
+    .hbar-plus-badge { font-size: 0.62rem; padding: 2px 4px; }
     .ico-palette { grid-template-columns: repeat(3, 1fr); gap: 6px; }
 }
 
@@ -2666,37 +2854,16 @@ input[type="range"].range-high {
                     <h2 style="margin:0; border:none; padding:0;">3. Thanh Trạng Thái Trên (Kéo thả trực quan)</h2>
                     <button type="button" id="topSlotResetBtn" class="secondary chip-preset-btn" onclick="resetTopSlots()">↺ Mặc định 9 ô ngang</button>
                 </div>
-                <div id="topSlotModeTag" class="top-slot-mode-tag">🖥️ Hồ sơ Màn Ngang 320px (lưu riêng — không ảnh hưởng Màn Dọc)</div>
+                <div id="topSlotModeTag" class="top-slot-mode-tag">🖥️ Hồ sơ Màn 4:3 Ngang (320×240) — lưu riêng, không ảnh hưởng hướng/màn hình khác</div>
                 <div class="note" style="margin-bottom:10px;">
-                    Chế độ lái hiển thị siêu gọn 1 chữ cái chuẩn xe sang: <b style="color:#ffe600;">E</b> (Eco vàng) · <b style="color:#ff4d4d; background:rgba(255,42,42,0.2); padding:0 5px; border-radius:4px;">S</b> (Sport tô đỏ) · <b style="color:#4ade80;">N</b> (Normal xanh lá).
+                    2 góc ngoài cùng luôn khóa cố định cho <b>Xi-nhan Trái / Phải</b>. Hệ thống tự tính sức chứa theo độ rộng pixel thật của màn đang chọn. Chế độ lái hiển thị gọn chuẩn xe sang: <b style="color:#ffe600;">E</b> · <b style="color:#ff4d4d; background:rgba(255,42,42,0.2); padding:0 5px; border-radius:4px;">S</b> · <b style="color:#4ade80;">N</b>.
                 </div>
 
-                <!-- Landscape toolbar -->
-                <div class="slot-toolbar" id="topSlotToolbarLand">
-                    <div class="slot-cnt-group">
-                        <span>Trái:</span>
-                        <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="1" onclick="setTopSlotCount('left',1)">1</button>
-                        <button type="button" class="slot-cnt-btn" data-side="left" data-cnt="2" onclick="setTopSlotCount('left',2)">2</button>
-                        <button type="button" class="slot-cnt-btn active" data-side="left" data-cnt="3" onclick="setTopSlotCount('left',3)">3 ô</button>
-                    </div>
-                    <div class="slot-cnt-group">
-                        <span>Phải:</span>
-                        <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="1" onclick="setTopSlotCount('right',1)">1</button>
-                        <button type="button" class="slot-cnt-btn" data-side="right" data-cnt="2" onclick="setTopSlotCount('right',2)">2</button>
-                        <button type="button" class="slot-cnt-btn active" data-side="right" data-cnt="3" onclick="setTopSlotCount('right',3)">3 ô</button>
-                    </div>
-                </div>
+                <!-- Auto-Calculated Pixel Capacity Panel -->
+                <div id="topSlotCapacityBox" class="slot-cap-box"></div>
 
-                <!-- Portrait toolbar (3 / 4 / 5 continuous slots, clock hidden by default!) -->
-                <div class="slot-toolbar" id="topSlotToolbarPort" style="display:none;">
-                    <div class="slot-cnt-group">
-                        <span>Số ô Màn Dọc (bỏ giờ):</span>
-                        <button type="button" class="slot-cnt-btn" data-side="port" data-cnt="3" onclick="setPortraitSlotCount(3)">3 ô (Cực thưa)</button>
-                        <button type="button" class="slot-cnt-btn" data-side="port" data-cnt="4" onclick="setPortraitSlotCount(4)">4 ô (Thoáng)</button>
-                        <button type="button" class="slot-cnt-btn active" data-side="port" data-cnt="5" onclick="setPortraitSlotCount(5)">5 ô (Chuẩn ★)</button>
-                    </div>
-                </div>
-                <div id="topSlotTotalBadge" class="slot-total-badge" style="margin-bottom:10px;">Tổng 9 ô</div>
+                <!-- Dynamic Per-Screen Slot Count Toolbar -->
+                <div class="slot-toolbar" id="topSlotToolbarDyn"></div>
 
                 <div id="hudVisualBar" class="hbar-shell"></div>
                 <div id="hudSlotInspector" class="insp-box"></div>
@@ -4270,14 +4437,48 @@ class CalibLutController {
 
 // === Module: TopSlotEditor.js ===
 /**
- * TopSlotEditor — Dual-Orientation Visual Automotive SVG Top-Bar Slot & Priority Editor
- * - Landscape (320x240): 1..3 Left + Center + 1..3 Right (5..9 total slots) -> top_slots
- * - Portrait  (240x320): 3..5 continuous balanced slots (Clock hidden by default!) -> top_slots_p
- * - Compact Drive Mode SVG badge: E (Yellow) / S (Solid Red) / N (Green)
+ * TopSlotEditor — Per-Screen Auto-Capacity Visual Automotive SVG Top-Bar Slot & Priority Editor
+ * Automatically computes real pixel capacity for every screen geometry after locking the 2 outer Turn Signals:
+ *   - 4:3 Landscape (320×240): 320px − 56px (2×28px locked turns) = 264px usable → Max 7 middle slots (3L + Center + 3R)
+ *   - 4:3 Portrait  (240×320): 240px − 56px (2×28px locked turns) = 184px usable → Max 5 middle slots (4 recommended if Clock placed)
+ *   - Bar 3.99" Land (960×400, 480 logical): 480 − 56 = 424px usable → Max 11 middle slots (5L + Center + 5R)
+ *   - Bar 3.99" Port (400×960): 400px − 64px (2×32px locked turns) = 336px usable → Max 7 middle slots (6 default with Clock)
  */
 class TopSlotEditor {
     static DEFAULT_SPEC   = '3,3:G|M|DST|C|AP|FR|H';
     static DEFAULT_SPEC_P = '5:G|M|DST|AP|HFR';
+    static BAR_STORAGE_KEY = 'cyberhud_bar_top_slots_v1';
+
+    static SCREEN_SPECS = {
+        '43_land': {
+            key: '43_land', label: 'Màn 4:3 Ngang', dimLabel: '320×240',
+            widthPx: 320, logicalW: 320, turnW: 28,
+            mode: 'split', maxSide: 3, minSide: 1, defaultLeft: 3, defaultRight: 3,
+            centerClockW: 60, centerIconW: 40, iconW: 26, minComfortPx: 33, idealPx: 36,
+            clockRecommended: true,
+        },
+        '43_port': {
+            key: '43_port', label: 'Màn 4:3 Dọc', dimLabel: '240×320',
+            widthPx: 240, logicalW: 240, turnW: 28,
+            mode: 'linear', minCount: 3, maxCount: 5, defaultCount: 5,
+            clockW: 54, iconW: 26, minComfortPx: 33, idealPx: 36,
+            clockRecommended: false,
+        },
+        'bar_land': {
+            key: 'bar_land', label: 'Màn Dài 3.99" Ngang', dimLabel: '960×400',
+            widthPx: 960, logicalW: 480, turnW: 28,
+            mode: 'split', maxSide: 5, minSide: 1, defaultLeft: 4, defaultRight: 4,
+            centerClockW: 64, centerIconW: 42, iconW: 26, minComfortPx: 34, idealPx: 38,
+            clockRecommended: true,
+        },
+        'bar_port': {
+            key: 'bar_port', label: 'Màn Dài 3.99" Dọc', dimLabel: '400×960',
+            widthPx: 400, logicalW: 400, turnW: 32,
+            mode: 'linear', minCount: 3, maxCount: 7, defaultCount: 6,
+            clockW: 62, iconW: 28, minComfortPx: 42, idealPx: 48,
+            clockRecommended: true,
+        },
+    };
 
     static SVGS = {
         C: `<svg viewBox="0 0 54 24" class="hud-svg"><text x="27" y="18.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="17">10:38</text></svg>`,
@@ -4295,18 +4496,18 @@ class TopSlotEditor {
     };
 
     static ITEMS = {
-        C: { code: 'C', name: 'Đồng hồ 10:38', bit: 0 },
-        G: { code: 'G', name: 'Cần số D3',     bit: 1 },
-        M: { code: 'M', name: 'Chế độ E/S/N',  bit: 64 },
-        D: { code: 'D', name: 'Cửa mở',        bit: 1024 },
-        S: { code: 'S', name: 'Dây an toàn',   bit: 512 },
-        T: { code: 'T', name: 'Lốp TPMS',      bit: 32 },
-        P: { code: 'P', name: 'Phanh tay (P)', bit: 128 },
-        A: { code: 'A', name: 'Auto Hold (A)', bit: 256 },
-        H: { code: 'H', name: 'Đèn pha / cốt', bit: 4 },
-        F: { code: 'F', name: 'Gầm trước',     bit: 4 },
-        R: { code: 'R', name: 'Gầm sau',       bit: 4 },
-        E: { code: 'E', name: 'Lỗi máy MIL',   bit: 2048 },
+        C: { code: 'C', name: 'Đồng hồ 10:38', bit: 0,    pxW: 54 },
+        G: { code: 'G', name: 'Cần số D3',     bit: 1,    pxW: 26 },
+        M: { code: 'M', name: 'Chế độ E/S/N',  bit: 64,   pxW: 24 },
+        D: { code: 'D', name: 'Cửa mở',        bit: 1024, pxW: 24 },
+        S: { code: 'S', name: 'Dây an toàn',   bit: 512,  pxW: 22 },
+        T: { code: 'T', name: 'Lốp TPMS',      bit: 32,   pxW: 24 },
+        P: { code: 'P', name: 'Phanh tay (P)', bit: 128,  pxW: 24 },
+        A: { code: 'A', name: 'Auto Hold (A)', bit: 256,  pxW: 24 },
+        H: { code: 'H', name: 'Đèn pha / cốt', bit: 4,    pxW: 26 },
+        F: { code: 'F', name: 'Gầm trước',     bit: 4,    pxW: 26 },
+        R: { code: 'R', name: 'Gầm sau',       bit: 4,    pxW: 26 },
+        E: { code: 'E', name: 'Lỗi máy MIL',   bit: 2048, pxW: 26 },
     };
 
     static ALL_CODES = ['C', 'G', 'M', 'D', 'S', 'T', 'P', 'A', 'H', 'F', 'R', 'E'];
@@ -4315,32 +4516,251 @@ class TopSlotEditor {
         this.onChanged = onChanged;
         this.isPortrait = false;
         this.screenFamily = '4:3';
-        // Landscape state (7 middle slots: 0..2 L, 3 Center, 4..6 R)
+
+        // 1) 4:3 Landscape (320x240) — synced with firmware top_slots (slots 0..2 L, 3 Center, 4..6 R)
         this.leftCount = 3;
         this.rightCount = 3;
         this.slots = [['G'], ['M'], ['D', 'S', 'T'], ['C'], ['A', 'P'], ['F', 'R'], ['H']];
-        this.selectedSlotL = 3;
-        // Portrait state (3..5 continuous slots: 0..4, no clock by default!)
+
+        // 2) 4:3 Portrait (240x320) — synced with firmware top_slots_p (slots 0..4 continuous, no clock by default)
         this.portraitCount = 5;
         this.pSlots = [['G'], ['M'], ['D', 'S', 'T'], ['A', 'P'], ['H', 'F', 'R']];
-        this.selectedSlotP = 2;
 
+        // 3) Bar 3.99" Landscape (960x400, up to 5L + Center + 5R = 11 middle slots!)
+        this.barLeftCount = 4;
+        this.barRightCount = 4;
+        this.barLandSlots = [['G'], ['M'], ['D', 'T'], ['S'], [], ['C'], ['A'], ['P'], ['F', 'R'], ['H'], ['E']];
+
+        // 4) Bar 3.99" Portrait (400x960, up to 7 continuous middle slots!)
+        this.barPortCount = 6;
+        this.barPortSlots = [['G'], ['M'], ['C'], ['D', 'S', 'T'], ['A', 'P'], ['H', 'F', 'R'], []];
+        this._loadBarProfiles();
+
+        this.selectedByMode = { '43_land': 3, '43_port': 2, 'bar_land': 5, 'bar_port': 2 };
         this.dragCode = null;
         this._touchState = null;
         this._suppressNextClick = false;
     }
 
-    get _activeSlots() { return this.isPortrait ? this.pSlots : this.slots; }
-    get selectedSlot() { return this.isPortrait ? this.selectedSlotP : this.selectedSlotL; }
-    set selectedSlot(v) { if (this.isPortrait) this.selectedSlotP = v; else this.selectedSlotL = v; }
+    _loadBarProfiles() {
+        try {
+            const raw = localStorage.getItem(TopSlotEditor.BAR_STORAGE_KEY);
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            if (d && Array.isArray(d.barLandSlots) && d.barLandSlots.length === 11) {
+                this.barLeftCount  = Math.max(1, Math.min(5, parseInt(d.barLeftCount, 10) || 4));
+                this.barRightCount = Math.max(1, Math.min(5, parseInt(d.barRightCount, 10) || 4));
+                this.barLandSlots  = d.barLandSlots.map(a => Array.isArray(a) ? a.filter(c => !!TopSlotEditor.ITEMS[c]) : []);
+            }
+            if (d && Array.isArray(d.barPortSlots) && d.barPortSlots.length === 7) {
+                this.barPortCount = Math.max(3, Math.min(7, parseInt(d.barPortCount, 10) || 6));
+                this.barPortSlots = d.barPortSlots.map(a => Array.isArray(a) ? a.filter(c => !!TopSlotEditor.ITEMS[c]) : []);
+            }
+        } catch (_) {}
+    }
+
+    _saveBarProfiles() {
+        try {
+            localStorage.setItem(TopSlotEditor.BAR_STORAGE_KEY, JSON.stringify({
+                barLeftCount: this.barLeftCount,
+                barRightCount: this.barRightCount,
+                barLandSlots: this.barLandSlots,
+                barPortCount: this.barPortCount,
+                barPortSlots: this.barPortSlots,
+            }));
+        } catch (_) {}
+    }
+
+    getModeKey() {
+        const isBar = (this.screenFamily === 'bar');
+        return isBar ? (this.isPortrait ? 'bar_port' : 'bar_land') : (this.isPortrait ? '43_port' : '43_land');
+    }
+
+    getSpec() {
+        return TopSlotEditor.SCREEN_SPECS[this.getModeKey()];
+    }
+
+    get _activeSlots() {
+        const k = this.getModeKey();
+        if (k === '43_port') return this.pSlots;
+        if (k === 'bar_land') return this.barLandSlots;
+        if (k === 'bar_port') return this.barPortSlots;
+        return this.slots;
+    }
+
+    get _centerIdx() {
+        const spec = this.getSpec();
+        return spec.mode === 'split' ? spec.maxSide : -1;
+    }
+
+    get _curLeftCount() {
+        return this.getModeKey() === 'bar_land' ? this.barLeftCount : this.leftCount;
+    }
+
+    get _curRightCount() {
+        return this.getModeKey() === 'bar_land' ? this.barRightCount : this.rightCount;
+    }
+
+    get _curLinearCount() {
+        return this.getModeKey() === 'bar_port' ? this.barPortCount : this.portraitCount;
+    }
+
+    get selectedSlot() {
+        const k = this.getModeKey();
+        return this.selectedByMode[k] ?? 0;
+    }
+
+    set selectedSlot(v) {
+        this.selectedByMode[this.getModeKey()] = v;
+    }
 
     setOrientation(isPort, screenFamily) {
         this.isPortrait = !!isPort;
         if (screenFamily) this.screenFamily = screenFamily;
         if (!this._isSlotActive(this.selectedSlot)) {
-            this.selectedSlot = this.isPortrait ? 0 : 3;
+            this.selectedSlot = this.getSpec().mode === 'split' ? this._centerIdx : 0;
         }
         this.render();
+    }
+
+    _getActiveSlotIndices() {
+        const spec = this.getSpec();
+        const out = [];
+        if (spec.mode === 'linear') {
+            const cnt = this._curLinearCount;
+            for (let i = 0; i < cnt; i++) out.push(i);
+        } else {
+            const lc = this._curLeftCount;
+            const rc = this._curRightCount;
+            const cIdx = spec.maxSide;
+            for (let i = 0; i < lc; i++) out.push(i);
+            out.push(cIdx);
+            for (let i = 0; i < rc; i++) out.push(cIdx + 1 + i);
+        }
+        return out;
+    }
+
+    /**
+     * Computes real pixel capacity, per-slot widths, exact center-X positions (for both Editor & Live HUD Canvas),
+     * empty/filled counts, remaining expandable slots, and crowding recommendations.
+     */
+    computeCapacity() {
+        const spec = this.getSpec();
+        const arr = this._activeSlots;
+        const activeIndices = this._getActiveSlotIndices();
+        const usableLogicalW = spec.logicalW - 2 * spec.turnW;
+        const usableRealW    = spec.widthPx - 2 * (spec.widthPx === 960 ? 56 : spec.turnW);
+        const turnRealPair   = spec.widthPx - usableRealW;
+
+        let filledCount = 0;
+        let emptyCount  = 0;
+        let totalIconsPlaced = 0;
+        let firstEmptyIdx = -1;
+        let hasClock = false;
+
+        activeIndices.forEach(s => {
+            const items = arr[s] || [];
+            if (items.length > 0) {
+                filledCount++;
+                totalIconsPlaced += items.length;
+                if (items.includes('C')) hasClock = true;
+            } else {
+                emptyCount++;
+                if (firstEmptyIdx < 0) firstEmptyIdx = s;
+            }
+        });
+
+        const slotGeometry = {}; // slotIndex -> { cxNorm, cxLogical, widthPx }
+        let minSlotPx = 999;
+        let avgIconPx = 0;
+        let maxMiddleSlots = 0;
+        let recommendedMaxSlots = 0;
+        let crowdingWarn = null;
+        let optimizeAction = null;
+
+        if (spec.mode === 'linear') {
+            maxMiddleSlots = spec.maxCount;
+            // Real pixel capacity check when Clock ('C', ~54px) is placed inside linear portrait slots
+            const availW = spec.widthPx - 2 * spec.turnW;
+            const weights = activeIndices.map(s => ((arr[s] || []).includes('C') ? 1.55 : 1.0));
+            const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+            let cursorX = spec.turnW;
+            let iconPxSum = 0, iconSlots = 0;
+
+            activeIndices.forEach((s, idx) => {
+                const wPx = (availW * weights[idx]) / sumW;
+                const cx  = cursorX + wPx / 2;
+                cursorX  += wPx;
+                const rW  = Math.round(wPx);
+                slotGeometry[s] = { cxNorm: cx / spec.widthPx, widthPx: rW, isClockWide: weights[idx] > 1.2 };
+                if (weights[idx] <= 1.2) { iconPxSum += wPx; iconSlots++; }
+                if (wPx < minSlotPx) minSlotPx = wPx;
+            });
+            avgIconPx = Math.round(iconSlots > 0 ? (iconPxSum / iconSlots) : (availW / Math.max(1, activeIndices.length)));
+            recommendedMaxSlots = hasClock
+                ? Math.max(spec.minCount, Math.min(spec.maxCount, 1 + Math.floor((availW - spec.clockW) / spec.minComfortPx)))
+                : spec.maxCount;
+
+            if (activeIndices.length > recommendedMaxSlots) {
+                crowdingWarn = `Đang có Đồng hồ (${spec.clockW}px) trong ${activeIndices.length} ô → mỗi icon còn ~${avgIconPx}px (hơi sát). Khuyên dùng ${recommendedMaxSlots} ô hoặc bỏ Đồng hồ!`;
+                optimizeAction = { type: 'linear', count: recommendedMaxSlots, label: `⚡ Tự gọn về ${recommendedMaxSlots} ô thoáng` };
+            }
+        } else {
+            maxMiddleSlots = spec.maxSide * 2 + 1;
+            recommendedMaxSlots = maxMiddleSlots;
+            const lc = this._curLeftCount;
+            const rc = this._curRightCount;
+            const cIdx = spec.maxSide;
+            const centerHasClock = (arr[cIdx] || []).includes('C');
+            const centerW = centerHasClock ? spec.centerClockW : spec.centerIconW;
+            const sideAvail = (usableLogicalW - centerW) / 2;
+            const scaleToReal = spec.widthPx / spec.logicalW;
+
+            const leftW = sideAvail / lc;
+            for (let i = 0; i < lc; i++) {
+                const cx = spec.turnW + (i + 0.5) * leftW;
+                slotGeometry[i] = { cxNorm: cx / spec.logicalW, widthPx: Math.round(leftW * scaleToReal), isClockWide: false };
+                if (leftW < minSlotPx) minSlotPx = leftW;
+            }
+            slotGeometry[cIdx] = { cxNorm: 0.5, widthPx: Math.round(centerW * scaleToReal), isClockWide: centerHasClock };
+
+            const rightStart = spec.logicalW / 2 + centerW / 2;
+            const rightW = sideAvail / rc;
+            for (let i = 0; i < rc; i++) {
+                const cx = rightStart + (i + 0.5) * rightW;
+                slotGeometry[cIdx + 1 + i] = { cxNorm: cx / spec.logicalW, widthPx: Math.round(rightW * scaleToReal), isClockWide: false };
+                if (rightW < minSlotPx) minSlotPx = rightW;
+            }
+            avgIconPx = Math.round(((leftW + rightW) / 2) * scaleToReal);
+        }
+
+        const activeSlots = activeIndices.length;
+        const expandableSlots = Math.max(0, maxMiddleSlots - activeSlots);
+        const totalOpenSpots  = emptyCount + expandableSlots;
+        const fillPct = Math.round((filledCount / Math.max(1, maxMiddleSlots)) * 100);
+        const fitLevel = crowdingWarn ? 'warn' : (minSlotPx >= spec.idealPx ? 'roomy' : 'balanced');
+
+        return {
+            spec, activeIndices, slotGeometry,
+            widthPx: spec.widthPx, turnRealPair, usableRealW,
+            activeSlots, maxMiddleSlots, recommendedMaxSlots,
+            filledCount, emptyCount, expandableSlots, totalOpenSpots,
+            firstEmptyIdx, totalIconsPlaced, hasClock,
+            avgIconPx, minSlotPx: Math.round(minSlotPx), fillPct, fitLevel,
+            crowdingWarn, optimizeAction,
+        };
+    }
+
+    /** Returns normalized X positions & active slot arrays for HudPreviewController (1:1 visual sync) */
+    getPreviewBarLayout() {
+        const cap = this.computeCapacity();
+        const arr = this._activeSlots;
+        return cap.activeIndices.map(s => ({
+            slotIdx: s,
+            items: arr[s] || [],
+            cxNorm: cap.slotGeometry[s] ? cap.slotGeometry[s].cxNorm : 0.5,
+            isCenter: (s === this._centerIdx),
+        }));
     }
 
     _bindTouchDrag(el, code) {
@@ -4413,7 +4833,7 @@ class TopSlotEditor {
     }
 
     parse(spec, specP) {
-        // 1) Landscape spec
+        // 1) 4:3 Landscape spec
         const raw = (spec && spec.includes(':')) ? spec : TopSlotEditor.DEFAULT_SPEC;
         const [hdr, body] = raw.split(':');
         const [lc, rc] = (hdr || '3,3').split(',').map(n => parseInt(n, 10));
@@ -4436,7 +4856,7 @@ class TopSlotEditor {
             }
         }
 
-        // 2) Portrait spec (independent!)
+        // 2) 4:3 Portrait spec (independent!)
         const rawP = (specP && specP.includes(':')) ? specP : TopSlotEditor.DEFAULT_SPEC_P;
         const [hdrP, bodyP] = rawP.split(':');
         const pc = parseInt(hdrP, 10);
@@ -4452,7 +4872,9 @@ class TopSlotEditor {
             }
         }
 
-        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = this.isPortrait ? 0 : 3;
+        if (!this._isSlotActive(this.selectedSlot)) {
+            this.selectedSlot = this.getSpec().mode === 'split' ? this._centerIdx : 0;
+        }
         this.render();
     }
 
@@ -4494,9 +4916,11 @@ class TopSlotEditor {
     }
 
     _isSlotActive(s) {
-        if (this.isPortrait) return s >= 0 && s < this.portraitCount;
-        if (s === 3) return true;
-        return (s < 3) ? (s < this.leftCount) : ((s - 4) < this.rightCount);
+        const spec = this.getSpec();
+        if (spec.mode === 'linear') return s >= 0 && s < this._curLinearCount;
+        const cIdx = spec.maxSide;
+        if (s === cIdx) return true;
+        return (s < cIdx) ? (s >= 0 && s < this._curLeftCount) : ((s - (cIdx + 1)) >= 0 && (s - (cIdx + 1)) < this._curRightCount);
     }
 
     _findSlotOf(code) {
@@ -4508,57 +4932,124 @@ class TopSlotEditor {
     }
 
     _slotShortName(s) {
-        if (this.isPortrait) return `Ô ${s + 1}`;
-        if (s === 3) return 'Giữa';
-        if (s < 3) return `Ô ${s + 1}`;
-        return `Ô ${this.leftCount + (s - 4) + 1}`;
+        const spec = this.getSpec();
+        if (spec.mode === 'linear') return `Ô ${s + 1}`;
+        const cIdx = spec.maxSide;
+        if (s === cIdx) return 'Giữa';
+        if (s < cIdx) return `T${s + 1}`;
+        return `P${s - cIdx}`;
     }
 
     _slotFullName(s) {
-        if (this.isPortrait) return `Ô ${s + 1} / ${this.portraitCount} (Màn Dọc)`;
-        if (s === 3) return 'Ô Giữa (Trung tâm)';
-        const num = this._slotShortName(s);
-        return (s < 3) ? `${num} (Trái ${s + 1})` : `${num} (Phải ${s - 3})`;
+        const spec = this.getSpec();
+        if (spec.mode === 'linear') return `Ô ${s + 1} / ${this._curLinearCount} (${spec.label})`;
+        const cIdx = spec.maxSide;
+        if (s === cIdx) return `Ô Giữa (Trung tâm · ${spec.label})`;
+        if (s < cIdx) return `Ô Trái ${s + 1} / ${this._curLeftCount}`;
+        return `Ô Phải ${s - cIdx} / ${this._curRightCount}`;
     }
 
     setSideCount(side, count) {
-        const n = Math.max(1, Math.min(3, parseInt(count, 10) || 3));
+        const spec = this.getSpec();
+        if (spec.mode !== 'split') return;
+        const n = Math.max(spec.minSide, Math.min(spec.maxSide, parseInt(count, 10) || spec.defaultLeft));
+        const isBar = (this.getModeKey() === 'bar_land');
+        const arr = isBar ? this.barLandSlots : this.slots;
+        const cIdx = spec.maxSide;
+
         if (side === 'left') {
-            for (let s = n; s < 3; s++) this.slots[s] = [];
-            this.leftCount = n;
+            for (let s = n; s < cIdx; s++) {
+                arr[s].forEach(c => { if (!arr[n - 1].includes(c)) arr[n - 1].push(c); });
+                arr[s] = [];
+            }
+            if (isBar) this.barLeftCount = n; else this.leftCount = n;
         } else {
-            for (let s = 4 + n; s < 7; s++) this.slots[s] = [];
-            this.rightCount = n;
+            for (let s = cIdx + 1 + n; s < arr.length; s++) {
+                arr[s].forEach(c => { if (!arr[cIdx + n].includes(c)) arr[cIdx + n].push(c); });
+                arr[s] = [];
+            }
+            if (isBar) this.barRightCount = n; else this.rightCount = n;
         }
-        if (!this._isSlotActive(this.selectedSlotL)) this.selectedSlotL = 3;
+        if (!this._isSlotActive(this.selectedSlot)) this.selectedSlot = cIdx;
+        if (isBar) this._saveBarProfiles();
         this.render();
         if (this.onChanged) this.onChanged();
     }
 
     setPortraitCount(count) {
-        const n = Math.max(3, Math.min(5, parseInt(count, 10) || 5));
-        // If reducing count, gracefully merge overflow icons into last active slot so nothing disappears unexpectedly
-        for (let s = n; s < 5; s++) {
-            if (this.pSlots[s].length > 0) {
-                this.pSlots[s].forEach(code => {
-                    if (!this.pSlots[n - 1].includes(code)) this.pSlots[n - 1].push(code);
+        const spec = this.getSpec();
+        if (spec.mode !== 'linear') return;
+        const n = Math.max(spec.minCount, Math.min(spec.maxCount, parseInt(count, 10) || spec.defaultCount));
+        const isBar = (this.getModeKey() === 'bar_port');
+        const arr = isBar ? this.barPortSlots : this.pSlots;
+        for (let s = n; s < arr.length; s++) {
+            if (arr[s].length > 0) {
+                arr[s].forEach(code => {
+                    if (!arr[n - 1].includes(code)) arr[n - 1].push(code);
                 });
-                this.pSlots[s] = [];
+                arr[s] = [];
             }
         }
-        this.portraitCount = n;
-        if (this.selectedSlotP >= n) this.selectedSlotP = n - 1;
+        if (isBar) this.barPortCount = n; else this.portraitCount = n;
+        if (this.selectedSlot >= n) this.selectedSlot = n - 1;
+        if (isBar) this._saveBarProfiles();
         this.render();
         if (this.onChanged) this.onChanged();
     }
 
-    resetDefault() {
-        if (this.isPortrait) {
-            this.parse(this.serialize(), TopSlotEditor.DEFAULT_SPEC_P);
-            this.selectedSlotP = 2;
+    expandToMaxCapacity() {
+        const spec = this.getSpec();
+        if (spec.mode === 'linear') {
+            this.setPortraitCount(spec.maxCount);
         } else {
+            const isBar = (this.getModeKey() === 'bar_land');
+            if (isBar) { this.barLeftCount = spec.maxSide; this.barRightCount = spec.maxSide; this._saveBarProfiles(); }
+            else { this.leftCount = spec.maxSide; this.rightCount = spec.maxSide; }
+            this.render();
+            if (this.onChanged) this.onChanged();
+        }
+    }
+
+    autoOptimizeForScreen() {
+        const cap = this.computeCapacity();
+        if (cap.optimizeAction && cap.optimizeAction.type === 'linear') {
+            this.setPortraitCount(cap.optimizeAction.count);
+        }
+    }
+
+    focusFirstEmptySlot() {
+        const cap = this.computeCapacity();
+        if (cap.firstEmptyIdx >= 0) {
+            this.selectedSlot = cap.firstEmptyIdx;
+            this.render();
+        } else if (cap.expandableSlots > 0) {
+            this.expandToMaxCapacity();
+            const cap2 = this.computeCapacity();
+            if (cap2.firstEmptyIdx >= 0) {
+                this.selectedSlot = cap2.firstEmptyIdx;
+                this.render();
+            }
+        }
+    }
+
+    resetDefault() {
+        const k = this.getModeKey();
+        if (k === '43_port') {
+            this.parse(this.serialize(), TopSlotEditor.DEFAULT_SPEC_P);
+            this.selectedSlot = 2;
+        } else if (k === '43_land') {
             this.parse(TopSlotEditor.DEFAULT_SPEC, this.serializePortrait());
-            this.selectedSlotL = 3;
+            this.selectedSlot = 3;
+        } else if (k === 'bar_land') {
+            this.barLeftCount = 4; this.barRightCount = 4;
+            this.barLandSlots = [['G'], ['M'], ['D', 'T'], ['S'], [], ['C'], ['A'], ['P'], ['F', 'R'], ['H'], ['E']];
+            this.selectedSlot = 5;
+            this._saveBarProfiles();
+        } else if (k === 'bar_port') {
+            this.barPortCount = 6;
+            this.barPortSlots = [['G'], ['M'], ['C'], ['D', 'S', 'T'], ['A', 'P'], ['H', 'F', 'R'], []];
+            this.selectedSlot = 2;
+            this._saveBarProfiles();
         }
         this.render();
         if (this.onChanged) this.onChanged();
@@ -4577,6 +5068,7 @@ class TopSlotEditor {
             else arr.push(code);
             this.selectedSlot = targetSlotIdx;
         }
+        if (this.screenFamily === 'bar') this._saveBarProfiles();
         this.render();
         if (this.onChanged) this.onChanged();
     }
@@ -4594,8 +5086,111 @@ class TopSlotEditor {
         const j = i + delta;
         if (i < 0 || j < 0 || j >= arr.length) return;
         [arr[i], arr[j]] = [arr[j], arr[i]];
+        if (this.screenFamily === 'bar') this._saveBarProfiles();
         this.render();
         if (this.onChanged) this.onChanged();
+    }
+
+    _renderCapacityBox(cap) {
+        const box = document.getElementById('topSlotCapacityBox');
+        if (!box) return;
+        const { spec } = cap;
+
+        const openText = (cap.emptyCount > 0 && cap.expandableSlots > 0)
+            ? `Còn trống ${cap.emptyCount} ô (+ mở thêm ${cap.expandableSlots} ô)`
+            : (cap.emptyCount > 0
+                ? `Còn trống ${cap.emptyCount} / ${cap.activeSlots} ô`
+                : (cap.expandableSlots > 0
+                    ? `Kín ${cap.activeSlots} ô (+ mở thêm được ${cap.expandableSlots} ô)`
+                    : `Đã dùng hết ${cap.maxMiddleSlots}/${cap.maxMiddleSlots} ô`));
+
+        const fitLabel = cap.fitLevel === 'warn'
+            ? `⚠️ ~${cap.avgIconPx} px/ô (Hơi sát)`
+            : (cap.fitLevel === 'roomy'
+                ? `✓ ~${cap.avgIconPx} px/ô (Rất thoáng)`
+                : `✓ ~${cap.avgIconPx} px/ô (Vừa chuẩn)`);
+
+        const actionBtns = [];
+        if (cap.optimizeAction) {
+            actionBtns.push(`<button type="button" class="cap-act-btn warn" onclick="autoOptimizeTopSlots()">${cap.optimizeAction.label}</button>`);
+        }
+        if (cap.emptyCount > 0) {
+            actionBtns.push(`<button type="button" class="cap-act-btn" onclick="focusEmptyTopSlot()">🎯 Chọn ô trống</button>`);
+        } else if (cap.expandableSlots > 0) {
+            actionBtns.push(`<button type="button" class="cap-act-btn" onclick="expandTopSlotsToMax()">➕ Mở full ${cap.maxMiddleSlots} ô tối đa</button>`);
+        }
+
+        const warnHtml = cap.crowdingWarn
+            ? `<div class="cap-warn-row">${cap.crowdingWarn}</div>`
+            : '';
+
+        box.className = `slot-cap-box fit-${cap.fitLevel}`;
+        box.innerHTML = `
+            <div class="cap-formula-row">
+                <span class="cap-f-chip">📐 <b>${spec.label} (${spec.dimLabel})</b></span>
+                <span class="cap-f-op">−</span>
+                <span class="cap-f-chip locked">🔒 <b>2 Xi-nhan cố định</b> (${cap.turnRealPair}px)</span>
+                <span class="cap-f-op">=</span>
+                <span class="cap-f-chip usable">Vùng giữa: <b>${cap.usableRealW}px</b> → tối đa <b>${cap.maxMiddleSlots} ô icon</b></span>
+            </div>
+            <div class="cap-stats-row">
+                <div class="cap-stat">
+                    <span class="cap-stat-lbl">Sức chứa vùng giữa</span>
+                    <span class="cap-stat-val"><b>${cap.activeSlots}</b> / ${cap.maxMiddleSlots} ô <small>(+${2} xi-nhan khóa)</small></span>
+                </div>
+                <div class="cap-stat">
+                    <span class="cap-stat-lbl">Đã đặt icon</span>
+                    <span class="cap-stat-val"><b>${cap.filledCount}</b> ô <small>(${cap.totalIconsPlaced}/12 đèn)</small></span>
+                </div>
+                <div class="cap-stat ${cap.totalOpenSpots > 0 ? 'has-room' : 'is-full'}">
+                    <span class="cap-stat-lbl">Chỗ còn trống ở giữa</span>
+                    <span class="cap-stat-val"><b>${openText}</b></span>
+                </div>
+            </div>
+            <div class="cap-meter-row">
+                <div class="cap-meter-track"><div class="cap-meter-fill" style="width:${Math.min(100, cap.fillPct)}%"></div></div>
+                <span class="cap-fit-pill ${cap.fitLevel}">${fitLabel}</span>
+                <div class="cap-actions">${actionBtns.join('')}</div>
+            </div>
+            ${warnHtml}
+        `;
+    }
+
+    _renderDynamicToolbar(cap) {
+        const tb = document.getElementById('topSlotToolbarDyn');
+        if (!tb) return;
+        const { spec } = cap;
+        if (spec.mode === 'linear') {
+            const btns = [];
+            for (let n = spec.minCount; n <= spec.maxCount; n++) {
+                const isRec = (n === cap.recommendedMaxSlots);
+                const act = (this._curLinearCount === n) ? ' active' : '';
+                btns.push(`<button type="button" class="slot-cnt-btn${act}" onclick="setPortraitSlotCount(${n})">${n} ô${isRec ? ' ★' : ''}</button>`);
+            }
+            tb.innerHTML = `
+                <div class="slot-cnt-group">
+                    <span>Số ô giữa (${spec.dimLabel} · tối đa ${spec.maxCount} ô):</span>
+                    ${btns.join('')}
+                </div>
+            `;
+        } else {
+            const lBtns = [], rBtns = [];
+            for (let n = spec.minSide; n <= spec.maxSide; n++) {
+                lBtns.push(`<button type="button" class="slot-cnt-btn${this._curLeftCount === n ? ' active' : ''}" onclick="setTopSlotCount('left',${n})">${n}</button>`);
+                rBtns.push(`<button type="button" class="slot-cnt-btn${this._curRightCount === n ? ' active' : ''}" onclick="setTopSlotCount('right',${n})">${n}</button>`);
+            }
+            tb.innerHTML = `
+                <div class="slot-cnt-group">
+                    <span>Cánh Trái (1–${spec.maxSide}):</span>
+                    ${lBtns.join('')}
+                </div>
+                <div class="slot-cnt-group">
+                    <span>Cánh Phải (1–${spec.maxSide}):</span>
+                    ${rBtns.join('')}
+                </div>
+                <span class="slot-mid-hint">+ 1 ô Giữa cố định vị trí = <b>${cap.activeSlots} / ${cap.maxMiddleSlots} ô</b></span>
+            `;
+        }
     }
 
     render() {
@@ -4604,69 +5199,55 @@ class TopSlotEditor {
         const palette = document.getElementById('hudIconPalette');
         if (!hudBar || !prioBox || !palette) return;
 
-        // Toggle Landscape vs Portrait slot toolbars
-        const tbL = document.getElementById('topSlotToolbarLand');
-        const tbP = document.getElementById('topSlotToolbarPort');
+        const cap = this.computeCapacity();
+        const { spec } = cap;
         const resetBtn = document.getElementById('topSlotResetBtn');
         const modeTag  = document.getElementById('topSlotModeTag');
-        if (tbL) tbL.style.display = this.isPortrait ? 'none' : 'flex';
-        if (tbP) tbP.style.display = this.isPortrait ? 'flex' : 'none';
-        if (resetBtn) resetBtn.textContent = this.isPortrait ? '↺ Mặc định 5 ô dọc (Bỏ giờ)' : '↺ Mặc định 9 ô ngang';
+        if (resetBtn) {
+            resetBtn.textContent = spec.mode === 'linear'
+                ? `↺ Mặc định ${spec.defaultCount} ô (${spec.dimLabel})`
+                : `↺ Mặc định ${spec.defaultLeft + 1 + spec.defaultRight} ô (${spec.dimLabel})`;
+        }
         if (modeTag) {
-            if (this.screenFamily === 'bar') {
-                modeTag.textContent = this.isPortrait
-                    ? '▮ Hồ sơ Màn Dài Dọc 400px (lưu riêng — rộng gấp 1.67× màn 2.4" dọc)'
-                    : '▬ Hồ sơ Màn Dài Ngang 960px (toàn cảnh 2.4:1 — dư chỗ hiện đủ 9 ô + đồng hồ)';
-            } else {
-                modeTag.textContent = this.isPortrait
-                    ? '📱 Hồ sơ Màn Dọc 240px (lưu riêng — không ảnh hưởng Màn Ngang)'
-                    : '🖥️ Hồ sơ Màn Ngang 320px (lưu riêng — không ảnh hưởng Màn Dọc)';
-            }
+            modeTag.textContent = `${this.isPortrait ? '📱' : '🖥️'} Hồ sơ ${spec.label} (${spec.dimLabel}) — lưu riêng, không ảnh hưởng hướng/màn hình khác`;
             modeTag.classList.toggle('is-port', this.isPortrait);
         }
 
-        // Update count buttons & badge
-        document.querySelectorAll('.slot-cnt-btn').forEach(btn => {
-            const side = btn.dataset.side;
-            const n = parseInt(btn.dataset.cnt, 10);
-            if (side === 'port') btn.classList.toggle('active', this.portraitCount === n);
-            else btn.classList.toggle('active', (side === 'left' ? this.leftCount : this.rightCount) === n);
-        });
-        const totalBadge = document.getElementById('topSlotTotalBadge');
-        if (totalBadge) {
-            if (this.isPortrait) {
-                const availW = (this.screenFamily === 'bar') ? 340 : 184;
-                const pxPer = Math.round(availW / this.portraitCount);
-                const hasClk = this.hasClockVisible();
-                totalBadge.textContent = `${this.portraitCount} ô giữa (${pxPer} px/ô) + 2 xi-nhan • ${hasClk ? 'Đang hiện đồng hồ' : 'Đã bỏ đồng hồ (rất thoáng)'}`;
-            } else {
-                const total = 3 + this.leftCount + this.rightCount;
-                totalBadge.textContent = `Tổng ${total} ô (${this.leftCount} trái + giữa + ${this.rightCount} phải + 2 xi-nhan)`;
-            }
-        }
+        this._renderCapacityBox(cap);
+        this._renderDynamicToolbar(cap);
 
-        // Render Live Pure-Black HUD Top Bar Preview
+        // Render Live Pure-Black HUD Top Bar Preview with LOCKED Turn Signals + Exact Per-Slot Pixel Widths
         hudBar.innerHTML = '';
         hudBar.classList.toggle('portrait-bar', this.isPortrait);
+        hudBar.classList.toggle('bar-wide', this.screenFamily === 'bar' && !this.isPortrait);
         const activeArr = this._activeSlots;
 
-        const makeFixed = (html) => {
+        const makeFixedTurn = (isRight) => {
             const el = document.createElement('div');
-            el.className = 'hbar-fixed';
-            el.innerHTML = html;
+            el.className = 'hbar-fixed locked-turn';
+            el.title = 'Vị trí Xi-nhan mặc định được khóa cố định ở 2 góc ngoài cùng để đảm bảo an toàn — không thể ghi đè';
+            const svg = isRight
+                ? `<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M14 2 L25 11 L14 20 L14 15 L1 15 L1 7 L14 7 Z" fill="#00e85b"/></svg>`
+                : `<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M12 2 L1 11 L12 20 L12 15 L25 15 L25 7 L12 7 Z" fill="#00e85b"/></svg>`;
+            el.innerHTML = `<span class="turn-lock-tag">🔒 Khóa</span>${svg}<span class="turn-lock-sub">Xi-nhan</span>`;
             return el;
         };
 
         const makeSlotTile = (s, isCenter = false) => {
             const items = activeArr[s] || [];
-            const tile = document.createElement('div');
-            tile.className = 'hbar-slot' + (isCenter ? ' center-slot' : '') + (this.selectedSlot === s ? ' selected' : '') + (items.length === 0 ? ' empty' : '');
+            const geo   = cap.slotGeometry[s];
+            const tile  = document.createElement('div');
+            tile.className = 'hbar-slot'
+                + (isCenter ? ' center-slot' : '')
+                + (geo && geo.isClockWide ? ' clock-wide' : '')
+                + (this.selectedSlot === s ? ' selected' : '')
+                + (items.length === 0 ? ' empty' : '');
             tile.dataset.dropSlot = String(s);
-            tile.title = `${this._slotFullName(s)} — Bấm để chọn hoặc kéo thả icon vào đây`;
+            tile.title = `${this._slotFullName(s)} (~${geo ? geo.widthPx : 36}px) — Bấm để chọn hoặc kéo thả icon vào đây`;
 
             const lbl = document.createElement('div');
             lbl.className = 'hbar-slot-lbl';
-            lbl.textContent = this._slotShortName(s);
+            lbl.innerHTML = `${this._slotShortName(s)} <span class="hbar-px">${geo ? geo.widthPx + 'px' : ''}</span>`;
             tile.appendChild(lbl);
 
             const main = document.createElement('div');
@@ -4688,7 +5269,7 @@ class TopSlotEditor {
                     this.dragCode = null;
                 });
             } else {
-                main.innerHTML = `<span class="hbar-plus">+</span>`;
+                main.innerHTML = `<span class="hbar-plus-badge">+ Trống</span>`;
             }
             tile.appendChild(main);
 
@@ -4711,39 +5292,41 @@ class TopSlotEditor {
             return tile;
         };
 
-        hudBar.appendChild(makeFixed(`<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M12 2 L1 11 L12 20 L12 15 L25 15 L25 7 L12 7 Z" fill="#00e85b"/></svg>`));
+        hudBar.appendChild(makeFixedTurn(false));
 
-        if (this.isPortrait) {
+        if (spec.mode === 'linear') {
             const grp = document.createElement('div');
             grp.className = 'hbar-group';
-            for (let i = 0; i < this.portraitCount; i++) grp.appendChild(makeSlotTile(i, false));
+            for (let i = 0; i < this._curLinearCount; i++) grp.appendChild(makeSlotTile(i, false));
             hudBar.appendChild(grp);
         } else {
+            const cIdx = spec.maxSide;
             const leftGrp = document.createElement('div');
             leftGrp.className = 'hbar-group';
-            for (let i = 0; i < this.leftCount; i++) leftGrp.appendChild(makeSlotTile(i, false));
+            for (let i = 0; i < this._curLeftCount; i++) leftGrp.appendChild(makeSlotTile(i, false));
             hudBar.appendChild(leftGrp);
-            hudBar.appendChild(makeSlotTile(3, true));
+            hudBar.appendChild(makeSlotTile(cIdx, true));
             const rightGrp = document.createElement('div');
             rightGrp.className = 'hbar-group';
-            for (let i = 0; i < this.rightCount; i++) rightGrp.appendChild(makeSlotTile(4 + i, false));
+            for (let i = 0; i < this._curRightCount; i++) rightGrp.appendChild(makeSlotTile(cIdx + 1 + i, false));
             hudBar.appendChild(rightGrp);
         }
 
-        hudBar.appendChild(makeFixed(`<svg viewBox="0 0 26 22" class="hud-svg-turn"><path d="M14 2 L25 11 L14 20 L14 15 L1 15 L1 7 L14 7 Z" fill="#00e85b"/></svg>`));
+        hudBar.appendChild(makeFixedTurn(true));
 
         // Priority Inspector for Selected Slot
         const selItems = activeArr[this.selectedSlot] || [];
+        const selGeo   = cap.slotGeometry[this.selectedSlot];
         prioBox.innerHTML = '';
         const hdr = document.createElement('div');
         hdr.className = 'insp-hdr';
-        hdr.innerHTML = `<span><b>${this._slotFullName(this.selectedSlot)}</b> — Thứ tự ưu tiên (trái → phải):</span><span class="insp-hint">Bấm icon bên dưới để thêm/gỡ, hoặc kéo thẳng vào ô bất kỳ</span>`;
+        hdr.innerHTML = `<span><b>${this._slotFullName(this.selectedSlot)}</b> (${selGeo ? selGeo.widthPx + 'px' : ''}) — Ưu tiên trái → phải:</span><span class="insp-hint">Bấm icon bên dưới để thêm/gỡ, hoặc kéo thẳng vào ô</span>`;
         prioBox.appendChild(hdr);
 
         const row = document.createElement('div');
         row.className = 'insp-row';
         if (selItems.length === 0) {
-            row.innerHTML = `<div class="insp-empty">Ô này đang trống — kéo hoặc bấm 1 icon đèn bên dưới để đặt vào <b>${this._slotShortName(this.selectedSlot)}</b></div>`;
+            row.innerHTML = `<div class="insp-empty">Ô này đang <b>TRỐNG</b> — bấm 1 icon bên dưới để đặt ngay vào <b>${this._slotShortName(this.selectedSlot)}</b>!</div>`;
         } else {
             selItems.forEach((code, idx) => {
                 const meta = TopSlotEditor.ITEMS[code];
@@ -4795,7 +5378,7 @@ class TopSlotEditor {
                 ? `Đang nằm trong ${this._slotShortName(inSlot)} — bấm để ẩn, hoặc kéo sang ô khác`
                 : `Kéo thả vào ô bất kỳ, hoặc bấm để đưa vào ${this._slotShortName(this.selectedSlot)}`;
 
-            let badgeTxt = (code === 'C' && this.isPortrait && inSlot < 0) ? 'Ẩn (Khuyên dùng)' : 'Đang ẩn';
+            let badgeTxt = (code === 'C' && !spec.clockRecommended && inSlot < 0) ? 'Ẩn (Khuyên dùng)' : 'Đang ẩn';
             if (inSlot >= 0) {
                 const rank = activeArr[inSlot].indexOf(code) + 1;
                 badgeTxt = `${this._slotShortName(inSlot)} · #${rank}`;
@@ -5327,31 +5910,40 @@ class HudPreviewController {
             ctx.restore();
         };
 
-        const slots = st.topBarSlots || [];
-        if (st.isPortrait) {
-            const cnt = Math.max(3, Math.min(5, st.portraitSlotCount || 5));
-            const avail = W - 56;
-            const step = avail / cnt;
-            for (let i = 0; i < cnt; i++) {
-                const arr = slots[i] || [];
-                if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * step);
-            }
+        const layout = st.topBarLayout || [];
+        if (layout.length > 0) {
+            layout.forEach(slot => {
+                if (slot.items && slot.items.length > 0) {
+                    drawCode(slot.items[0], Math.round(slot.cxNorm * W));
+                }
+            });
         } else {
-            const lc = st.leftSlotCount || 3;
-            const rc = st.rightSlotCount || 3;
-            const cxMid = W / 2;
-            const centerArr = slots[3] || [];
-            if (centerArr.length > 0) drawCode(centerArr[0], cxMid);
-            const leftSpan = (cxMid - 34) - 28;
-            for (let i = 0; i < lc; i++) {
-                const arr = slots[i] || [];
-                if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * (leftSpan / lc));
-            }
-            const rightStart = cxMid + 34;
-            const rightSpan = (W - 28) - rightStart;
-            for (let i = 0; i < rc; i++) {
-                const arr = slots[4 + i] || [];
-                if (arr.length > 0) drawCode(arr[0], rightStart + (i + 0.5) * (rightSpan / rc));
+            const slots = st.topBarSlots || [];
+            if (st.isPortrait) {
+                const cnt = Math.max(3, Math.min(7, st.portraitSlotCount || 5));
+                const avail = W - 56;
+                const step = avail / cnt;
+                for (let i = 0; i < cnt; i++) {
+                    const arr = slots[i] || [];
+                    if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * step);
+                }
+            } else {
+                const lc = st.leftSlotCount || 3;
+                const rc = st.rightSlotCount || 3;
+                const cxMid = W / 2;
+                const centerArr = slots[3] || [];
+                if (centerArr.length > 0) drawCode(centerArr[0], cxMid);
+                const leftSpan = (cxMid - 34) - 28;
+                for (let i = 0; i < lc; i++) {
+                    const arr = slots[i] || [];
+                    if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * (leftSpan / lc));
+                }
+                const rightStart = cxMid + 34;
+                const rightSpan = (W - 28) - rightStart;
+                for (let i = 0; i < rc; i++) {
+                    const arr = slots[4 + i] || [];
+                    if (arr.length > 0) drawCode(arr[0], rightStart + (i + 0.5) * (rightSpan / rc));
+                }
             }
         }
         ctx.fillStyle = 'rgba(148,163,184,0.16)';
@@ -7221,6 +7813,7 @@ class CyberHudApp {
             showRpm:           (document.getElementById('rpm_bar_enable')?.value !== '0'),
             bx7UiMask:         rawUi,
             driveLeftMask:     drvMsk,
+            topBarLayout:      this.topSlotCtrl ? this.topSlotCtrl.getPreviewBarLayout() : [],
             topBarSlots:       this.topSlotCtrl ? (isPort ? this.topSlotCtrl.pSlots : this.topSlotCtrl.slots) : [],
             leftSlotCount:     this.topSlotCtrl ? this.topSlotCtrl.leftCount : 3,
             rightSlotCount:    this.topSlotCtrl ? this.topSlotCtrl.rightCount : 3,
@@ -8885,9 +9478,12 @@ window.clearAllLut       = () => app.calibCtrl.clearAll();
 window.fitFormulaFromLut = () => app.calibCtrl.fitFormula();
 window.onDirectCalibChange = () => app.calibCtrl.onDirectFormulaChange();
 window.onToggleChipChange  = (cb) => app.tripCtrl.onToggleChip(cb);
-window.setTopSlotCount     = (side, cnt) => app.topSlotCtrl.setSideCount(side, cnt);
-window.setPortraitSlotCount= (cnt) => app.topSlotCtrl.setPortraitCount(cnt);
-window.resetTopSlots       = () => app.topSlotCtrl.resetDefault();
+window.setTopSlotCount       = (side, cnt) => app.topSlotCtrl.setSideCount(side, cnt);
+window.setPortraitSlotCount  = (cnt) => app.topSlotCtrl.setPortraitCount(cnt);
+window.resetTopSlots         = () => app.topSlotCtrl.resetDefault();
+window.expandTopSlotsToMax   = () => app.topSlotCtrl.expandToMaxCapacity();
+window.autoOptimizeTopSlots  = () => app.topSlotCtrl.autoOptimizeForScreen();
+window.focusEmptyTopSlot     = () => app.topSlotCtrl.focusFirstEmptySlot();
 window.switchMainTab       = (t) => app.switchMainTab(t);
 window.setScreenFamily     = (f) => app.setScreenFamily(f);
 window.setScreenVariant    = (v) => app.setScreenVariant(v);
