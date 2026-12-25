@@ -1479,6 +1479,222 @@ select.cselect-native { display: none !important; }
 }
 
 /* === CSS Module: 03_screen_and_boot.css === */
+/* Live HUD Preview EV SOC Quick Test Strip & Custom Battery Color Threshold Editor */
+.hud-prev-soc-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 460px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(10, 16, 29, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    margin-top: 2px;
+}
+.hud-prev-soc-strip label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    white-space: nowrap;
+    margin: 0;
+}
+.hud-prev-soc-strip input[type="range"] {
+    flex: 1;
+    min-width: 100px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+.ev-soc-test-badge {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(3, 7, 18, 0.9);
+    border: 1.5px solid #22c55e;
+    color: #22c55e;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.ev-soc-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+}
+.ev-soc-bar-wrap {
+    margin: 10px 0 12px 0;
+}
+.ev-soc-gradient-bar {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 24px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: #030712;
+}
+.ev-soc-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.71rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.16s ease, background-color 0.14s ease;
+    border-right: 1px solid rgba(0, 0, 0, 0.35);
+}
+.ev-soc-seg:last-of-type { border-right: none; }
+.ev-soc-pin {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1.5px #000000, 0 0 8px rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+    transition: left 0.08s linear;
+}
+.ev-soc-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ev-soc-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(10, 16, 29, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.ev-soc-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 124px;
+    font-variant-numeric: tabular-nums;
+}
+.ev-soc-from {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #94a3b8;
+    min-width: 34px;
+    text-align: right;
+}
+.ev-soc-dash {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+.ev-soc-pct-inp {
+    width: 58px !important;
+    min-height: 30px !important;
+    padding: 3px 6px !important;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.86rem !important;
+    border-radius: 7px !important;
+}
+.ev-soc-pct-unit {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+.ev-soc-cap-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+.ev-soc-color-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.ev-soc-native-col {
+    width: 34px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 1px !important;
+    border-radius: 7px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: #030712 !important;
+    cursor: pointer;
+}
+.ev-soc-hex {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    min-width: 60px;
+}
+.ev-soc-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+.ev-soc-swatch {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+    cursor: pointer;
+}
+.ev-soc-swatch:hover {
+    transform: scale(1.14);
+    border-color: #ffffff;
+    box-shadow: none;
+}
+.ev-soc-swatch.active {
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.75);
+}
+.ev-soc-act {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+}
+.ev-soc-del-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 7px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.36);
+    color: #fca5a5;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: none;
+}
+.ev-soc-del-btn:hover {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: #f87171;
+    transform: none;
+    box-shadow: none;
+}
+.ev-soc-lock-ico {
+    font-size: 0.82rem;
+    opacity: 0.65;
+    padding: 0 6px;
+}
+
 /* 03_screen_and_boot.css — 2-Step Screen Type/Orientation, OEM Layouts & 60fps Boot Simulator */
 /* Screen Type (Step 1) + Ngang/Dọc (Step 2) Visual Switcher */
 .step-subhdr {
@@ -2754,6 +2970,11 @@ input[type="range"].range-high {
                         <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="overspeed" onclick="setHudPreviewScenario('overspeed')">🚨 Quá tốc độ</button>
                         <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="clean" onclick="setHudPreviewScenario('clean')">🛣️ Đường thoáng</button>
                     </div>
+                    <div id="hudPrevSocWrap" class="hud-prev-soc-strip" style="display:none;">
+                        <label for="hudPrevSocSlider">🔋 Thử mức Pin EV:</label>
+                        <input type="range" id="hudPrevSocSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
+                        <span id="hudPrevSocBadge" class="ev-soc-test-badge">65% · ~261 km</span>
+                    </div>
                 </div>
             </div>
 
@@ -2948,6 +3169,31 @@ input[type="range"].range-high {
                     <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
                     <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
                     <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>🔋 Pin EV / ⛽ Xăng (%)</span></label>
+                </div>
+
+                <!-- Custom EV Battery % Thresholds & Colors (1..8 ranges, live spectrum bar + test slider!) -->
+                <div id="evSocColorSection" class="ev-soc-section">
+                    <div class="chip-group-title" style="margin-top:0;">
+                        <span>🔋 Tùy chỉnh Mốc % Pin EV &amp; Màu sắc (<b id="evSocBandCount" style="color:#38bdf8;">4</b> / 8 mốc)</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('std4')">⚡ 4 mốc chuẩn</button>
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('pro5')">🌈 5 mốc (0-20-50-70-90-100)</button>
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('simple3')">🔋 3 mốc gọn</button>
+                            <button type="button" id="evSocAddBtn" class="chip-preset-btn" onclick="addEvSocBand()">+ Thêm mốc pin</button>
+                        </div>
+                    </div>
+                    <div class="note" style="margin:-4px 0 8px 0;">
+                        Tự thêm / sửa mốc <b>% Pin</b> và chọn <b>màu sắc</b> tùy ý (VD: 0–20% Đỏ · 20–50% Cam · 50–70% Vàng · 70–90% Xanh băng · 90–100% Xanh lá). Cả biểu tượng Pin &amp; số % trên HUD sẽ đổi màu ngay theo mốc!
+                    </div>
+                    <div class="ev-soc-bar-wrap">
+                        <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
+                    </div>
+                    <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px;">
+                        <label for="evSocTestSlider">🧪 Kéo thử mức Pin % trên mô phỏng:</label>
+                        <input type="range" id="evSocTestSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
+                        <span id="evSocTestBadge" class="ev-soc-test-badge">65% · ~261 km</span>
+                    </div>
+                    <div id="evSocBandRows" class="ev-soc-rows"></div>
                 </div>
 
                 <!-- Only shown when parked_mode is 1 or 2! -->
@@ -4066,7 +4312,7 @@ class ConfigModel {
         const scr = isSimMode ? '6' : '6';
         const x7Lut = (typeof CAR_PROFILES !== 'undefined' && CAR_PROFILES.beijing_x7 && CAR_PROFILES.beijing_x7.defaultObdLut)
             ? CAR_PROFILES.beijing_x7.defaultObdLut : '';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E`;
     }
 
     static normalizeViText(str) {
@@ -4130,6 +4376,7 @@ class ConfigModel {
             driveLeftMask: 15,
             tripMask: 123,
             tripOrder: ConfigModel.DEFAULT_TRIP_ORDER,
+            evSocColors: '20:FF2424,50:FF8C00,70:FFE600,100:22C55E',
         };
         (rawStr || '').split(';').forEach(pair => {
             const [k, v] = pair.split('=');
@@ -4148,6 +4395,7 @@ class ConfigModel {
             else if (k === 'drive_left_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.driveLeftMask = n; }
             else if (k === 'trip_mask') { const n = parseInt(v, 10); if (!isNaN(n)) out.tripMask = n; }
             else if (k === 'trip_order') out.tripOrder = v;
+            else if (k === 'ev_soc_colors') out.evSocColors = v;
             else if (k !== 'raw_obd_speed') out.fields[k] = v;
         });
         return out;
@@ -5826,6 +6074,265 @@ class TripGridController {
     }
 }
 
+// === Module: EvSocColorController.js ===
+/**
+ * EvSocColorController — Dynamic Custom EV Battery % Threshold & Color Editor
+ * Supports 1..8 user-defined ascending SOC% ranges (e.g. 0-20 Red, 20-50 Orange, 50-70 Yellow, 70-90 Cyan, 90-100 Green)
+ * with live proportional color spectrum bar, quick HUD neon swatches, native color picker, and interactive test slider.
+ */
+class EvSocColorController {
+    static MAX_BANDS    = 8;
+    static DEFAULT_SPEC = '20:FF2424,50:FF8C00,70:FFE600,100:22C55E';
+
+    static PRESETS = {
+        std4: [
+            { maxPct: 20,  hex: '#FF2424' },
+            { maxPct: 50,  hex: '#FF8C00' },
+            { maxPct: 70,  hex: '#FFE600' },
+            { maxPct: 100, hex: '#22C55E' },
+        ],
+        pro5: [
+            { maxPct: 20,  hex: '#FF2424' },
+            { maxPct: 50,  hex: '#FF8C00' },
+            { maxPct: 70,  hex: '#FFE600' },
+            { maxPct: 90,  hex: '#38BDF8' },
+            { maxPct: 100, hex: '#22C55E' },
+        ],
+        simple3: [
+            { maxPct: 15,  hex: '#FF2424' },
+            { maxPct: 35,  hex: '#FFE600' },
+            { maxPct: 100, hex: '#22C55E' },
+        ],
+    };
+
+    static SWATCHES = [
+        { hex: '#FF2424', name: 'Đỏ' },
+        { hex: '#FF8C00', name: 'Cam' },
+        { hex: '#FFE600', name: 'Vàng' },
+        { hex: '#22C55E', name: 'Xanh lá' },
+        { hex: '#38BDF8', name: 'Xanh băng' },
+        { hex: '#C084FC', name: 'Tím neon' },
+        { hex: '#FFFFFF', name: 'Trắng' },
+    ];
+
+    constructor(onChanged, onPreviewOnly) {
+        this.onChanged = onChanged;
+        this.onPreviewOnly = onPreviewOnly || onChanged;
+        this.bands = EvSocColorController.PRESETS.std4.map(b => ({ ...b }));
+        this.testSocPct = 65;
+    }
+
+    static normalizeHex(raw) {
+        const clean = String(raw || '').trim().replace(/^#/, '').toUpperCase();
+        if (/^[0-9A-F]{6}$/.test(clean)) return '#' + clean;
+        return '#22C55E';
+    }
+
+    _sanitizeBands(list) {
+        const map = new Map();
+        (list || []).forEach(b => {
+            const p = Math.max(1, Math.min(100, parseInt(b.maxPct, 10) || 100));
+            map.set(p, EvSocColorController.normalizeHex(b.hex));
+        });
+        let arr = Array.from(map.entries())
+            .map(([maxPct, hex]) => ({ maxPct, hex }))
+            .sort((a, b) => a.maxPct - b.maxPct)
+            .slice(0, EvSocColorController.MAX_BANDS);
+        if (arr.length === 0) {
+            arr = EvSocColorController.PRESETS.std4.map(b => ({ ...b }));
+        }
+        // Always anchor top ceiling at 100% so 0..100% has zero uncolored gap
+        arr[arr.length - 1].maxPct = 100;
+        return arr;
+    }
+
+    parse(specStr) {
+        const raw = String(specStr || '').trim();
+        if (!raw) {
+            this.bands = EvSocColorController.PRESETS.std4.map(b => ({ ...b }));
+            this.render();
+            return;
+        }
+        const parsed = [];
+        raw.split(',').forEach(item => {
+            const [pStr, hStr] = item.split(':');
+            if (!pStr || !hStr) return;
+            const p = parseInt(pStr, 10);
+            if (!isNaN(p) && p >= 1 && p <= 100) {
+                parsed.push({ maxPct: p, hex: EvSocColorController.normalizeHex(hStr) });
+            }
+        });
+        this.bands = this._sanitizeBands(parsed);
+        this.render();
+    }
+
+    serialize() {
+        return this.bands.map(b => `${b.maxPct}:${b.hex.replace(/^#/, '').toUpperCase()}`).join(',');
+    }
+
+    evalColor(socPct) {
+        const p = Math.max(0, Math.min(100, parseInt(socPct, 10) || 0));
+        for (let i = 0; i < this.bands.length; i++) {
+            if (p <= this.bands[i].maxPct) return this.bands[i].hex;
+        }
+        return this.bands[this.bands.length - 1]?.hex || '#22C55E';
+    }
+
+    applyPreset(key) {
+        const src = EvSocColorController.PRESETS[key];
+        if (!src) return;
+        this.bands = src.map(b => ({ ...b }));
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    addBand() {
+        if (this.bands.length >= EvSocColorController.MAX_BANDS) return;
+        // Find widest interval to split cleanly
+        let bestIdx = 0, bestSpan = -1, bestStart = 0;
+        let prev = 0;
+        for (let i = 0; i < this.bands.length; i++) {
+            const span = this.bands[i].maxPct - prev;
+            if (span > bestSpan) {
+                bestSpan = span;
+                bestIdx = i;
+                bestStart = prev;
+            }
+            prev = this.bands[i].maxPct;
+        }
+        if (bestSpan < 2) return;
+        const mid = Math.max(1, Math.min(99, Math.round((bestStart + this.bands[bestIdx].maxPct) / 2)));
+        // Pick an unused vivid swatch color for the new band
+        const used = new Set(this.bands.map(b => b.hex.toUpperCase()));
+        const pick = EvSocColorController.SWATCHES.find(s => !used.has(s.hex))?.hex || '#38BDF8';
+        this.bands.push({ maxPct: mid, hex: pick });
+        this.bands = this._sanitizeBands(this.bands);
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    removeBand(idx) {
+        if (this.bands.length <= 1) return;
+        if (idx < 0 || idx >= this.bands.length - 1) return; // Top 100% ceiling band stays anchored
+        this.bands.splice(idx, 1);
+        this.bands = this._sanitizeBands(this.bands);
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    updateMaxPct(idx, rawVal) {
+        if (idx < 0 || idx >= this.bands.length - 1) return;
+        const v = Math.max(1, Math.min(99, parseInt(rawVal, 10) || 1));
+        this.bands[idx].maxPct = v;
+        this.bands = this._sanitizeBands(this.bands);
+        this.render();
+        if (this.onChanged) this.onChanged();
+    }
+
+    updateColor(idx, rawHex, liveOnly = false) {
+        if (idx < 0 || idx >= this.bands.length) return;
+        const hex = EvSocColorController.normalizeHex(rawHex);
+        this.bands[idx].hex = hex;
+        if (liveOnly) {
+            this._renderSpectrumAndSliders();
+            const hexLbl = document.querySelector(`#evSocBandRows [data-band-idx="${idx}"] .ev-soc-hex`);
+            if (hexLbl) hexLbl.textContent = hex;
+            if (this.onPreviewOnly) this.onPreviewOnly();
+        } else {
+            this.render();
+            if (this.onChanged) this.onChanged();
+        }
+    }
+
+    setTestSoc(val) {
+        this.testSocPct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+        this._renderSpectrumAndSliders();
+        if (this.onPreviewOnly) this.onPreviewOnly();
+    }
+
+    _renderSpectrumAndSliders() {
+        const curCol = this.evalColor(this.testSocPct);
+        const estKm  = Math.round(this.testSocPct * 4.02);
+
+        // Sync both sliders (inside Card 4 editor + right under HUD Preview canvas)
+        ['evSocTestSlider', 'hudPrevSocSlider'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && parseInt(el.value, 10) !== this.testSocPct) el.value = String(this.testSocPct);
+        });
+        ['evSocTestBadge', 'hudPrevSocBadge'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = `${this.testSocPct}% · ~${estKm} km`;
+                el.style.color = curCol;
+                el.style.borderColor = curCol;
+            }
+        });
+
+        const bar = document.getElementById('evSocGradientBar');
+        if (!bar) return;
+        let prev = 0;
+        const segsHtml = this.bands.map(b => {
+            const w = Math.max(1, b.maxPct - prev);
+            const lbl = (w >= 11) ? `${prev}–${b.maxPct}%` : '';
+            const darkTxt = this._isBrightColor(b.hex);
+            prev = b.maxPct;
+            return `<div class="ev-soc-seg" style="width:${w}%; background:${b.hex}; color:${darkTxt ? '#09090b' : '#ffffff'};" title="${lbl || (b.maxPct + '%')}">${lbl}</div>`;
+        }).join('');
+        bar.innerHTML = segsHtml + `<div class="ev-soc-pin" style="left:${this.testSocPct}%;" title="Đang thử: ${this.testSocPct}%"></div>`;
+    }
+
+    _isBrightColor(hex) {
+        const n = parseInt(hex.replace('#', ''), 16);
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        return (r * 0.299 + g * 0.587 + b * 0.114) > 155;
+    }
+
+    render() {
+        const cntEl = document.getElementById('evSocBandCount');
+        if (cntEl) cntEl.textContent = String(this.bands.length);
+        const addBtn = document.getElementById('evSocAddBtn');
+        if (addBtn) addBtn.disabled = (this.bands.length >= EvSocColorController.MAX_BANDS);
+
+        this._renderSpectrumAndSliders();
+
+        const rowsEl = document.getElementById('evSocBandRows');
+        if (!rowsEl) return;
+        let prev = 0;
+        rowsEl.innerHTML = this.bands.map((b, idx) => {
+            const isLast = (idx === this.bands.length - 1);
+            const fromPct = prev;
+            prev = b.maxPct;
+            const swatchesHtml = EvSocColorController.SWATCHES.map(sw => {
+                const act = (sw.hex.toUpperCase() === b.hex.toUpperCase()) ? ' active' : '';
+                return `<button type="button" class="ev-soc-swatch${act}" style="background:${sw.hex};" title="${sw.name} (${sw.hex})" onclick="updateEvSocColor(${idx},'${sw.hex}')"></button>`;
+            }).join('');
+
+            const toCtrl = isLast
+                ? `<span class="ev-soc-cap-pill">100%</span>`
+                : `<input type="number" class="ev-soc-pct-inp" min="${fromPct + 1}" max="99" value="${b.maxPct}" onchange="updateEvSocMaxPct(${idx},this.value)" title="Ngưỡng trên (%)"><span class="ev-soc-pct-unit">%</span>`;
+
+            const delBtn = isLast
+                ? `<span class="ev-soc-lock-ico" title="Mốc trần 100% luôn được giữ để không bị hở khoảng">🔒</span>`
+                : `<button type="button" class="ev-soc-del-btn" onclick="removeEvSocBand(${idx})" title="Xóa mốc này">✕</button>`;
+
+            return `
+            <div class="ev-soc-row" data-band-idx="${idx}">
+                <div class="ev-soc-range">
+                    <span class="ev-soc-from">${fromPct}%</span>
+                    <span class="ev-soc-dash">→</span>
+                    ${toCtrl}
+                </div>
+                <div class="ev-soc-color-pick">
+                    <input type="color" class="ev-soc-native-col" value="${b.hex}" oninput="updateEvSocColorLive(${idx},this.value)" onchange="updateEvSocColor(${idx},this.value)" title="Chọn màu bất kỳ">
+                    <span class="ev-soc-hex">${b.hex}</span>
+                </div>
+                <div class="ev-soc-swatches">${swatchesHtml}</div>
+                <div class="ev-soc-act">${delBtn}</div>
+            </div>`;
+        }).join('');
+    }
+}
+
 // === Module: HudPreviewController.js ===
 /**
  * HudPreviewController — Live 1:1 Hardware-Accurate HTML5 Canvas Preview for Tab 1 (Giao diện)
@@ -6140,15 +6647,16 @@ class HudPreviewController {
         ctx.fillRect(10, 33, W - 20, 1);
     }
 
-    _getObdVitals(mask, maxRows, pal, isEv = false) {
+    _getObdVitals(mask, maxRows, pal, isEv = false, socPct = 65, socCol = '#22c55e') {
+        const estKm = Math.round(socPct * 4.02);
         const defs = [
-            { bit: 64, txt: isEv ? '65%' : '68%',      col: isEv ? '#22c55e' : '#38bdf8', lbl: isEv ? 'PIN EV' : 'BÌNH XĂNG' },
-            { bit: 1,  txt: '89°C',                    col: '#22c55e', lbl: 'NƯỚC' },
-            { bit: 2,  txt: isEv ? '13.3V' : '14.1V',  col: '#facc15', lbl: 'ẮC QUY' },
-            { bit: 4,  txt: isEv ? '261 km' : '420 km',col: '#38bdf8', lbl: 'CÒN ĐI' },
-            { bit: 8,  txt: '3.8 L',                   col: '#60a5fa', lbl: 'ĐÃ DÙNG' },
-            { bit: 16, txt: '6.8L/100',                col: '#4ade80', lbl: 'TIÊU HAO' },
-            { bit: 32, txt: '42.5 km',                 col: pal.accent, lbl: 'QUÃNG ĐG' },
+            { bit: 64, txt: isEv ? `${socPct}%` : '68%',            col: isEv ? socCol : '#38bdf8', lbl: isEv ? 'PIN EV' : 'BÌNH XĂNG' },
+            { bit: 1,  txt: '89°C',                                 col: '#22c55e', lbl: 'NƯỚC' },
+            { bit: 2,  txt: isEv ? '13.3V' : '14.1V',               col: '#facc15', lbl: 'ẮC QUY' },
+            { bit: 4,  txt: isEv ? `${estKm} km` : '420 km',        col: '#38bdf8', lbl: 'CÒN ĐI' },
+            { bit: 8,  txt: '3.8 L',                                col: '#60a5fa', lbl: 'ĐÃ DÙNG' },
+            { bit: 16, txt: '6.8L/100',                             col: '#4ade80', lbl: 'TIÊU HAO' },
+            { bit: 32, txt: '42.5 km',                              col: pal.accent, lbl: 'QUÃNG ĐG' },
         ];
         if (!isEv) {
             // Preserve classic ICE order (Water, Volt, Range, FuelUsed, Avg, Dist, Fuel%)
@@ -6176,38 +6684,46 @@ class HudPreviewController {
         const gapI   = Math.round((isPort ? 5 : 8) * scaleW);
         const gapPct = isPort ? 2 : 3;
         const gapKm  = isPort ? 3 : 4;
-        const green  = '#22c55e';
+        const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+        const socCol = st.evSocColor || '#22c55e';
+        const estKm  = Math.round(socPct * 4.02);
+        const rngTxtCol = (estKm <= 40) ? '#ff2424' : ((estKm <= 80) ? '#fbbf24' : '#ffffff');
+        const rngUnitCol = (estKm <= 40) ? '#ff2424' : pal.accent;
         const baseOff = Math.round(digPx * 0.19); // Flush optical bottom-baseline alignment for '%' & 'km'
 
         const drawSoc = (cxPos) => {
             ctx.save();
+            const socStr = String(socPct);
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const wDig = ctx.measureText('65').width;
+            const wDig = ctx.measureText(socStr).width;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             const wUnit = ctx.measureText('%').width;
             const totalW = batW + nubW + gapI + wDig + gapPct + wUnit;
             let x = Math.round(cxPos - totalW / 2);
             if (x < 3) x = 3;
 
-            // Bold horizontal EV battery icon with 65% proportional green fill
+            // Bold horizontal EV battery icon with proportional charge fill colored by active SOC rule
             const by = Math.round(cy - batH / 2);
-            ctx.strokeStyle = green;
+            ctx.strokeStyle = socCol;
             ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.roundRect(x, by, batW, batH, 4);
             ctx.stroke();
-            ctx.fillStyle = green;
+            ctx.fillStyle = socCol;
             const nubH = Math.max(6, Math.round(batH * 0.45));
             ctx.fillRect(x + batW + 1, Math.round(cy - nubH / 2), nubW, nubH);
-            ctx.fillRect(x + 4, by + 4, Math.round((batW - 8) * 0.65), batH - 8);
+            const fillMaxW = batW - 8;
+            let fillW = Math.round((socPct / 100) * fillMaxW);
+            if (socPct > 0 && fillW < 3) fillW = 3;
+            if (fillW > 0) ctx.fillRect(x + 4, by + 4, fillW, batH - 8);
 
             const tx = x + batW + nubW + gapI;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = socCol;
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('65', tx, cy + 2);
-            ctx.fillStyle = green;
+            ctx.fillText(socStr, tx, cy + 2);
+            ctx.fillStyle = socCol;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             ctx.fillText('%', tx + wDig + gapPct, cy + baseOff);
             ctx.restore();
@@ -6215,8 +6731,9 @@ class HudPreviewController {
 
         const drawRng = (cxPos) => {
             ctx.save();
+            const kmStr = String(estKm);
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const wDig = ctx.measureText('261').width;
+            const wDig = ctx.measureText(kmStr).width;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             const wUnit = ctx.measureText('km').width;
             const totalW = wDig + gapKm + wUnit;
@@ -6225,10 +6742,10 @@ class HudPreviewController {
 
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = rngTxtCol;
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('261', x, cy + 2);
-            ctx.fillStyle = pal.accent;
+            ctx.fillText(kmStr, x, cy + 2);
+            ctx.fillStyle = rngUnitCol;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             ctx.fillText('km', x + wDig + gapKm, cy + baseOff);
             ctx.restore();
@@ -6504,14 +7021,16 @@ class HudPreviewController {
             if (sc.distM > 0) ctx.fillText(`${sc.distM} m`, rightCx, S(midTop + 11));
             if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(midTop + 21 + (midH - 21) / 2), isSport ? 19 : 21, sc.nextLimit);
         } else if (hasRightVit) {
-            const vitals = this._getObdVitals(leftMaskEff, isBar ? 4 : 3, pal, st.isEv);
+            const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+            const socCol = st.evSocColor || '#22c55e';
+            const vitals = this._getObdVitals(leftMaskEff, isBar ? 4 : 3, pal, st.isEv, socPct, socCol);
             const step = vitals.length > 0 ? S(midH) / vitals.length : 22;
             const vitBaseX = soloRight ? (cx - 42) : (cx + 8);
             vitals.forEach((v, i) => {
                 const vy = S(midTop) + (i + 0.5) * step;
                 ctx.fillStyle = v.col;
                 ctx.beginPath(); ctx.arc(vitBaseX, vy, 3.2, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = (st.isEv && v.bit === 64) ? socCol : '#ffffff';
                 ctx.font = `700 ${vitals.length <= 2 ? 15 : 13.5}px "Bahnschrift","Segoe UI",sans-serif`;
                 ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                 ctx.fillText(v.txt, vitBaseX + 8, vy);
@@ -6538,7 +7057,9 @@ class HudPreviewController {
         if (showEvBottom) {
             this._drawEvBottomBar(ctx, W, H, true, st, pal);
         } else if (isSport) {
-            const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 7), 3, pal, st.isEv);
+            const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+            const socCol = st.evSocColor || '#22c55e';
+            const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 7), 3, pal, st.isEv, socPct, socCol);
             if (cols.length > 0) {
                 const colW = (W - 8) / cols.length;
                 cols.forEach((c, i) => {
@@ -6546,7 +7067,7 @@ class HudPreviewController {
                     ctx.fillStyle = pal.accent;
                     ctx.font = '700 9.5px "Bahnschrift","Segoe UI",sans-serif';
                     ctx.fillText(c.lbl, px, S(293));
-                    ctx.fillStyle = '#ffffff';
+                    ctx.fillStyle = (st.isEv && c.bit === 64) ? socCol : '#ffffff';
                     ctx.font = '700 13px "Bahnschrift","Segoe UI",sans-serif';
                     ctx.fillText(c.txt, px, S(310));
                 });
@@ -6619,14 +7140,16 @@ class HudPreviewController {
             if (showEvBottom) {
                 this._drawEvBottomBar(ctx, W, H, false, st, pal);
             } else {
-                const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 15), isBar ? 5 : 4, pal, st.isEv);
+                const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+                const socCol = st.evSocColor || '#22c55e';
+                const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 15), isBar ? 5 : 4, pal, st.isEv, socPct, socCol);
                 if (cols.length > 0) {
                     const colW = (W - 16) / cols.length;
                     cols.forEach((c, i) => {
                         const px = 8 + (i + 0.5) * colW;
                         ctx.fillStyle = pal.accent; ctx.font = '700 9px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
                         ctx.fillText(c.lbl, px, S(207));
-                        ctx.fillStyle = '#ffffff'; ctx.font = '700 13px "Bahnschrift",sans-serif';
+                        ctx.fillStyle = (st.isEv && c.bit === 64) ? socCol : '#ffffff'; ctx.font = '700 13px "Bahnschrift",sans-serif';
                         ctx.fillText(c.txt, px, S(225));
                     });
                 }
@@ -6646,8 +7169,11 @@ class HudPreviewController {
             if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(47), sc, pal, overSpeed, showKmh);
             this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(spdY8 + spdH8 / 2), S(spdH8), spdCol, spdMaxW8, isExpanded);
             if (!showEvBottom) {
-                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(st.isEv ? 'PIN 65%  ·  261 km' : '89°C  ·  14.1V', spdCx, S(158));
+                const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+                const socCol = st.evSocColor || '#22c55e';
+                const estKm  = Math.round(socPct * 4.02);
+                ctx.fillStyle = st.isEv ? socCol : '#cbd5e1'; ctx.font = '600 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(st.isEv ? `PIN ${socPct}%  ·  ${estKm} km` : '89°C  ·  14.1V', spdCx, S(158));
             }
 
             if (hasRight8) {
@@ -6667,7 +7193,9 @@ class HudPreviewController {
             }
         } else {
             // Screens 6 & 7: Left Sign+OBD + Center Speed (+ MBUX arcs) + Right Alert (auto-expands into hidden columns!)
-            const vitals = this._getObdVitals(leftMaskEff, 5, pal, st.isEv);
+            const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
+            const socCol = st.evSocColor || '#22c55e';
+            const vitals = this._getObdVitals(leftMaskEff, 5, pal, st.isEv, socPct, socCol);
             const hasLeftCol  = showSpeedSign || (vitals.length > 0);
             const hasRightCol = showNextAlert;
 
@@ -6680,7 +7208,7 @@ class HudPreviewController {
                 vitals.forEach((v, i) => {
                     const vy = S(vitStartY + i * (vitals.length <= 3 ? 17 : 13.5));
                     ctx.fillStyle = v.col; ctx.beginPath(); ctx.arc(10, vy, 2.5, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#ffffff';
+                    ctx.fillStyle = (st.isEv && v.bit === 64) ? socCol : '#ffffff';
                     ctx.font = `600 ${vitals.length <= 2 ? 12.5 : 10.5}px "Bahnschrift","Segoe UI",sans-serif`;
                     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                     ctx.fillText(v.txt, 17, vy);
@@ -7922,6 +8450,10 @@ class CyberHudApp {
             this.updateConfig();
         });
         this.tripCtrl = new TripGridController(() => this.updateConfig());
+        this.evSocCtrl = new EvSocColorController(
+            () => this.updateConfig(),
+            () => { if (this.hudPreview) this.hudPreview.render(); }
+        );
         this.hudPreview = new HudPreviewController(() => this._getHudPreviewState());
         this.bootSim = new BootSimController(
             () => this._getBootSimState(),
@@ -8229,10 +8761,16 @@ class CyberHudApp {
         const carKey = this.carCtrl ? this.carCtrl.getActiveKey() : 'beijing_x7';
         const carObj = this.carCtrl ? this.carCtrl.getActiveProfile() : null;
         const isEv   = (carKey === 'geely_ex2') || !!(carObj && carObj.engineCc === 0);
+        const testSocPct = this.evSocCtrl ? this.evSocCtrl.testSocPct : 65;
+        const evSocColor = this.evSocCtrl ? this.evSocCtrl.evalColor(testSocPct) : '#22C55E';
+        const prevSocWrap = document.getElementById('hudPrevSocWrap');
+        if (prevSocWrap) prevSocWrap.style.display = isEv ? 'flex' : 'none';
         return {
             carProfile:        carKey,
             isEv:              isEv,
             isEx2:             (carKey === 'geely_ex2'),
+            testSocPct:        testSocPct,
+            evSocColor:        evSocColor,
             screenFamily:      this.screenFamily,
             isPortrait:        isPort,
             screen:            valInt('screen', 6),
@@ -8532,6 +9070,7 @@ class CyberHudApp {
         this.topSlotCtrl.parse(p.topSlots, p.topSlotsP);
         this.tripCtrl.applyBitmask('.drive-left-bit', p.driveLeftMask);
         this.tripCtrl.applyBitmask('.trip-bit', p.tripMask);
+        if (this.evSocCtrl) this.evSocCtrl.parse(p.evSocColors);
         this.calibCtrl.loadParsed(p.obdLut, p.obdScale, p.obdOff, p.gpsLut, p.gpsScale, p.gpsOff);
         this.updateConfig();
     }
@@ -8694,7 +9233,8 @@ class CyberHudApp {
             + ';lux_cloudy=' + curve.lx2
             + ';lux_dusk=' + curve.lx1
             + ';lux_night=' + curve.lx0
-            + ';night_can_cap=' + (curve.nightCap ? 1 : 0);
+            + ';night_can_cap=' + (curve.nightCap ? 1 : 0)
+            + ';ev_soc_colors=' + (this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC);
 
         this._renderLuxPreview(curve);
         if (this.hudPreview) this.hudPreview.render();
@@ -8759,6 +9299,7 @@ class CyberHudApp {
                         drive_left_mask: driveLeftMask,
                         trip_mask: tripMask,
                         trip_order: tripOrder,
+                        ev_soc_colors: this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC,
                     },
                 }, '*');
             }
@@ -9945,6 +10486,13 @@ window.clearBootText       = () => app.clearBootText();
 window.applyDriveLeftPreset= (m) => app.tripCtrl.applyDriveLeftPreset(m);
 window.applyOemHudPreset   = (m) => app.tripCtrl.applyOemHudPreset(m);
 window.applyTripPreset     = (m) => app.tripCtrl.applyTripPreset(m);
+window.applyEvSocPreset    = (k) => app.evSocCtrl.applyPreset(k);
+window.addEvSocBand        = () => app.evSocCtrl.addBand();
+window.removeEvSocBand     = (i) => app.evSocCtrl.removeBand(i);
+window.updateEvSocMaxPct   = (i, v) => app.evSocCtrl.updateMaxPct(i, v);
+window.updateEvSocColor    = (i, c) => app.evSocCtrl.updateColor(i, c, false);
+window.updateEvSocColorLive= (i, c) => app.evSocCtrl.updateColor(i, c, true);
+window.setEvSocTestPct     = (p) => app.evSocCtrl.setTestSoc(p);
 window.resetTripOrder      = () => app.tripCtrl.resetOrder();
 window.moveTripChip        = (e, b, d) => app.tripCtrl.moveChip(e, b, d);
 window.send                = () => app.send();
