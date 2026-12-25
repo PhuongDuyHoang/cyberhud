@@ -3693,6 +3693,22 @@ input[type="range"].range-high {
                     </div>
                 </div>
 
+                <div class="field" id="bootEvTextField" style="margin-bottom:14px;">
+                    <label for="boot_ev_text">
+                        <span>Chữ thanh năng lượng EV khi khởi động (Kiểu 1 · chế độ Xe điện)</span>
+                        <b id="bootEvModeBadge" style="white-space:nowrap;">⚡ EV</b>
+                    </label>
+                    <div class="ui-input-group">
+                        <input type="text" id="boot_ev_text" maxlength="20" value="EV POWER" placeholder="VD: EV POWER, GEELY EX2, BOOST... (để trống = ẩn hẳn)" oninput="updateConfig()">
+                        <button type="button" class="ui-input-addon" onclick="setBootEvText('')">✕ Ẩn hẳn</button>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="EV POWER" onclick="setBootEvText('EV POWER')">↺ Mặc định (EV POWER)</button>
+                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="%" onclick="setBootEvText('%')">% Chỉ hiện số %</button>
+                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="" onclick="setBootEvText('')">✕ Ẩn hoàn toàn</button>
+                    </div>
+                </div>
+
                 <div id="bootModeCardGrid" class="boot-mode-grid"></div>
 
                 <div id="bootStaticDurWrap" class="grid" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
@@ -4747,7 +4763,7 @@ class ConfigModel {
         const scr = isSimMode ? '6' : '6';
         const x7Lut = (typeof CAR_PROFILES !== 'undefined' && CAR_PROFILES.beijing_x7 && CAR_PROFILES.beijing_x7.defaultObdLut)
             ? CAR_PROFILES.beijing_x7.defaultObdLut : '';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E;ev_bar_size=4`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;boot_ev_text=EV POWER;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E;ev_bar_size=4`;
     }
 
     static normalizeViText(str) {
@@ -8126,9 +8142,15 @@ class BootSimController {
             }
 
             const dispVal = st.showRpm ? Math.round(u * 65) * 100 : Math.round(u * 100);
-            ctx.fillStyle = (st.showRpm && dispVal >= 5600) ? '#ff2424' : (st.showRpm ? '#ffffff' : tc.hex);
-            ctx.font = '700 14px "Bahnschrift","Segoe UI",sans-serif';
-            ctx.fillText(st.showRpm ? `${dispVal} RPM` : `EV POWER ${dispVal}%`, cx, rpmTxtY);
+            const evLbl = (st.bootEvText !== undefined) ? String(st.bootEvText).trim() : 'EV POWER';
+            if (st.showRpm || evLbl.length > 0) {
+                ctx.fillStyle = (st.showRpm && dispVal >= 5600) ? '#ff2424' : (st.showRpm ? '#ffffff' : tc.hex);
+                ctx.font = '700 14px "Bahnschrift","Segoe UI",sans-serif';
+                const botTxt = st.showRpm
+                    ? `${dispVal} RPM`
+                    : (evLbl === '%' ? `${dispVal}%` : `${evLbl} ${dispVal}%`);
+                ctx.fillText(botTxt, cx, rpmTxtY);
+            }
             this._drawRpmOrEvStrip(ctx, 8, rpmBarY, W - 16, isBar && !isPort ? 14 : 16, rpmSegs, u, st.theme, st.showRpm);
             return;
         }
@@ -8517,12 +8539,15 @@ class BleTransport {
         await this.writeReliable(writeChar, new TextEncoder().encode(enabled ? 'LDRHUD_ON' : 'LDRHUD_OFF'));
     }
 
-    async sendBootTest(mode, bootText = '') {
+    async sendBootTest(mode, bootText = '', bootEvText = undefined) {
         if (!this.isConnected) return;
         const service = await this.server.getPrimaryService(BleTransport.SERVICE_UUID);
         const writeChar = await service.getCharacteristic(BleTransport.WRITE_CHAR_UUID);
         const cleanTxt = String(bootText || '').replace(/[;=\r\n|]/g, '').trim().slice(0, 20);
-        await this.writeReliable(writeChar, new TextEncoder().encode(`BOOT_TEST ${mode || 1}|${cleanTxt}`));
+        const suffix = (bootEvText !== undefined)
+            ? `|${String(bootEvText || '').replace(/[;=\r\n|]/g, '').trim().slice(0, 20)}`
+            : '';
+        await this.writeReliable(writeChar, new TextEncoder().encode(`BOOT_TEST ${mode || 1}|${cleanTxt}${suffix}`));
     }
 
     async sendWifiCmd(cmdStr) {
@@ -9267,13 +9292,20 @@ class CyberHudApp {
     }
 
     _sanitizeBootText(raw) {
-        return String(raw || '').replace(/[;=\r\n]/g, '').trim().slice(0, 20);
+        return String(raw || '').replace(/[;=\r\n|]/g, '').trim().slice(0, 20);
     }
 
     clearBootText() {
         const el = document.getElementById('boot_text');
         if (el) { el.value = ''; el.focus(); }
         this.updateConfig();
+    }
+
+    setBootEvText(val) {
+        const el = document.getElementById('boot_ev_text');
+        if (el) el.value = this._sanitizeBootText(val);
+        this.updateConfig();
+        if (this.bootSim) this.bootSim.play();
     }
 
     _getHudPreviewState() {
@@ -9319,12 +9351,14 @@ class CyberHudApp {
 
     _getBootSimState() {
         const rotVal = parseInt(document.getElementById('display_rotation')?.value, 10);
+        const evEl   = document.getElementById('boot_ev_text');
         return {
             screenFamily: this.screenFamily,
             isPortrait:   this._isPortraitRot(isNaN(rotVal) ? 3 : rotVal),
             bootMode:     parseInt(document.getElementById('boot_anim_mode')?.value, 10) || 0,
             bootDur:      parseInt(document.getElementById('boot_screen_duration')?.value, 10) || 3,
             bootText:     this._sanitizeBootText(document.getElementById('boot_text')?.value),
+            bootEvText:   evEl ? this._sanitizeBootText(evEl.value) : 'EV POWER',
             theme:        parseInt(document.getElementById('hud_color_theme')?.value, 10) || 0,
             showRpm:      (document.getElementById('rpm_bar_enable')?.value !== '0'),
         };
@@ -9363,8 +9397,9 @@ class CyberHudApp {
         }
         this._bleBusy = true;
         try {
-            const bt = this._sanitizeBootText(document.getElementById('boot_text')?.value);
-            await this.ble.sendBootTest(bm, bt);
+            const bt   = this._sanitizeBootText(document.getElementById('boot_text')?.value);
+            const evBt = this._sanitizeBootText(document.getElementById('boot_ev_text')?.value);
+            await this.ble.sendBootTest(bm, bt, evBt);
             this.sendState.innerHTML = `🚀 Đang phát hiệu ứng khởi động Chế độ ${bm} trực tiếp trên HUD!`;
             setTimeout(() => { this.sendState.innerHTML = ''; }, 3000);
         } catch (e) {
@@ -9574,6 +9609,10 @@ class CyberHudApp {
             const el = document.getElementById(k);
             if (el) el.value = v;
         });
+        if (!Object.prototype.hasOwnProperty.call(p.fields, 'boot_ev_text')) {
+            const evEl = document.getElementById('boot_ev_text');
+            if (evEl) evEl.value = 'EV POWER';
+        }
         this.carCtrl.detectAndApplyFromParsed(p.explicitCarProfile);
         if (this.carCtrl.getActiveKey() === 'geely_ex2' && this.hudPreview) {
             this.hudPreview.setScenario('clean');
@@ -9722,6 +9761,16 @@ class CyberHudApp {
         document.querySelectorAll('.ev-size-btn').forEach(b => {
             b.classList.toggle('active', parseInt(b.dataset.evsz, 10) === evBarSz);
         });
+        const bootEvTxtVal = this._sanitizeBootText(document.getElementById('boot_ev_text')?.value);
+        document.querySelectorAll('.boot-ev-preset').forEach(b => {
+            b.classList.toggle('active', (b.dataset.evtxt || '') === bootEvTxtVal);
+        });
+        const bootEvBadge = document.getElementById('bootEvModeBadge');
+        if (bootEvBadge) {
+            const isEvBoot = (val('rpm_bar_enable') === '0');
+            bootEvBadge.textContent = isEvBoot ? '⚡ Đang dùng (EV)' : 'Chỉ khi tắt RPM (EV)';
+            bootEvBadge.style.opacity = isEvBoot ? '1' : '0.65';
+        }
         const str = 'BKHN'
             + ';car_profile=' + carProfile
             + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
@@ -9747,6 +9796,7 @@ class CyberHudApp {
             + ';boot_screen_duration=' + val('boot_screen_duration')
             + ';boot_anim_mode=' + val('boot_anim_mode')
             + ';boot_text=' + this._sanitizeBootText(val('boot_text'))
+            + ';boot_ev_text=' + bootEvTxtVal
             + ';rpm_bar_enable=' + val('rpm_bar_enable')
             + ';portrait_speed_pos=' + val('portrait_speed_pos')
             + ';oem_hud_mask=' + oemHudMask
@@ -9836,6 +9886,7 @@ class CyberHudApp {
                         rpm_bar_enable: valInt('rpm_bar_enable', 1),
                         boot_anim_mode: valInt('boot_anim_mode', 1),
                         boot_text: this._sanitizeBootText(val('boot_text')),
+                        boot_ev_text: bootEvTxtVal,
                         drive_left_mask: driveLeftMask,
                         trip_mask: tripMask,
                         trip_order: tripOrder,
@@ -11035,6 +11086,7 @@ window.replayBootSim       = () => app.bootSim.play();
 window.toggleBootSimLoop   = () => app.bootSim.toggleLoop();
 window.testBootOnHud       = () => app.testBootOnHud();
 window.clearBootText       = () => app.clearBootText();
+window.setBootEvText       = (v) => app.setBootEvText(v);
 window.applyDriveLeftPreset= (m) => app.tripCtrl.applyDriveLeftPreset(m);
 window.applyOemHudPreset   = (m) => app.tripCtrl.applyOemHudPreset(m);
 window.applyTripPreset     = (m) => app.tripCtrl.applyTripPreset(m);
