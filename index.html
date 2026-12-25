@@ -2925,7 +2925,7 @@ input[type="range"].range-high {
                     <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
                     <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
                     <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
-                    <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>⛽ Mức bình xăng (%)</span></label>
+                    <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>🔋 Pin EV / ⛽ Xăng (%)</span></label>
                 </div>
 
                 <!-- Only shown when parked_mode is 1 or 2! -->
@@ -2943,7 +2943,7 @@ input[type="range"].range-high {
                     <div class="chip-grid" id="tripCardChipGrid">
                         <label class="toggle-chip active" draggable="true" data-idx="0"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1" data-idx="0" checked onchange="onToggleChipChange(this)"><span class="order-badge">1</span><span class="chip-label">⚡ Điện áp ắc quy (V)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                         <label class="toggle-chip active" draggable="true" data-idx="1"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2" data-idx="1" checked onchange="onToggleChipChange(this)"><span class="order-badge">2</span><span class="chip-label">🌡️ Nước làm mát (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="2"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="4" data-idx="2" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Mức bình xăng (%)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                        <label class="toggle-chip" draggable="true" data-idx="2"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="4" data-idx="2" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔋 Pin EV / ⛽ Xăng (%)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                         <label class="toggle-chip active" draggable="true" data-idx="3"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="8" data-idx="3" checked onchange="onToggleChipChange(this)"><span class="order-badge">3</span><span class="chip-label">🛣️ Quãng đường (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                         <label class="toggle-chip active" draggable="true" data-idx="4"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="16" data-idx="4" checked onchange="onToggleChipChange(this)"><span class="order-badge">4</span><span class="chip-label">⏱️ Tốc độ TB (km/h)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                         <label class="toggle-chip active" draggable="true" data-idx="5"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="32" data-idx="5" checked onchange="onToggleChipChange(this)"><span class="order-badge">5</span><span class="chip-label">💧 Xăng đã dùng (L)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
@@ -3537,6 +3537,54 @@ const CAR_PROFILES = {
       "rpm_bar_enable": "1",
       "bx7_ui_mask": 47095,
       "trip_mask": 123
+    }
+  },
+  "geely_ex2": {
+    "group": "CAN Chuyên sâu (Đã kiểm chứng thực tế)",
+    "icon": "⚡",
+    "title": "Geely EX2 / Xingyuan (Xe điện EV)",
+    "shortName": "Geely EX2",
+    "bootTitle": "GEELY EX2",
+    "badge": "⚡ Geely EX2",
+    "tag": "✓ EV CAN",
+    "tagClass": "",
+    "engineCc": 0,
+    "sub": "Passive EV CAN (0x125 Tốc độ · 0x17A Pin % · 0x214 Tầm đi · 0x165 P/R/N/D) • Không ghi bus",
+    "keywords": "geely ex2 e2 xingyuan geome xe dien ev pin soc bms emas5",
+    "supportsBx7Can": true,
+    "supportsObd": true,
+    "canProfile": "CANPROF;v=1;car=geely_ex2;probe=125;s=125:0:60:1,165:1:70:1,17A:2:160:1,214:3:320:1;r=spd:125:2:bfs:1:2:3:1FFF:9:16,gr:165:2:e:1:01=P|02=R|03=N|04=D,soc10:17A:2:bf:4:5:4:3FF,rng:214:0:bf:0:1:4:FFF",
+    "caps": [
+      {
+        "text": "✓ CAN 0x125 Tốc độ thực 0.05625 km/h (CRC-8 AUTOSAR · Siêu mượt)",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x17A Phần trăm Pin EV (Display SoC 0.1% khớp đồng hồ xe)",
+        "on": true
+      },
+      {
+        "text": "✓ CAN 0x214 Quãng đường còn đi được (km) · 0x165 Cần số P/R/N/D",
+        "on": true
+      },
+      {
+        "text": "✓ Thuần nghe thụ động (AT MA) · Ắc quy 12V · Vietmap Live BLE",
+        "on": true
+      },
+      {
+        "text": "Thanh vòng tua RPM (Tự ẩn gọn cho xe điện EV)",
+        "on": false
+      }
+    ],
+    "preset": {
+      "obd_scan_duration": "5",
+      "speed_source": "0",
+      "bx7_can_enable": "1",
+      "parked_mode": "0",
+      "rpm_bar_enable": "0",
+      "bx7_ui_mask": 36865,
+      "drive_left_mask": 70,
+      "trip_mask": 2061
     }
   },
   "generic_obd2": {
@@ -4263,6 +4311,7 @@ class CarProfileController {
             });
             if (tripGridCtrl) {
                 tripGridCtrl.applyBitmask('.bx7-ui-bit', pr.bx7_ui_mask);
+                if (pr.drive_left_mask !== undefined) tripGridCtrl.applyBitmask('.drive-left-bit', pr.drive_left_mask);
                 if (key !== 'vietmap_only') tripGridCtrl.applyBitmask('.trip-bit', pr.trip_mask);
             }
             if (calibCtrl) {
@@ -8259,7 +8308,8 @@ class CyberHudApp {
 
         const carPill = document.getElementById('otaActiveCarPill');
         if (carPill && carObj) {
-            carPill.textContent = `${carObj.badge || carObj.shortName} (${carObj.engineCc || 1500} cc)`;
+            const specTxt = (carObj.engineCc === 0) ? 'EV' : `${carObj.engineCc || 1500} cc`;
+            carPill.textContent = `${carObj.badge || carObj.shortName} (${specTxt})`;
         }
         this._syncOtaScreenDropdownFromBlMode();
 
