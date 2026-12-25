@@ -3611,8 +3611,8 @@ input[type="range"].range-high {
                     <div class="num-tune-box">
                         <div class="num-tune-hdr">
                             <div>
-                                <div class="num-tune-lbl">🔋 Cỡ chữ % Pin EV &amp; km còn lại</div>
-                                <div class="num-tune-sub">Nhập trực tiếp chiều cao chữ 14–64 px</div>
+                                <div class="num-tune-lbl">🔢 Cỡ cặp SỐ EV (Pin 65 &amp; Quãng đường 261)</div>
+                                <div class="num-tune-sub">Nhập trực tiếp chiều cao số 14–64 px (đồng bộ cả 2 số)</div>
                             </div>
                             <div class="num-tune-inp-wrap">
                                 <input type="number" id="ev_bar_size" class="num-tune-inp" min="14" max="64" step="1" value="42" oninput="onNumTuneInput('ev_bar_size',this.value)" onchange="onNumTuneInput('ev_bar_size',this.value,true)">
@@ -3630,11 +3630,11 @@ input[type="range"].range-high {
                         </div>
                     </div>
 
-                    <div class="num-tune-box" style="grid-column: 1 / -1;">
+                    <div class="num-tune-box">
                         <div class="num-tune-hdr">
                             <div>
-                                <div class="num-tune-lbl">🪫 Cỡ Icon Pin EV (Độc lập với cỡ số)</div>
-                                <div class="num-tune-sub">Nhập 0 để ẩn icon, hoặc 40–180% tỷ lệ so với chữ Pin (<span id="evIconPxPreview">~22 px</span>)</div>
+                                <div class="num-tune-lbl">🔋 Cỡ cặp ICON EV (Pin &amp; Con đường)</div>
+                                <div class="num-tune-sub">Nhập 0 ẩn cả 2 icon, hoặc 40–180% theo cỡ số (<span id="evIconPxPreview">~22 px</span>)</div>
                             </div>
                             <div class="num-tune-inp-wrap">
                                 <input type="number" id="ev_icon_size" class="num-tune-inp" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)" onchange="onNumTuneInput('ev_icon_size',this.value,true)">
@@ -3643,12 +3643,34 @@ input[type="range"].range-high {
                         </div>
                         <input type="range" id="ev_icon_size_rng" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)">
                         <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">0% Ẩn icon</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="60" onclick="setNumTune('ev_icon_size',60)">60% Nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="80" onclick="setNumTune('ev_icon_size',80)">80% Gọn</button>
-                            <button type="button" class="num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">100% Chuẩn ★</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">0% Ẩn</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="65" onclick="setNumTune('ev_icon_size',65)">65% Nhỏ</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="85" onclick="setNumTune('ev_icon_size',85)">85% Gọn</button>
+                            <button type="button" class="num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">100% ★</button>
                             <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="125" onclick="setNumTune('ev_icon_size',125)">125% Lớn</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="150" onclick="setNumTune('ev_icon_size',150)">150% Rất to</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="150" onclick="setNumTune('ev_icon_size',150)">150% To</button>
+                        </div>
+                    </div>
+
+                    <div class="num-tune-box">
+                        <div class="num-tune-hdr">
+                            <div>
+                                <div class="num-tune-lbl">🏷️ Cỡ cặp ĐƠN VỊ EV (% &amp; km)</div>
+                                <div class="num-tune-sub">Nhập 0 ẩn đơn vị, hoặc 35–100% ăn theo cỡ số (<span id="evUnitPxPreview">~23 px</span>)</div>
+                            </div>
+                            <div class="num-tune-inp-wrap">
+                                <input type="number" id="ev_unit_size" class="num-tune-inp" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)" onchange="onNumTuneInput('ev_unit_size',this.value,true)">
+                                <span class="num-tune-unit">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="ev_unit_size_rng" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)">
+                        <div class="num-tune-presets">
+                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="0" onclick="setNumTune('ev_unit_size',0)">0% Ẩn</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="40" onclick="setNumTune('ev_unit_size',40)">40% Nhỏ</button>
+                            <button type="button" class="num-tune-pill active" data-tune="ev_unit_size" data-val="55" onclick="setNumTune('ev_unit_size',55)">55% ★</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="70" onclick="setNumTune('ev_unit_size',70)">70% Lớn</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="85" onclick="setNumTune('ev_unit_size',85)">85% To</button>
+                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="100" onclick="setNumTune('ev_unit_size',100)">100% Bằng số</button>
                         </div>
                     </div>
                 </div>
@@ -3799,16 +3821,17 @@ input[type="range"].range-high {
                         <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
                     </div>
                     <div class="ev-size-strip">
-                        <span class="ev-size-strip-lbl">📐 Nhanh: Cỡ chữ Pin/km &amp; Icon Pin (đồng bộ Mục 2):</span>
+                        <span class="ev-size-strip-lbl">📐 Nhanh 3 cặp EV (Số · Icon · Đơn vị — đồng bộ Mục 2):</span>
                         <div class="ev-size-strip-btns">
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="18" onclick="setNumTune('ev_bar_size',18)">18px</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="26" onclick="setNumTune('ev_bar_size',26)">26px</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="32" onclick="setNumTune('ev_bar_size',32)">32px</button>
-                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_bar_size" data-val="42" onclick="setNumTune('ev_bar_size',42)">42px ★</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="54" onclick="setNumTune('ev_bar_size',54)">54px</button>
+                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="26" onclick="setNumTune('ev_bar_size',26)">Số 26px</button>
+                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_bar_size" data-val="42" onclick="setNumTune('ev_bar_size',42)">Số 42px ★</button>
+                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="54" onclick="setNumTune('ev_bar_size',54)">Số 54px</button>
                             <button type="button" class="seg-btn num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">Ẩn icon</button>
                             <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">Icon 100%</button>
                             <button type="button" class="seg-btn num-tune-pill" data-tune="ev_icon_size" data-val="140" onclick="setNumTune('ev_icon_size',140)">Icon 140%</button>
+                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_unit_size" data-val="0" onclick="setNumTune('ev_unit_size',0)">Ẩn %/km</button>
+                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_unit_size" data-val="55" onclick="setNumTune('ev_unit_size',55)">%/km 55%</button>
+                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_unit_size" data-val="80" onclick="setNumTune('ev_unit_size',80)">%/km 80%</button>
                         </div>
                     </div>
                     <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px;">
@@ -4951,7 +4974,7 @@ class ConfigModel {
         const scr = isSimMode ? '6' : '6';
         const x7Lut = (typeof CAR_PROFILES !== 'undefined' && CAR_PROFILES.beijing_x7 && CAR_PROFILES.beijing_x7.defaultObdLut)
             ? CAR_PROFILES.beijing_x7.defaultObdLut : '';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=95;sign_size=100;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;boot_ev_text=EV POWER;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E;ev_bar_size=42;ev_icon_size=100`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=95;sign_size=100;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;boot_ev_text=EV POWER;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E;ev_bar_size=42;ev_icon_size=100;ev_unit_size=55`;
     }
 
     static normalizeViText(str) {
@@ -7076,6 +7099,13 @@ class HudPreviewController {
         return Math.max(40, Math.min(180, n));
     }
 
+    _normEvUnitPct(v) {
+        const n = parseInt(v, 10);
+        if (isNaN(n)) return 55;
+        if (n <= 0) return 0;
+        return Math.max(35, Math.min(100, n));
+    }
+
     _scaleSignR(baseR, signSizePct, minR, maxR) {
         const pct = Math.max(50, Math.min(150, parseInt(signSizePct, 10) || 100));
         return Math.max(minR, Math.min(maxR, Math.round((baseR * pct) / 100)));
@@ -7465,64 +7495,118 @@ class HudPreviewController {
         return Math.max(22, Math.min(72, px + 8));
     }
 
+    _drawEvRoadIcon(ctx, x, cy, w, h, col) {
+        if (w < 6 || h < 6) return;
+        const yT = cy - h / 2;
+        const yB = cy + h / 2;
+        const sw = Math.max(1.5, Math.min(3.6, h * 0.125));
+        const insetTop = w * 0.25;
+        const insetBot = w * 0.07;
+        const padY = sw * 0.55;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = sw;
+        ctx.beginPath();
+        ctx.moveTo(x + insetTop, yT + padY);
+        ctx.lineTo(x + insetBot, yB - padY);
+        ctx.moveTo(x + w - insetTop, yT + padY);
+        ctx.lineTo(x + w - insetBot, yB - padY);
+        ctx.stroke();
+
+        const cxF = x + w * 0.5;
+        const dashes = [
+            [0.09, 0.23, Math.max(1.2, sw * 0.65)],
+            [0.37, 0.57, Math.max(1.5, sw * 0.85)],
+            [0.72, 0.93, Math.max(1.8, sw * 1.08)],
+        ];
+        dashes.forEach(([a, b, lw]) => {
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(cxF, yT + h * a);
+            ctx.lineTo(cxF, yT + h * b);
+            ctx.stroke();
+        });
+        ctx.restore();
+    }
+
     _drawEvBottomBar(ctx, W, H, isPort, st, pal) {
         const mask = st.driveLeftMask || 0;
         const showSoc = (mask & 64) !== 0;
         const showRng = (mask & 4)  !== 0;
         if (!showSoc && !showRng) return;
 
-        // 1:1 visual match with firmware drawEvBottomBar() for ANY evBarSize (14..64px) & evIconSize (0 or 40..180%)!
+        // 1:1 visual match with firmware symmetrical 2-cluster × 3-pair drawEvBottomBar():
+        //   Pair 1: evIconSize (0 or 40..180%) -> Battery Icon + Highway Road Icon
+        //   Pair 2: evBarSize  (14..64 px)     -> SOC digits + Range digits
+        //   Pair 3: evUnitSize (0 or 35..100%) -> "%" + "km" units (identical height & baseline!)
         const evPx      = this._normEvPx(st.evBarSize);
         const evIconPct = this._normEvIconPct(st.evIconSize);
+        const evUnitPct = this._normEvUnitPct(st.evUnitSize);
         const rawH   = this._evBarHeight(evPx);
         const scaleW = isPort ? (W / 240) : Math.min(1.15, W / 320);
         const barH   = Math.round(rawH * (isPort ? (H / 320) : (H / 240)));
         const cy     = H - Math.round(barH / 2);
-        const dualPortBig = isPort && (evPx >= 48) && showSoc && showRng;
+        const dualPortBig = isPort && (evPx >= 44) && showSoc && showRng;
 
-        const digPx  = Math.round((evPx / 0.85) * scaleW);
-        const unitPx = Math.round((evPx <= 19 ? 11 : ((evPx <= 28 || dualPortBig) ? 15 : (evPx <= 35 ? 18 : 23))) * scaleW);
-        const gapPct = (evPx <= 24 || dualPortBig) ? 1 : 2;
-        const gapKm  = (evPx <= 24 || dualPortBig) ? 2 : ((evPx >= 38 && !isPort) ? 4 : 3);
+        const digPx  = Math.round((evPx / 0.78) * scaleW);
+        const unitH  = (evUnitPct <= 0) ? 0 : Math.max(9, Math.min(Math.min(evPx, 48), Math.round(evPx * evUnitPct / 100)));
+        const unitPx = (unitH > 0) ? Math.round((unitH / 0.76) * scaleW) : 0;
+        const digitBotY = Math.min(H - 2, Math.round(cy + (evPx * 0.48) * scaleW));
+        const gapPct = (unitPx > 0) ? ((evPx <= 24 || dualPortBig) ? 1 : 2) : 0;
+        const gapKm  = (unitPx > 0) ? ((evPx <= 24 || dualPortBig) ? 2 : ((evPx >= 38 && !isPort) ? 4 : 3)) : 0;
 
-        let vertBat = false, batW = 0, batH = 0, nubW = 0, gapI = 0;
+        let vertBat = false, batW = 0, batH = 0, nubW = 0, roadW = 0, roadH = 0, gapI = 0;
         if (evIconPct > 0) {
-            const baseBatH = Math.max(10, Math.round(evPx * 0.52));
+            const baseIcoH = Math.max(10, Math.round(evPx * 0.52));
             if (dualPortBig) {
                 vertBat = true;
-                batH = Math.round(Math.max(12, Math.min(rawH - 6, Math.round(Math.max(16, baseBatH) * evIconPct / 100))) * scaleW);
-                batW = Math.round(Math.max(9, Math.min(20, Math.round(batH * 0.50))));
-                nubW = 0; gapI = 3;
+                batH  = Math.round(Math.max(12, Math.min(rawH - 6, Math.round(Math.max(16, baseIcoH) * evIconPct / 100))) * scaleW);
+                batW  = Math.round(Math.max(9, Math.min(20, Math.round(batH * 0.48))));
+                nubW  = 0;
+                roadH = batH;
+                roadW = Math.round(Math.max(10, Math.min(24, Math.round(roadH * 0.78))));
+                gapI  = 3;
             } else {
-                batH = Math.round(Math.max(8, Math.min(Math.min(38, rawH - 4), Math.round(baseBatH * evIconPct / 100))) * scaleW);
-                batW = Math.round(Math.max(12, Math.min(isPort ? 44 : 58, Math.round(batH * 1.55))));
-                nubW = (batH >= 18) ? 4 : ((batH >= 13) ? 3 : 2);
-                gapI = Math.round(((evPx >= 38 && !isPort) ? 7 : ((evPx >= 28) ? 5 : 4)) * scaleW);
+                batH  = Math.round(Math.max(8, Math.min(Math.min(46, rawH - 4), Math.round(baseIcoH * evIconPct / 100))) * scaleW);
+                batW  = Math.round(Math.max(12, Math.min(isPort ? 40 : 58, Math.round(batH * 1.52))));
+                nubW  = (batH >= 18) ? 4 : ((batH >= 13) ? 3 : 2);
+                roadH = batH;
+                roadW = Math.round(Math.max(10, Math.min(isPort ? 30 : 44, Math.round(roadH * 1.10))));
+                gapI  = Math.round(((evPx >= 38 && !isPort) ? 6 : ((evPx >= 28) ? 4 : 3)) * scaleW);
             }
         }
+        const socIconW = (evIconPct > 0) ? (vertBat ? batW : (batW + nubW)) : 0;
+        const rngIconW = (evIconPct > 0) ? roadW : 0;
+        const socGapI  = (socIconW > 0) ? gapI : 0;
+        const rngGapI  = (rngIconW > 0) ? gapI : 0;
 
         const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
         const socCol = st.evSocColor || '#22c55e';
         const estKm  = Math.round(socPct * 4.02);
-        const rngTxtCol = (estKm <= 40) ? '#ff2424' : ((estKm <= 80) ? '#fbbf24' : '#ffffff');
-        const rngUnitCol = (estKm <= 40) ? '#ff2424' : pal.accent;
-        const baseOff = Math.round((digPx - unitPx) * 0.36);
-        const halfSlotMaxW = (showSoc && showRng) ? (W / 2 - 4) : (W - 8);
+        const rngTxtCol  = (estKm <= 40) ? '#ff2424' : ((estKm <= 80) ? '#fbbf24' : '#ffffff');
+        const rngUnitCol = (estKm <= 40) ? '#ff2424' : ((estKm <= 80) ? '#fbbf24' : pal.accent);
 
-        const drawSoc = (cxPos) => {
-            ctx.save();
-            const socStr = String(socPct);
+        const socStr = String(socPct);
+        const kmStr  = String(estKm);
+        ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
+        const natSocDigW = Math.round(ctx.measureText(socStr).width);
+        const natRngDigW = Math.round(ctx.measureText(kmStr).width);
+        let natSocUnitW = 0, natRngUnitW = 0;
+        if (unitPx > 0) {
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const wUnit = ctx.measureText('%').width;
-            const iconW = (evIconPct > 0) ? (vertBat ? batW : (batW + nubW)) : 0;
-            const digMaxW = Math.max(24, halfSlotMaxW - iconW - gapI - gapPct - wUnit);
-            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const rawDigW = ctx.measureText(socStr).width;
-            const digScaleX = rawDigW > digMaxW ? (digMaxW / rawDigW) : 1;
-            const wDig = rawDigW * digScaleX;
-            const totalW = iconW + gapI + wDig + gapPct + wUnit;
-            let x = Math.round(cxPos - totalW / 2);
-            if (x < 2) x = 2;
+            natSocUnitW = Math.round(ctx.measureText('%').width);
+            natRngUnitW = Math.round(ctx.measureText('km').width);
+        }
+        const natSocW = socIconW + socGapI + natSocDigW + gapPct + natSocUnitW;
+        const natRngW = rngIconW + rngGapI + natRngDigW + gapKm  + natRngUnitW;
+
+        const drawSocAt = (x, slotMaxW) => {
+            ctx.save();
+            const uMaxW = (unitPx > 0) ? Math.min(natSocUnitW, Math.max(8, Math.floor((slotMaxW - socIconW - socGapI - gapPct) / 3))) : 0;
+            const digMaxW = Math.max(18, slotMaxW - socIconW - socGapI - gapPct - uMaxW);
+            const digScaleX = natSocDigW > digMaxW ? (digMaxW / natSocDigW) : 1;
+            const wDig = natSocDigW * digScaleX;
 
             if (evIconPct > 0) {
                 if (vertBat) {
@@ -7559,59 +7643,95 @@ class HudPreviewController {
                 }
             }
 
-            const tx = x + iconW + gapI;
+            const tx = x + socIconW + socGapI;
             ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
+            ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = socCol;
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
             if (digScaleX < 0.995) {
-                ctx.save(); ctx.translate(tx, cy + 2); ctx.scale(digScaleX, 1); ctx.fillText(socStr, 0, 0); ctx.restore();
+                ctx.save(); ctx.translate(tx, digitBotY); ctx.scale(digScaleX, 1); ctx.fillText(socStr, 0, 0); ctx.restore();
             } else {
-                ctx.fillText(socStr, tx, cy + 2);
+                ctx.fillText(socStr, tx, digitBotY);
             }
-            ctx.fillStyle = socCol;
-            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('%', tx + wDig + gapPct, cy + baseOff);
+            if (unitPx > 0) {
+                const uScaleX = (natSocUnitW > uMaxW && uMaxW > 0) ? (uMaxW / natSocUnitW) : 1;
+                ctx.fillStyle = socCol;
+                ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+                const ux = tx + wDig + gapPct;
+                if (uScaleX < 0.995) {
+                    ctx.save(); ctx.translate(ux, digitBotY); ctx.scale(uScaleX, 1); ctx.fillText('%', 0, 0); ctx.restore();
+                } else {
+                    ctx.fillText('%', ux, digitBotY);
+                }
+            }
             ctx.restore();
         };
 
-        const drawRng = (cxPos) => {
+        const drawRngAt = (x, slotMaxW) => {
             ctx.save();
-            const kmStr = String(estKm);
-            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const wUnit = ctx.measureText('km').width;
-            const digMaxW = Math.max(24, halfSlotMaxW - gapKm - wUnit);
-            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            const rawDigW = ctx.measureText(kmStr).width;
-            const digScaleX = rawDigW > digMaxW ? (digMaxW / rawDigW) : 1;
-            const wDig = rawDigW * digScaleX;
-            const totalW = wDig + gapKm + wUnit;
-            let x = Math.round(cxPos - totalW / 2);
-            if (x + totalW > W - 2) x = W - 2 - totalW;
-            if (showSoc && x < W / 2 + 2) x = W / 2 + 2;
+            const uMaxW = (unitPx > 0) ? Math.min(natRngUnitW, Math.max(12, Math.floor((slotMaxW - rngIconW - rngGapI - gapKm) * 0.38))) : 0;
+            const digMaxW = Math.max(20, slotMaxW - rngIconW - rngGapI - gapKm - uMaxW);
+            const digScaleX = natRngDigW > digMaxW ? (digMaxW / natRngDigW) : 1;
+            const wDig = natRngDigW * digScaleX;
 
+            if (evIconPct > 0) {
+                this._drawEvRoadIcon(ctx, x, cy, roadW, roadH, rngUnitCol);
+            }
+
+            const tx = x + rngIconW + rngGapI;
             ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
+            ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = rngTxtCol;
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
             if (digScaleX < 0.995) {
-                ctx.save(); ctx.translate(x, cy + 2); ctx.scale(digScaleX, 1); ctx.fillText(kmStr, 0, 0); ctx.restore();
+                ctx.save(); ctx.translate(tx, digitBotY); ctx.scale(digScaleX, 1); ctx.fillText(kmStr, 0, 0); ctx.restore();
             } else {
-                ctx.fillText(kmStr, x, cy + 2);
+                ctx.fillText(kmStr, tx, digitBotY);
             }
-            ctx.fillStyle = rngUnitCol;
-            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('km', x + wDig + gapKm, cy + baseOff);
+            if (unitPx > 0) {
+                const uScaleX = (natRngUnitW > uMaxW && uMaxW > 0) ? (uMaxW / natRngUnitW) : 1;
+                ctx.fillStyle = rngUnitCol;
+                ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+                const ux = tx + wDig + gapKm;
+                if (uScaleX < 0.995) {
+                    ctx.save(); ctx.translate(ux, digitBotY); ctx.scale(uScaleX, 1); ctx.fillText('km', 0, 0); ctx.restore();
+                } else {
+                    ctx.fillText('km', ux, digitBotY);
+                }
+            }
             ctx.restore();
         };
 
+        const availW = W - 4;
         if (showSoc && showRng) {
-            drawSoc(Math.round(W * (isPort ? 0.246 : 0.250)));
-            drawRng(Math.round(W * (isPort ? 0.754 : 0.762)));
+            const minGap = isPort ? 6 : 12;
+            const qSocX = Math.round(W * 0.25 - natSocW / 2);
+            const qRngX = Math.round(W * 0.75 - natRngW / 2);
+            if (qSocX >= 3 && (qRngX + natRngW <= W - 3) && (qRngX - (qSocX + natSocW) >= minGap)) {
+                drawSocAt(qSocX, natSocW);
+                drawRngAt(qRngX, natRngW);
+            } else if (natSocW + natRngW + minGap <= availW) {
+                const spare  = availW - natSocW - natRngW;
+                const midGap = Math.min(isPort ? 18 : 30, Math.max(minGap, Math.floor(spare / 2)));
+                const outer  = Math.floor((availW - natSocW - natRngW - midGap) / 2);
+                const sx = 2 + outer;
+                const rx = sx + natSocW + midGap;
+                drawSocAt(sx, natSocW);
+                drawRngAt(rx, natRngW);
+            } else {
+                const sumNat = Math.max(1, natSocW + natRngW);
+                const maxBoth = availW - minGap;
+                const socSlotW = Math.max(46, Math.min(maxBoth - 54, Math.round((maxBoth * natSocW) / sumNat)));
+                const rngSlotW = maxBoth - socSlotW;
+                drawSocAt(2, socSlotW);
+                drawRngAt(2 + socSlotW + minGap, rngSlotW);
+            }
         } else if (showSoc) {
-            drawSoc(Math.round(W * 0.5));
+            const slotW = Math.min(availW, natSocW);
+            drawSocAt(Math.round((W - slotW) / 2), slotW);
         } else {
-            drawRng(Math.round(W * 0.5));
+            const slotW = Math.min(availW, natRngW);
+            drawRngAt(Math.round((W - slotW) / 2), slotW);
         }
     }
 
@@ -9703,6 +9823,7 @@ class CyberHudApp {
             evSocColor:        evSocColor,
             evBarSize:         this._normalizeEvBarPx(valInt('ev_bar_size', 42)),
             evIconSize:        this._normalizeEvIconPct(valInt('ev_icon_size', 100)),
+            evUnitSize:        this._normalizeEvUnitPct(valInt('ev_unit_size', 55)),
             screenFamily:      this.screenFamily,
             isPortrait:        isPort,
             screen:            valInt('screen', 6),
@@ -9996,6 +10117,8 @@ class CyberHudApp {
         if (evSzEl) evSzEl.value = String(this._normalizeEvBarPx(parseInt(evSzEl.value, 10)));
         const evIcoEl = document.getElementById('ev_icon_size');
         if (evIcoEl) evIcoEl.value = String(Object.prototype.hasOwnProperty.call(p.fields, 'ev_icon_size') ? this._normalizeEvIconPct(parseInt(p.fields.ev_icon_size, 10)) : 100);
+        const evUnitEl = document.getElementById('ev_unit_size');
+        if (evUnitEl) evUnitEl.value = String(Object.prototype.hasOwnProperty.call(p.fields, 'ev_unit_size') ? this._normalizeEvUnitPct(parseInt(p.fields.ev_unit_size, 10)) : 55);
         if (!Object.prototype.hasOwnProperty.call(p.fields, 'boot_ev_text')) {
             const evEl = document.getElementById('boot_ev_text');
             if (evEl) evEl.value = 'EV POWER';
@@ -10149,12 +10272,14 @@ class CyberHudApp {
         const signSzPct = Math.max(50, Math.min(150, valInt('sign_size', 100)));
         const evBarPx   = this._normalizeEvBarPx(valInt('ev_bar_size', 42));
         const evIconPct = this._normalizeEvIconPct(valInt('ev_icon_size', 100));
+        const evUnitPct = this._normalizeEvUnitPct(valInt('ev_unit_size', 55));
         this._syncNumTuneUi({
             speed_font_size:   spdSzPct,
             speed_font_weight: spdWtVal,
             sign_size:         signSzPct,
             ev_bar_size:       evBarPx,
             ev_icon_size:      evIconPct,
+            ev_unit_size:      evUnitPct,
         });
         const bootEvTxtVal = this._sanitizeBootText(document.getElementById('boot_ev_text')?.value);
         document.querySelectorAll('.boot-ev-preset').forEach(b => {
@@ -10221,7 +10346,8 @@ class CyberHudApp {
             + ';night_can_cap=' + (curve.nightCap ? 1 : 0)
             + ';ev_soc_colors=' + (this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC)
             + ';ev_bar_size=' + evBarPx
-            + ';ev_icon_size=' + evIconPct;
+            + ';ev_icon_size=' + evIconPct
+            + ';ev_unit_size=' + evUnitPct;
 
         this._renderLuxPreview(curve);
         if (this.hudPreview) this.hudPreview.render();
@@ -10291,6 +10417,7 @@ class CyberHudApp {
                         ev_soc_colors: this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC,
                         ev_bar_size: evBarPx,
                         ev_icon_size: evIconPct,
+                        ev_unit_size: evUnitPct,
                     },
                 }, '*');
             }
@@ -10622,6 +10749,12 @@ class CyberHudApp {
         return Math.max(40, Math.min(180, Math.round(v)));
     }
 
+    _normalizeEvUnitPct(v) {
+        if (isNaN(v)) return 55;
+        if (v <= 0) return 0;
+        return Math.max(35, Math.min(100, Math.round(v)));
+    }
+
     _clampNumTune(id, rawVal) {
         const n = parseInt(rawVal, 10);
         if (id === 'speed_font_size')   return this._normalizeSpeedSizePct(n);
@@ -10629,6 +10762,7 @@ class CyberHudApp {
         if (id === 'sign_size')         return isNaN(n) ? 100 : Math.max(50, Math.min(150, n));
         if (id === 'ev_bar_size')       return this._normalizeEvBarPx(n);
         if (id === 'ev_icon_size')      return this._normalizeEvIconPct(n);
+        if (id === 'ev_unit_size')      return this._normalizeEvUnitPct(n);
         return isNaN(n) ? 0 : n;
     }
 
@@ -10640,17 +10774,27 @@ class CyberHudApp {
                 b.classList.toggle('active', parseInt(b.dataset.val, 10) === v);
             });
         });
+        const evPx = vals.ev_bar_size || 42;
         const icoPrev = document.getElementById('evIconPxPreview');
         if (icoPrev) {
-            const evPx = vals.ev_bar_size || 42;
             const icoPct = vals.ev_icon_size ?? 100;
             if (icoPct <= 0) {
-                icoPrev.textContent = 'Đang ẩn icon';
+                icoPrev.textContent = 'Đang ẩn cả 2 icon';
             } else {
                 const barH = Math.max(22, Math.min(72, evPx + 8));
                 const baseH = Math.max(10, Math.round(evPx * 0.52));
-                const batH = Math.max(8, Math.min(Math.min(38, barH - 4), Math.round(baseH * icoPct / 100)));
-                icoPrev.textContent = `~${batH} px`;
+                const icoH = Math.max(8, Math.min(Math.min(46, barH - 4), Math.round(baseH * icoPct / 100)));
+                icoPrev.textContent = `~${icoH} px`;
+            }
+        }
+        const unitPrev = document.getElementById('evUnitPxPreview');
+        if (unitPrev) {
+            const unitPct = vals.ev_unit_size ?? 55;
+            if (unitPct <= 0) {
+                unitPrev.textContent = 'Đang ẩn % & km';
+            } else {
+                const uH = Math.max(9, Math.min(Math.min(evPx, 48), Math.round(evPx * unitPct / 100)));
+                unitPrev.textContent = `~${uH} px`;
             }
         }
     }
