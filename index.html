@@ -1805,21 +1805,112 @@
             .main-tab-btn { font-size: 0.8rem; padding: 9px 4px; }
         }
 
-        /* Ngang / Dọc Visual Switcher */
+        /* Screen Type (Step 1) + Ngang/Dọc (Step 2) Visual Switcher */
+        .step-subhdr {
+            font-size: 0.77rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #7dd3fc;
+            margin-bottom: 9px;
+        }
+        .hw-detect-badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #4ade80;
+            white-space: nowrap;
+        }
+        .screen-type-grid,
         .orient-grid-2 {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 11px;
         }
         @media (max-width: 640px) {
+            .screen-type-grid,
             .orient-grid-2 { grid-template-columns: 1fr; }
+        }
+        .screen-ico {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid currentColor;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #030712;
+            letter-spacing: 0.02em;
+        }
+        .screen-ico.r43  { width: 52px; height: 39px; }
+        .screen-ico.rbar { width: 68px; height: 28px; border-radius: 5px; }
+        .orient-big-btn.active .screen-ico { color: #38bdf8; border-color: #38bdf8; }
+        .screen-badge-soon {
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 5px;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fde047;
+        }
+        .screen-hw-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px 10px;
+            margin-bottom: 4px;
+        }
+        .screen-hw-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .hw-pill-btn {
+            background: #0a101d;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: #cbd5e1;
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: none;
+        }
+        .hw-pill-btn:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(14, 165, 233, 0.08);
+            transform: none;
+            box-shadow: none;
+        }
+        .hw-pill-btn.active {
+            background: rgba(14, 165, 233, 0.22);
+            border-color: #38bdf8;
+            color: #e0f2fe;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22);
+        }
+        .bar-preview-banner {
+            margin-top: 9px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fef08a;
+            font-size: 0.8rem;
+            line-height: 1.45;
         }
         .orient-big-btn {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 14px 16px;
+            padding: 13px 15px;
             border-radius: 13px;
             background: #0a101d;
             border: 1.5px solid rgba(148, 163, 184, 0.2);
@@ -1852,6 +1943,8 @@
         }
         .orient-ico.land { width: 56px; height: 40px; }
         .orient-ico.port { width: 42px; height: 52px; line-height: 1.15; text-align: center; }
+        .orient-ico.bar-land { width: 68px; height: 28px; border-radius: 5px; font-size: 0.62rem; }
+        .orient-ico.bar-port { width: 32px; height: 56px; border-radius: 5px; line-height: 1.1; text-align: center; font-size: 0.6rem; }
         .orient-big-btn.active .orient-ico { color: #38bdf8; border-color: #38bdf8; }
         .orient-txt { min-width: 0; }
         .orient-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 3px; }
@@ -2025,6 +2118,14 @@
             width: min(240px, calc(100vw - 110px));
             aspect-ratio: 3 / 4;
         }
+        #bootSimCanvas.bar-land-canvas {
+            width: min(500px, calc(100vw - 88px));
+            aspect-ratio: 12 / 5;
+        }
+        #bootSimCanvas.bar-port-canvas {
+            width: min(176px, calc(100vw - 140px));
+            aspect-ratio: 5 / 12;
+        }
         .boot-sim-prog {
             width: 100%;
             height: 4px;
@@ -2152,22 +2253,57 @@
         <!-- TAB 1: GIAO DIỆN HUD (NGANG / DỌC • BỐ CỤC • STATUS BAR • EV / OBD)    -->
         <!-- ====================================================================== -->
         <section class="tab-panel active" id="tab-ui">
-            <!-- Card 1A: Hướng màn hình Ngang / Dọc trực quan (thay dropdown 8 dòng rối mắt!) -->
+            <!-- Card 1A: Bước 1 Chọn Loại Màn Hình (4:3 vs Màn Dài Bar) → Bước 2 Hướng Ngang/Dọc & Hắt Kính -->
             <div class="card">
-                <h2>1. Chọn Kiểu Màn Hình (Ngang / Dọc) &amp; Chiều Hắt Kính</h2>
+                <div class="card-hdr-row" style="margin-bottom:14px;">
+                    <h2 style="margin:0; border:none; padding:0;">1. Chọn Loại Màn Hình &amp; Hướng Hiển Thị</h2>
+                    <span id="screenAutoDetectBadge" class="hw-detect-badge" style="display:none;">✓ Tự nhận từ HUD</span>
+                </div>
+
+                <!-- BƯỚC 1: Chọn Loại Màn Hình (Form-factor) -->
+                <div class="step-subhdr">Bước 1 • Chọn Loại Màn Hình đang dùng</div>
+                <div class="screen-type-grid">
+                    <button type="button" class="orient-big-btn active" id="screenFamBtn43" onclick="setScreenFamily('4:3')">
+                        <div class="screen-ico r43"><span>4:3</span></div>
+                        <div class="orient-txt">
+                            <div class="orient-title">Màn 4:3 Chuẩn (2.0" – 2.8")</div>
+                            <div class="orient-sub">320×240 / 240×320 · Đèn COB 12V · Tiky 2.4" Zin · CYD 2.4" · ES3C28P 2.8"</div>
+                        </div>
+                    </button>
+                    <button type="button" class="orient-big-btn" id="screenFamBtnBar" onclick="setScreenFamily('bar')">
+                        <div class="screen-ico rbar"><span>2.4:1</span></div>
+                        <div class="orient-txt">
+                            <div class="orient-title">Màn Dài / Thanh Bar (3.99") <span class="screen-badge-soon">Sắp ra mắt</span></div>
+                            <div class="orient-sub">960×400 / 400×960 · TDO 3.99" IPS QSPI toàn cảnh siêu rộng · 2× Quạt 4015</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- BƯỚC 1B: Phiên bản phần cứng tương ứng loại màn -->
+                <div class="screen-hw-wrap">
+                    <span class="seg-lbl" id="screenHwLabel">Phiên bản phần cứng:</span>
+                    <div class="screen-hw-pills" id="screenHwPills"></div>
+                </div>
+
+                <div id="barPreviewBanner" class="bar-preview-banner" style="display:none;">
+                    🚧 <b>Chế độ Xem trước Màn Dài 3.99" (960×400 • Tỷ lệ 2.4:1):</b> Giao diện bố cục &amp; Mô phỏng khởi động 60fps đã sẵn sàng chuẩn màn thanh dài; Firmware QSPI sẽ tự mở khóa OTA khi hoàn thiện bo mạch thực tế.
+                </div>
+
+                <!-- BƯỚC 2: Chọn Hướng Ngang / Dọc & Chiều Hắt Kính -->
+                <div class="step-subhdr" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">Bước 2 • Chọn Hướng Xoay (Ngang / Dọc) &amp; Chiều Hắt Kính</div>
                 <div class="orient-grid-2">
                     <button type="button" class="orient-big-btn active" id="orientBtnLand" onclick="setOrientPart('mode','land')">
-                        <div class="orient-ico land"><span>320×240</span></div>
+                        <div class="orient-ico land" id="orientIcoLand"><span>320×240</span></div>
                         <div class="orient-txt">
-                            <div class="orient-title">Màn Ngang (320×240)</div>
-                            <div class="orient-sub">CYD 2.4" · ES3C28P 2.8" · W-HUD gương · Thanh trên 9 ô + 5 dòng OBD</div>
+                            <div class="orient-title" id="orientTitleLand">Màn Ngang (320×240)</div>
+                            <div class="orient-sub" id="orientSubLand">Thanh trạng thái 9 ô + 5 dòng OBD cột trái · Cân đối đa thông tin</div>
                         </div>
                     </button>
                     <button type="button" class="orient-big-btn" id="orientBtnPort" onclick="setOrientPart('mode','port')">
-                        <div class="orient-ico port"><span>240<br>×320</span></div>
+                        <div class="orient-ico port" id="orientIcoPort"><span>240<br>×320</span></div>
                         <div class="orient-txt">
-                            <div class="orient-title">Màn Dọc (240×320 • Tiky 2.4")</div>
-                            <div class="orient-sub">Tối ưu sáng không cần phim · Lưu riêng thanh Status 3–5 ô bỏ giờ &amp; 3 dòng OBD to</div>
+                            <div class="orient-title" id="orientTitlePort">Màn Dọc (240×320)</div>
+                            <div class="orient-sub" id="orientSubPort">Tối ưu sáng không cần phim · Lưu riêng Status 3–5 ô bỏ giờ &amp; 3 dòng OBD to</div>
                         </div>
                     </button>
                 </div>
@@ -2184,7 +2320,7 @@
                         <button type="button" class="seg-btn active" id="flipBtn2" onclick="setOrientPart('flip','2')">↻ Chiều 2 (Đảo 180°)</button>
                     </div>
                 </div>
-                <div id="orientSummaryPill" class="orient-summary-pill">Đang chọn: Màn Ngang · Nhìn trực tiếp · Chiều 2 (display_rotation = 3)</div>
+                <div id="orientSummaryPill" class="orient-summary-pill">Đang chọn: Màn 4:3 · COB 12V · Màn Ngang · Nhìn trực tiếp · Chiều 2 (display_rotation = 3)</div>
             </div>
 
             <!-- Card 1B: Bố cục 4 kiểu OEM tối ưu theo hướng + Chữ số & Màu sắc -->
@@ -2802,12 +2938,13 @@
                             </div>
                         </div>
                         <div class="field">
-                            <label for="otaScreenSelect">Loại màn hình / Bo mạch HUD</label>
+                            <label for="otaScreenSelect">Loại màn hình / Bo mạch HUD (đồng bộ 2 chiều với Tab Giao diện)</label>
                             <select id="otaScreenSelect" onchange="onOtaScreenChange()">
                                 <option value="CYD_24_ESP32|0">Màn CYD 2.4" (ESP32 • Dual-Mode BTDM)</option>
                                 <option value="WHUD_GMT020_S3|0">HUD Đèn COB 12V (2.0" / 2.4" Hắt Kính Trực Tiếp &amp; W-HUD • PWM 25 kHz • ESP32-S3)</option>
                                 <option value="WHUD_GMT020_S3|1">HUD Treo Trần Màn Tiky 2.4" Zin Không COB (800-nit • PWM 5 kHz • ESP32-S3)</option>
                                 <option value="ES3C28P_28_S3|0">Màn ES3C28P 2.8" IPS Cảm ứng (ESP32-S3)</option>
+                                <option value="BAR_399_S3|0">Màn Dài Bar 3.99" IPS QSPI 960×400 (ESP32-S3 • Sắp ra mắt)</option>
                             </select>
                         </div>
                     </div>
@@ -3920,6 +4057,7 @@ class TopSlotEditor {
     constructor(onChanged) {
         this.onChanged = onChanged;
         this.isPortrait = false;
+        this.screenFamily = '4:3';
         // Landscape state (7 middle slots: 0..2 L, 3 Center, 4..6 R)
         this.leftCount = 3;
         this.rightCount = 3;
@@ -3939,8 +4077,9 @@ class TopSlotEditor {
     get selectedSlot() { return this.isPortrait ? this.selectedSlotP : this.selectedSlotL; }
     set selectedSlot(v) { if (this.isPortrait) this.selectedSlotP = v; else this.selectedSlotL = v; }
 
-    setOrientation(isPort) {
+    setOrientation(isPort, screenFamily) {
         this.isPortrait = !!isPort;
+        if (screenFamily) this.screenFamily = screenFamily;
         if (!this._isSlotActive(this.selectedSlot)) {
             this.selectedSlot = this.isPortrait ? 0 : 3;
         }
@@ -4217,9 +4356,15 @@ class TopSlotEditor {
         if (tbP) tbP.style.display = this.isPortrait ? 'flex' : 'none';
         if (resetBtn) resetBtn.textContent = this.isPortrait ? '↺ Mặc định 5 ô dọc (Bỏ giờ)' : '↺ Mặc định 9 ô ngang';
         if (modeTag) {
-            modeTag.textContent = this.isPortrait
-                ? '📱 Hồ sơ Màn Dọc 240px (lưu riêng — không ảnh hưởng Màn Ngang)'
-                : '🖥️ Hồ sơ Màn Ngang 320px (lưu riêng — không ảnh hưởng Màn Dọc)';
+            if (this.screenFamily === 'bar') {
+                modeTag.textContent = this.isPortrait
+                    ? '▮ Hồ sơ Màn Dài Dọc 400px (lưu riêng — rộng gấp 1.67× màn 2.4" dọc)'
+                    : '▬ Hồ sơ Màn Dài Ngang 960px (toàn cảnh 2.4:1 — dư chỗ hiện đủ 9 ô + đồng hồ)';
+            } else {
+                modeTag.textContent = this.isPortrait
+                    ? '📱 Hồ sơ Màn Dọc 240px (lưu riêng — không ảnh hưởng Màn Ngang)'
+                    : '🖥️ Hồ sơ Màn Ngang 320px (lưu riêng — không ảnh hưởng Màn Dọc)';
+            }
             modeTag.classList.toggle('is-port', this.isPortrait);
         }
 
@@ -4233,7 +4378,8 @@ class TopSlotEditor {
         const totalBadge = document.getElementById('topSlotTotalBadge');
         if (totalBadge) {
             if (this.isPortrait) {
-                const pxPer = Math.round(184 / this.portraitCount);
+                const availW = (this.screenFamily === 'bar') ? 340 : 184;
+                const pxPer = Math.round(availW / this.portraitCount);
                 const hasClk = this.hasClockVisible();
                 totalBadge.textContent = `${this.portraitCount} ô giữa (${pxPer} px/ô) + 2 xi-nhan • ${hasClk ? 'Đang hiện đồng hồ' : 'Đã bỏ đồng hồ (rất thoáng)'}`;
             } else {
@@ -4435,23 +4581,32 @@ class TripGridController {
         this.onChanged = onChanged;
         this.draggedChip = null;
         this.isPortrait = false;
+        this.screenFamily = '4:3';
         this.maxDriveLeft = 5;
         this._initDragSort();
     }
 
-    setOrientation(isPort) {
+    setOrientation(isPort, screenFamily) {
         this.isPortrait = !!isPort;
-        this.maxDriveLeft = this.isPortrait ? 3 : 5;
+        if (screenFamily) this.screenFamily = screenFamily;
+        const isBar = (this.screenFamily === 'bar');
+        this.maxDriveLeft = isBar ? (this.isPortrait ? 4 : 5) : (this.isPortrait ? 3 : 5);
         const maxEl = document.getElementById('driveLeftMaxNum');
         if (maxEl) maxEl.textContent = String(this.maxDriveLeft);
         const hintEl = document.getElementById('driveLeftOrientHint');
         if (hintEl) {
-            hintEl.textContent = this.isPortrait
-                ? 'Màn dọc 240px: tối đa 3 dòng chữ to (FontOem18) · Kiểu 9 đáy 3 cột'
-                : 'Màn ngang 320px: cột trái tối đa 5 dòng · tắt bớt chữ & biển tự phóng to';
+            if (isBar) {
+                hintEl.textContent = this.isPortrait
+                    ? 'Màn dài dọc 400×960: hiển thị rộng rãi tối đa 4 dòng OBD chữ lớn'
+                    : 'Màn dài ngang 960×400 (2.4:1): cánh trái siêu rộng hiển thị trọn 5 dòng OBD sắc nét';
+            } else {
+                hintEl.textContent = this.isPortrait
+                    ? 'Màn dọc 240px: tối đa 3 dòng chữ to (FontOem18) · Kiểu 9 đáy 3 cột'
+                    : 'Màn ngang 320px: cột trái tối đa 5 dòng · tắt bớt chữ & biển tự phóng to';
+            }
         }
         const preset4Btn = document.getElementById('driveLeftPreset4Btn');
-        if (preset4Btn) preset4Btn.style.display = this.isPortrait ? 'none' : 'inline-block';
+        if (preset4Btn) preset4Btn.style.display = (this.maxDriveLeft < 4) ? 'none' : 'inline-block';
         // Enforce cap gracefully when switching into Portrait so UI matches exact hardware rendering!
         const boxes = Array.from(document.querySelectorAll('.drive-left-bit'));
         let cnt = 0;
@@ -4890,13 +5045,16 @@ class BootSimController {
         if (!canvas) return;
         const st = this.getState();
         const isPort = st.isPortrait;
-        const W = isPort ? 240 : 320;
-        const H = isPort ? 320 : 240;
+        const isBar  = (st.screenFamily === 'bar');
+        const W = isBar ? (isPort ? 200 : 480) : (isPort ? 240 : 320);
+        const H = isBar ? (isPort ? 480 : 200) : (isPort ? 320 : 240);
         if (canvas.width !== W || canvas.height !== H) {
             canvas.width = W;
             canvas.height = H;
-            canvas.classList.toggle('portrait-canvas', isPort);
         }
+        canvas.classList.toggle('portrait-canvas', !isBar && isPort);
+        canvas.classList.toggle('bar-land-canvas', isBar && !isPort);
+        canvas.classList.toggle('bar-port-canvas', isBar && isPort);
 
         const progEl = document.getElementById('bootSimProgFill');
         if (progEl) progEl.style.width = `${Math.round(tNorm * 100)}%`;
@@ -4904,7 +5062,10 @@ class BootSimController {
         const customTxt = (st.bootText || '').trim();
         if (metaEl) {
             const lbl = customTxt ? ` • "${customTxt}"` : ' • (Ẩn chữ tên xe)';
-            metaEl.textContent = `${isPort ? '📱 Màn Dọc 240×320' : '🖥️ Màn Ngang 320×240'}${lbl} • ${st.showRpm ? 'Vòng tua RPM' : '⚡ Xe điện EV'}`;
+            const screenLbl = isBar
+                ? (isPort ? '▮ Màn Dài Dọc 400×960 (3.99")' : '▬ Màn Dài Ngang 960×400 (3.99" · 2.4:1)')
+                : (isPort ? '📱 Màn Dọc 240×320' : '🖥️ Màn Ngang 320×240');
+            metaEl.textContent = `${screenLbl}${lbl} • ${st.showRpm ? 'Vòng tua RPM' : '⚡ Xe điện EV'}`;
         }
 
         const ctx = canvas.getContext('2d');
@@ -4945,7 +5106,7 @@ class BootSimController {
 
         // MODE 1: GAUGE SWEEP (Porsche / BMW M / Audi)
         if (st.bootMode === 1) {
-            const topCy = 18;
+            const topCy = isBar ? (isPort ? 22 : 16) : 18;
             let lampStage = 0;
             if (elapsed < 1950) {
                 if (elapsed >= 260) lampStage = 3;
@@ -4958,11 +5119,12 @@ class BootSimController {
                 ctx.beginPath(); ctx.moveTo(W - 4, topCy); ctx.lineTo(W - 15, topCy - 8); ctx.lineTo(W - 15, topCy - 3); ctx.lineTo(W - 25, topCy - 3); ctx.lineTo(W - 25, topCy + 3); ctx.lineTo(W - 15, topCy + 3); ctx.lineTo(W - 15, topCy + 8); ctx.fill();
             }
             if (lampStage >= 2) {
+                const dx = isBar ? (isPort ? 44 : 84) : (isPort ? 48 : 54);
+                const hx = isBar ? (isPort ? (W - 44) : (W - 84)) : (isPort ? (W - 48) : (W - 54));
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '700 18px "Bahnschrift","Segoe UI",sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('D', isPort ? 48 : 54, topCy);
-                const hx = isPort ? (W - 48) : (W - 54);
+                ctx.fillText('D', dx, topCy);
                 ctx.fillStyle = '#00e85b';
                 ctx.beginPath(); ctx.arc(hx + 2, topCy, 7.5, -Math.PI / 2, Math.PI / 2); ctx.fill();
                 ctx.strokeStyle = '#00e85b'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
@@ -4972,27 +5134,35 @@ class BootSimController {
                 }
             }
             if (lampStage >= 3) {
-                this._drawBadge(ctx, isPort ? 86 : 96, topCy, 'S', '#ff2222', '#ff2222', true);
-                this._drawBadge(ctx, isPort ? cx : cx, topCy, isPort ? 'E' : 'N', '#000', isPort ? '#ffe600' : '#00e85b', false);
-                ctx.strokeStyle = '#00e85b'; ctx.lineWidth = 1.6;
-                ctx.beginPath(); ctx.arc(isPort ? (W - 86) : (W - 96), topCy, 8, 0, Math.PI * 2); ctx.stroke();
-                ctx.fillStyle = '#00e85b'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('A', isPort ? (W - 86) : (W - 96), topCy + 0.5);
+                if (isBar && isPort) {
+                    this._drawBadge(ctx, cx, topCy, 'S', '#ff2222', '#ff2222', true);
+                } else {
+                    const sx = isBar ? 156 : (isPort ? 86 : 96);
+                    const ax = isBar ? (W - 156) : (isPort ? (W - 86) : (W - 96));
+                    this._drawBadge(ctx, sx, topCy, 'S', '#ff2222', '#ff2222', true);
+                    this._drawBadge(ctx, cx, topCy, isPort ? 'E' : 'N', '#000', isPort ? '#ffe600' : '#00e85b', false);
+                    ctx.strokeStyle = '#00e85b'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.arc(ax, topCy, 8, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = '#00e85b'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText('A', ax, topCy + 0.5);
+                }
             }
 
             const hasTxt = customTxt.length > 0;
-            const brandY = isPort ? 58 : 46;
-            const spdCy  = isPort ? (hasTxt ? 138 : 126) : (hasTxt ? 114 : 102);
-            const glowY  = spdCy + 51;
-            const unitY  = spdCy + 66;
-            const rpmTxtY = isPort ? 276 : 204;
-            const rpmBarY = isPort ? 296 : 220;
+            const brandY  = isBar ? (isPort ? 84 : 37) : (isPort ? 58 : 46);
+            const spdCy   = isBar ? (isPort ? (hasTxt ? 210 : 196) : (hasTxt ? 94 : 84)) : (isPort ? (hasTxt ? 138 : 126) : (hasTxt ? 114 : 102));
+            const spdSize = isBar ? (isPort ? 78 : 76) : (isPort ? 92 : 96);
+            const glowY   = spdCy + (isBar ? (isPort ? 44 : 40) : 51);
+            const unitY   = spdCy + (isBar ? (isPort ? 58 : 53) : 66);
+            const rpmTxtY = isBar ? (isPort ? 420 : 164) : (isPort ? 276 : 204);
+            const rpmBarY = isBar ? (isPort ? 444 : 178) : (isPort ? 296 : 220);
+            const rpmSegs = isBar ? (isPort ? 20 : 38) : (isPort ? 24 : 30);
 
             if (elapsed >= 120) {
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 if (hasTxt) {
                     ctx.fillStyle = tc.hex;
-                    ctx.font = '700 15px "Segoe UI","Bahnschrift",sans-serif';
+                    ctx.font = `700 ${isBar && !isPort ? 13 : 15}px "Segoe UI","Bahnschrift",sans-serif`;
                     ctx.fillText(customTxt, cx, brandY);
                 }
                 ctx.fillStyle = '#94a3b8';
@@ -5008,12 +5178,12 @@ class BootSimController {
             // Strictly PURE WHITE speed digits across entire 0 -> 200 -> 0 sweep!
             const spd = Math.round(u * 200);
             ctx.fillStyle = '#ffffff';
-            ctx.font = `400 ${isPort ? 92 : 96}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.font = `400 ${spdSize}px "Bahnschrift","Segoe UI",sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(String(spd), cx, spdCy);
 
             // Dynamic horizon light rail growing short -> long -> short in 1:1 sync with 0 -> 200 -> 0 speed!
-            const maxGlowHalf = isPort ? 78 : 98;
+            const maxGlowHalf = isBar ? (isPort ? 72 : 176) : (isPort ? 78 : 98);
             const curGlowHalf = u * maxGlowHalf;
             if (curGlowHalf >= 2) {
                 this._drawGlowLine(ctx, cx, glowY, curGlowHalf, 0.35 + 0.65 * u, st.theme);
@@ -5021,9 +5191,9 @@ class BootSimController {
 
             const dispVal = st.showRpm ? Math.round(u * 65) * 100 : Math.round(u * 100);
             ctx.fillStyle = (st.showRpm && dispVal >= 5600) ? '#ff2424' : (st.showRpm ? '#ffffff' : tc.hex);
-            ctx.font = '700 15px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.font = '700 14px "Bahnschrift","Segoe UI",sans-serif';
             ctx.fillText(st.showRpm ? `${dispVal} RPM` : `EV POWER ${dispVal}%`, cx, rpmTxtY);
-            this._drawRpmOrEvStrip(ctx, 8, rpmBarY, W - 16, 16, isPort ? 24 : 30, u, st.theme, st.showRpm);
+            this._drawRpmOrEvStrip(ctx, 8, rpmBarY, W - 16, isBar && !isPort ? 14 : 16, rpmSegs, u, st.theme, st.showRpm);
             return;
         }
 
@@ -5031,7 +5201,7 @@ class BootSimController {
         if (st.bootMode === 2) {
             const m2Txt = customTxt || 'CYBER HUD';
             const maxHalf = W / 2 - 14;
-            const maxSplit = isPort ? 44 : 38;
+            const maxSplit = isBar ? (isPort ? 46 : 34) : (isPort ? 44 : 38);
             if (elapsed < 480) {
                 const p = this._easeOutCubic(elapsed / 480);
                 this._drawGlowLine(ctx, cx, cy, Math.max(4, p * maxHalf), 1.0, st.theme);
@@ -5044,7 +5214,7 @@ class BootSimController {
                     ctx.save();
                     ctx.globalAlpha = Math.min(1, (sp - 18) / 20);
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = '700 22px "Segoe UI","Bahnschrift",sans-serif';
+                    ctx.font = `700 ${isBar && isPort ? 19 : 22}px "Segoe UI","Bahnschrift",sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                     ctx.fillText(m2Txt, cx, cy - 8);
                     ctx.restore();
@@ -5054,11 +5224,11 @@ class BootSimController {
                 this._drawGlowLine(ctx, cx, cy - maxSplit, maxHalf, 0.85, st.theme);
                 this._drawGlowLine(ctx, cx, cy + maxSplit, maxHalf, 0.85, st.theme);
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '700 22px "Segoe UI","Bahnschrift",sans-serif';
+                ctx.font = `700 ${isBar && isPort ? 19 : 22}px "Segoe UI","Bahnschrift",sans-serif`;
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(m2Txt, cx, cy - 8);
                 ctx.fillStyle = tc.hex;
-                ctx.font = '600 11.5px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.font = `600 ${isBar && isPort ? 10 : 11.5}px "Bahnschrift","Segoe UI",sans-serif`;
                 ctx.fillText('CYBER HUD  ·  SYSTEM READY', cx, cy + 16);
                 const scanX = 16 + p * (W - 32);
                 ctx.fillStyle = '#ffffff';
@@ -5076,9 +5246,9 @@ class BootSimController {
 
         // MODE 3: FIGHTER COCKPIT (Lamborghini / Lexus LFA)
         if (st.bootMode === 3) {
-            const ccy = cy - (isPort ? 10 : 4);
-            const tgtW = isPort ? 186 : 210;
-            const tgtH = isPort ? 136 : 124;
+            const ccy  = cy - (isPort ? 10 : 4);
+            const tgtW = isBar ? (isPort ? 166 : 316) : (isPort ? 186 : 210);
+            const tgtH = isBar ? (isPort ? 146 : 108) : (isPort ? 136 : 124);
             const drawBrackets = (x0, y0, x1, y1) => {
                 const arm = 18;
                 ctx.fillStyle = tc.hex;
@@ -5116,10 +5286,11 @@ class BootSimController {
 
             const spd = Math.round(u * 200);
             ctx.fillStyle = (spd >= 185) ? '#ff2424' : '#ffffff';
-            ctx.font = '400 84px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.font = `400 ${isBar ? 72 : 84}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(String(spd), cx, ccy + 2);
 
-            const barH = 74, litH = Math.round(u * barH), byBot = ccy + barH / 2;
+            const barH = isBar && !isPort ? 62 : 74, litH = Math.round(u * barH), byBot = ccy + barH / 2;
             for (let k = 0; k < barH; k += 4) {
                 ctx.fillStyle = (k < litH) ? (k > barH - 14 ? '#ff2424' : tc.hex) : '#18202c';
                 ctx.fillRect(x0 + 24, byBot - k - 2, 4, 2);
@@ -5130,7 +5301,7 @@ class BootSimController {
             const msg = step === 1 ? 'OPTICS CHECK...' : (step === 2 ? (st.showRpm ? 'OBD · CAN ONLINE' : 'EV · GPS ONLINE') : 'HUD SYSTEM ARMED');
             ctx.fillStyle = (step === 3) ? '#22c55e' : tc.hex;
             ctx.font = '600 12px "Bahnschrift","Segoe UI",sans-serif';
-            ctx.fillText(msg, cx, y1 + 18);
+            ctx.fillText(msg, cx, y1 + 16);
             return;
         }
 
@@ -5151,28 +5322,28 @@ class BootSimController {
                 return;
             }
             if (customTxt) {
-                ctx.font = '700 21px "Segoe UI","Bahnschrift",sans-serif';
+                ctx.font = `700 ${isBar && isPort ? 18 : 21}px "Segoe UI","Bahnschrift",sans-serif`;
                 const titleW = ctx.measureText(customTxt).width;
                 const sx0 = cx - (titleW + 34) / 2;
                 for (let s = 0; s < 3; s++) {
                     const sx = sx0 + s * 8;
                     ctx.fillStyle = cols[s];
                     ctx.beginPath();
-                    ctx.moveTo(sx + 7, 22); ctx.lineTo(sx + 13, 22);
-                    ctx.lineTo(sx + 6, 42); ctx.lineTo(sx, 42);
+                    ctx.moveTo(sx + 7, 20); ctx.lineTo(sx + 13, 20);
+                    ctx.lineTo(sx + 6, 40); ctx.lineTo(sx, 40);
                     ctx.closePath(); ctx.fill();
                 }
                 ctx.fillStyle = '#ffffff';
                 ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-                ctx.fillText(customTxt, sx0 + 34, 32);
+                ctx.fillText(customTxt, sx0 + 34, 30);
             } else {
                 const sx0 = cx - 15;
                 for (let s = 0; s < 3; s++) {
                     const sx = sx0 + s * 9;
                     ctx.fillStyle = cols[s];
                     ctx.beginPath();
-                    ctx.moveTo(sx + 7, 22); ctx.lineTo(sx + 14, 22);
-                    ctx.lineTo(sx + 7, 42); ctx.lineTo(sx, 42);
+                    ctx.moveTo(sx + 7, 20); ctx.lineTo(sx + 14, 20);
+                    ctx.lineTo(sx + 7, 40); ctx.lineTo(sx, 40);
                     ctx.closePath(); ctx.fill();
                 }
             }
@@ -5184,10 +5355,12 @@ class BootSimController {
 
             const spd = Math.round(u * 200);
             ctx.fillStyle = (spd >= 180) ? '#ff2424' : '#ffffff';
-            ctx.font = '500 88px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.font = `500 ${isBar ? 76 : 88}px "Bahnschrift","Segoe UI",sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(String(spd), cx, isPort ? 136 : 114);
-            this._drawRpmOrEvStrip(ctx, 8, isPort ? 278 : 208, W - 16, 18, isPort ? 24 : 30, u, st.theme, st.showRpm);
+            ctx.fillText(String(spd), cx, isBar ? (isPort ? 222 : 98) : (isPort ? 136 : 114));
+            const m4Segs = isBar ? (isPort ? 20 : 38) : (isPort ? 24 : 30);
+            const m4BarY = isBar ? (isPort ? 434 : 172) : (isPort ? 278 : 208);
+            this._drawRpmOrEvStrip(ctx, 8, m4BarY, W - 16, isBar && !isPort ? 16 : 18, m4Segs, u, st.theme, st.showRpm);
         }
     }
 }
@@ -5731,10 +5904,26 @@ class PrivateOtaClient {
  * CyberHudApp — Root OOP Application Controller (Wires ConfigModel, CarProfile, CalibLut, TripGrid, BLE, Wi-Fi OTA & PC Simulator)
  */
 class CyberHudApp {
+    static SCREEN_VARIANTS = [
+        { id: 'whud_cob',  family: '4:3', label: '🔥 COB 12V 2.0"/2.4" (25 kHz)', shortLabel: 'COB 12V 2.0"/2.4" (25 kHz)', board: 'WHUD_GMT020_S3', blMode: 0, otaVal: 'WHUD_GMT020_S3|0', preview: false },
+        { id: 'whud_tiky', family: '4:3', label: '🌤️ Tiky 2.4" Zin (5 kHz)',      shortLabel: 'Tiky 2.4" Zin (5 kHz)',      board: 'WHUD_GMT020_S3', blMode: 1, otaVal: 'WHUD_GMT020_S3|1', preview: false },
+        { id: 'cyd_24',    family: '4:3', label: '📟 CYD 2.4" (ESP32)',           shortLabel: 'CYD 2.4" (ESP32)',           board: 'CYD_24_ESP32',   blMode: 0, otaVal: 'CYD_24_ESP32|0',   preview: false },
+        { id: 'es3c28p',   family: '4:3', label: '👆 ES3C28P 2.8" IPS (S3)',      shortLabel: 'ES3C28P 2.8" IPS (S3)',      board: 'ES3C28P_28_S3',  blMode: 0, otaVal: 'ES3C28P_28_S3|0',  preview: false },
+        { id: 'bar_399',   family: 'bar', label: '▬ TDO 3.99" IPS QSPI (960×400 · 2.4:1)', shortLabel: 'Màn Dài 3.99" (960×400)', board: 'BAR_399_S3', blMode: 0, otaVal: 'BAR_399_S3|0', preview: true },
+    ];
+    static SCREEN_PREF_KEY = 'cyberhud_screen_variant_v1';
+
     constructor() {
         this.isSimMode = (new URLSearchParams(location.search).get('sim') === '1');
         this.isWifiPortal = !this.isSimMode && (location.hostname === '192.168.4.1' || location.hostname === 'cyberhud.local');
         this.defaultConfig = ConfigModel.getDefaultConfigString(this.isSimMode);
+        this.screenFamily = '4:3';
+        this.screenVariant = 'whud_cob';
+        try {
+            const savedVar = localStorage.getItem(CyberHudApp.SCREEN_PREF_KEY);
+            const found = CyberHudApp.SCREEN_VARIANTS.find(v => v.id === savedVar);
+            if (found) { this.screenVariant = found.id; this.screenFamily = found.family; }
+        } catch (_) {}
 
         // DOM references
         this.connectButton = document.getElementById('connectBleButton');
@@ -5843,11 +6032,128 @@ class CyberHudApp {
         this.updateConfig();
     }
 
+    _getScreenVariantObj() {
+        return CyberHudApp.SCREEN_VARIANTS.find(v => v.id === this.screenVariant) || CyberHudApp.SCREEN_VARIANTS[0];
+    }
+
+    _persistScreenVariant() {
+        try { localStorage.setItem(CyberHudApp.SCREEN_PREF_KEY, this.screenVariant); } catch (_) {}
+    }
+
+    setScreenFamily(family) {
+        const fam = (family === 'bar') ? 'bar' : '4:3';
+        this.screenFamily = fam;
+        const curObj = this._getScreenVariantObj();
+        if (curObj.family !== fam) {
+            const fallback = CyberHudApp.SCREEN_VARIANTS.find(v => v.family === fam) || CyberHudApp.SCREEN_VARIANTS[0];
+            this.screenVariant = fallback.id;
+            const blEl = document.getElementById('backlight_mode');
+            if (blEl) blEl.value = String(fallback.blMode);
+            const otaSel = document.getElementById('otaScreenSelect');
+            if (otaSel && Array.from(otaSel.options).some(o => o.value === fallback.otaVal)) {
+                otaSel.value = fallback.otaVal;
+            }
+        }
+        // When switching into Bar 3.99", default to Panoramic Landscape if currently Portrait
+        if (fam === 'bar') {
+            const rotEl = document.getElementById('display_rotation');
+            const dec = this._decodeRotation(rotEl ? rotEl.value : 3);
+            if (dec.isPort && rotEl) {
+                rotEl.value = String(this._encodeRotation(false, dec.isMirror, dec.isFlip2));
+            }
+        }
+        this._persistScreenVariant();
+        this.updateConfig();
+        this._refreshOtaStatusBanner();
+    }
+
+    setScreenVariant(variantId) {
+        const found = CyberHudApp.SCREEN_VARIANTS.find(v => v.id === variantId);
+        if (!found) return;
+        this.screenVariant = found.id;
+        this.screenFamily = found.family;
+        const blEl = document.getElementById('backlight_mode');
+        if (blEl) blEl.value = String(found.blMode);
+        const otaSel = document.getElementById('otaScreenSelect');
+        if (otaSel && Array.from(otaSel.options).some(o => o.value === found.otaVal)) {
+            otaSel.value = found.otaVal;
+        }
+        const dlSel = document.getElementById('fwDownloadSelect');
+        if (dlSel && Array.from(dlSel.options).some(o => o.value === found.board)) {
+            dlSel.value = found.board;
+        }
+        this._persistScreenVariant();
+        this.updateConfig();
+        this._refreshOtaStatusBanner();
+    }
+
+    _renderScreenHwPills() {
+        const wrap = document.getElementById('screenHwPills');
+        if (!wrap) return;
+        const list = CyberHudApp.SCREEN_VARIANTS.filter(v => v.family === this.screenFamily);
+        const lbl = document.getElementById('screenHwLabel');
+        if (lbl) lbl.textContent = (this.screenFamily === 'bar') ? 'Phiên bản màn dài:' : 'Phiên bản phần cứng:';
+        wrap.innerHTML = '';
+        list.forEach(v => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hw-pill-btn' + (this.screenVariant === v.id ? ' active' : '');
+            btn.textContent = v.label;
+            btn.addEventListener('click', () => this.setScreenVariant(v.id));
+            wrap.appendChild(btn);
+        });
+    }
+
     _syncOrientationAndLayoutUi() {
         const rotVal = parseInt(document.getElementById('display_rotation')?.value, 10);
         const { isPort, isMirror, isFlip2 } = this._decodeRotation(isNaN(rotVal) ? 3 : rotVal);
+        const isBar = (this.screenFamily === 'bar');
+        const vObj = this._getScreenVariantObj();
 
         const setAct = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle('active', !!on); };
+        const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+        setAct('screenFamBtn43', !isBar);
+        setAct('screenFamBtnBar', isBar);
+        this._renderScreenHwPills();
+
+        const barBanner = document.getElementById('barPreviewBanner');
+        if (barBanner) barBanner.style.display = isBar ? 'block' : 'none';
+        const detBadge = document.getElementById('screenAutoDetectBadge');
+        if (detBadge) {
+            if (this.hudSysInfo && this.hudSysInfo.board) {
+                detBadge.style.display = 'inline-flex';
+                detBadge.textContent = `✓ HUD: ${this.hudSysInfo.board_name || this.hudSysInfo.board}`;
+            } else {
+                detBadge.style.display = 'none';
+            }
+        }
+
+        // Morph orientation icons & texts dynamically for 4:3 vs Bar 3.99"
+        const icoL = document.getElementById('orientIcoLand');
+        const icoP = document.getElementById('orientIcoPort');
+        if (icoL && icoP) {
+            if (isBar) {
+                icoL.className = 'orient-ico bar-land';
+                icoL.innerHTML = '<span>960×400</span>';
+                icoP.className = 'orient-ico bar-port';
+                icoP.innerHTML = '<span>400<br>×960</span>';
+                setTxt('orientTitleLand', 'Màn Dài Ngang (960×400 ★)');
+                setTxt('orientSubLand', 'Tỷ lệ 2.4:1 toàn cảnh · Thanh trên full 9 ô + 2 cánh thông số & biển báo siêu rộng');
+                setTxt('orientTitlePort', 'Màn Dài Dọc (400×960)');
+                setTxt('orientSubPort', 'Gắn đứng cột A / Taplo · Xếp tầng siêu dài tốc độ + OBD + bản đồ');
+            } else {
+                icoL.className = 'orient-ico land';
+                icoL.innerHTML = '<span>320×240</span>';
+                icoP.className = 'orient-ico port';
+                icoP.innerHTML = '<span>240<br>×320</span>';
+                setTxt('orientTitleLand', 'Màn Ngang (320×240)');
+                setTxt('orientSubLand', 'Thanh trạng thái 9 ô + 5 dòng OBD cột trái · Cân đối đa thông tin');
+                setTxt('orientTitlePort', 'Màn Dọc (240×320)');
+                setTxt('orientSubPort', 'Tối ưu sáng không cần phim · Lưu riêng Status 3–5 ô bỏ giờ & 3 dòng OBD to');
+            }
+        }
+
         setAct('orientBtnLand', !isPort);
         setAct('orientBtnPort', isPort);
         setAct('projBtnMirror', isMirror);
@@ -5857,12 +6163,35 @@ class CyberHudApp {
 
         const pill = document.getElementById('orientSummaryPill');
         if (pill) {
-            pill.textContent = `Đang chọn: ${isPort ? '📱 Màn Dọc 240×320 (Tiky 2.4")' : '🖥️ Màn Ngang 320×240'} · ${isMirror ? '🪞 Hắt kính lái (Lật ảnh)' : '👁️ Nhìn trực tiếp'} · ${isFlip2 ? 'Chiều 2 (180°)' : 'Chiều 1'} (display_rotation = ${isNaN(rotVal) ? 3 : rotVal})`;
+            const dimLabel = isBar
+                ? (isPort ? '▮ Màn Dài Dọc 400×960' : '▬ Màn Dài Ngang 960×400 (2.4:1)')
+                : (isPort ? '📱 Màn Dọc 240×320' : '🖥️ Màn Ngang 320×240');
+            const extraTag = isBar ? 'Preview' : `rot=${isNaN(rotVal) ? 3 : rotVal}, bl=${vObj.blMode}`;
+            pill.textContent = `Đang chọn: ${vObj.shortLabel} · ${dimLabel} · ${isMirror ? '🪞 Hắt kính lái (Lật ảnh)' : '👁️ Nhìn trực tiếp'} · ${isFlip2 ? 'Chiều 2 (180°)' : 'Chiều 1'} (${extraTag})`;
         }
 
-        // Update 4 OEM layout cards dynamically for Portrait vs Landscape!
-        const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-        if (isPort) {
+        // Update 4 OEM layout cards dynamically for 4:3 (Land/Port) AND Bar 3.99" (Land/Port)!
+        if (isBar && !isPort) {
+            setTxt('layoutCardTitle', '2. Bố cục Màn Dài 960×400 (2.4:1 Toàn Cảnh) & Kiểu Chữ Số');
+            setTxt('lc6Name', 'Toàn cảnh 3 khoang rộng ★');
+            setTxt('lc6Desc', 'Cánh trái 5 dòng OBD lớn + Số tốc độ siêu nét giữa + Cánh phải biển & dẫn đường');
+            setTxt('lc7Name', 'MBUX 2 cung thể thao 2.4:1');
+            setTxt('lc7Desc', 'Hai cung Tốc độ & Turbo giãn rộng 2 cánh đối xứng quanh số tốc độ trung tâm');
+            setTxt('lc8Name', 'Số khổng lồ + Cánh biển báo');
+            setTxt('lc8Desc', 'Số tốc độ cao kịch khung bên trái + Cụm biển & cảnh báo cực lớn bên phải');
+            setTxt('lc9Name', 'Đường đua RPM toàn ngang');
+            setTxt('lc9Desc', 'Dải RPM chạy dài 960px phía trên + Dải 6 thông số OBD dàn hàng ở đáy');
+        } else if (isBar && isPort) {
+            setTxt('layoutCardTitle', '2. Bố cục Màn Dài Dọc 400×960 (Cột Đứng) & Kiểu Chữ Số');
+            setTxt('lc6Name', 'Xếp tầng 4 khoang dọc');
+            setTxt('lc6Desc', 'Thanh Status rộng 400px + Số lớn + Cụm biển & dẫn đường + 4 dòng OBD + RPM');
+            setTxt('lc7Name', 'Cung tròn MBUX cột đứng');
+            setTxt('lc7Desc', 'Cụm đồng hồ cung tròn trên + Thông số OBD & cảnh báo xếp gọn bên dưới');
+            setTxt('lc8Name', 'Siêu To Tối Giản 400px');
+            setTxt('lc8Desc', 'Số tốc độ cỡ cực lớn + Biển giới hạn to rõ · Giảm tối đa chi tiết thừa');
+            setTxt('lc9Name', 'Thể thao 4 cột đáy');
+            setTxt('lc9Desc', 'Dải RPM trên + Tốc độ giữa + 4 cột thông số OBD rộng rãi phía đáy');
+        } else if (isPort) {
             setTxt('layoutCardTitle', '2. Bố cục Màn Dọc 240×320 & Kiểu Chữ Số');
             setTxt('lc6Name', 'Chuẩn Dọc cân đối');
             setTxt('lc6Desc', 'Số lớn giữa + Biển giới hạn trái + 3 dòng OBD to / Cảnh báo phải + RPM');
@@ -5895,12 +6224,12 @@ class CyberHudApp {
         const rpmOn = (document.getElementById('rpm_bar_enable')?.value !== '0');
         document.querySelectorAll('.rpm-only-chip').forEach(el => el.classList.toggle('ev-hidden', !rpmOn));
 
-        // Sync TopSlotEditor & TripGridController orientation!
-        if (this.topSlotCtrl && this.topSlotCtrl.isPortrait !== isPort) {
-            this.topSlotCtrl.setOrientation(isPort);
+        // Sync TopSlotEditor & TripGridController orientation & screen family!
+        if (this.topSlotCtrl && (this.topSlotCtrl.isPortrait !== isPort || this.topSlotCtrl.screenFamily !== this.screenFamily)) {
+            this.topSlotCtrl.setOrientation(isPort, this.screenFamily);
         }
-        if (this.tripCtrl && this.tripCtrl.isPortrait !== isPort) {
-            this.tripCtrl.setOrientation(isPort);
+        if (this.tripCtrl && (this.tripCtrl.isPortrait !== isPort || this.tripCtrl.screenFamily !== this.screenFamily)) {
+            this.tripCtrl.setOrientation(isPort, this.screenFamily);
         }
     }
 
@@ -5917,13 +6246,24 @@ class CyberHudApp {
     _getBootSimState() {
         const rotVal = parseInt(document.getElementById('display_rotation')?.value, 10);
         return {
-            isPortrait: this._isPortraitRot(isNaN(rotVal) ? 3 : rotVal),
-            bootMode:   parseInt(document.getElementById('boot_anim_mode')?.value, 10) || 0,
-            bootDur:    parseInt(document.getElementById('boot_screen_duration')?.value, 10) || 3,
-            bootText:   this._sanitizeBootText(document.getElementById('boot_text')?.value),
-            theme:      parseInt(document.getElementById('hud_color_theme')?.value, 10) || 0,
-            showRpm:    (document.getElementById('rpm_bar_enable')?.value !== '0'),
+            screenFamily: this.screenFamily,
+            isPortrait:   this._isPortraitRot(isNaN(rotVal) ? 3 : rotVal),
+            bootMode:     parseInt(document.getElementById('boot_anim_mode')?.value, 10) || 0,
+            bootDur:      parseInt(document.getElementById('boot_screen_duration')?.value, 10) || 3,
+            bootText:     this._sanitizeBootText(document.getElementById('boot_text')?.value),
+            theme:        parseInt(document.getElementById('hud_color_theme')?.value, 10) || 0,
+            showRpm:      (document.getElementById('rpm_bar_enable')?.value !== '0'),
         };
+    }
+
+    _isBootAnimSupportedOnHud() {
+        const raw = this._normalizeFwVer(this.hudSysInfo && this.hudSysInfo.fw);
+        if (!raw) return true; // Unknown/older sysinfo not yet loaded -> allow try
+        const m = raw.match(/^(\d+)\.(\d+)/);
+        if (!m) return true;
+        const maj = parseInt(m[1], 10), min = parseInt(m[2], 10);
+        const isCyd = (this.hudSysInfo && this.hudSysInfo.board === 'CYD_24_ESP32');
+        return isCyd ? (maj > 6 || (maj === 6 && min >= 3)) : (maj > 5 || (maj === 5 && min >= 5));
     }
 
     async testBootOnHud() {
@@ -5938,6 +6278,13 @@ class CyberHudApp {
         }
         if (!this.ble.isConnected) {
             alert('Chưa kết nối BLE với HUD! Hãy bấm "Kết nối BLE" ở góc trên bên phải để xem chạy thử trực tiếp lên kính lái (hoặc xem ngay trên màn hình mô phỏng 60fps phía trên).');
+            return;
+        }
+        if (!this._isBootAnimSupportedOnHud()) {
+            const cur = this._normalizeFwVer(this.hudSysInfo.fw);
+            if (confirm(`⚠️ HUD của bạn đang chạy Firmware cũ (v${cur}) nên chưa có hiệu ứng khởi động OEM & lệnh chạy thử!\n\nBấm OK để chuyển nhanh sang tab ⚙️ Hệ thống và cập nhật Cloud OTA 1 chạm lên bản mới nhất nhé!`)) {
+                this.scrollToOtaCard();
+            }
             return;
         }
         this._bleBusy = true;
@@ -6153,8 +6500,15 @@ class CyberHudApp {
         this.carCtrl.detectAndApplyFromParsed(p.explicitCarProfile);
         const parsedRot = parseInt(document.getElementById('display_rotation')?.value, 10);
         const isPortParsed = this._isPortraitRot(isNaN(parsedRot) ? 3 : parsedRot);
+        // Sync 4:3 COB vs Tiky variant when real config specifies backlight_mode
+        if (p.fields.backlight_mode !== undefined && this.screenFamily === '4:3') {
+            const blm = (p.fields.backlight_mode === '1') ? 1 : 0;
+            if (blm === 1) this.screenVariant = 'whud_tiky';
+            else if (this.screenVariant === 'whud_tiky') this.screenVariant = 'whud_cob';
+        }
         this.topSlotCtrl.isPortrait = isPortParsed;
-        this.tripCtrl.setOrientation(isPortParsed);
+        this.topSlotCtrl.screenFamily = this.screenFamily;
+        this.tripCtrl.setOrientation(isPortParsed, this.screenFamily);
         this.tripCtrl.applyOrderHex(p.tripOrder);
         this.tripCtrl.applyBitmask('.bx7-ui-bit', p.bx7UiMask);
         this.topSlotCtrl.parse(p.topSlots, p.topSlotsP);
@@ -6873,12 +7227,11 @@ class CyberHudApp {
 
     _syncOtaScreenDropdownFromBlMode() {
         const sel = document.getElementById('otaScreenSelect');
-        const blEl = document.getElementById('backlight_mode');
-        if (!sel || !blEl) return;
-        const curBoard = (this.hudSysInfo && this.hudSysInfo.board) ? this.hudSysInfo.board : sel.value.split('|')[0];
-        if (curBoard === 'WHUD_GMT020_S3') {
-            const target = `WHUD_GMT020_S3|${blEl.value === '1' ? '1' : '0'}`;
-            if (sel.value !== target) { sel.value = target; this.syncAllCustomSelects(); }
+        if (!sel) return;
+        const vObj = this._getScreenVariantObj();
+        if (vObj && Array.from(sel.options).some(o => o.value === vObj.otaVal) && sel.value !== vObj.otaVal) {
+            sel.value = vObj.otaVal;
+            this.syncAllCustomSelects();
         }
     }
 
@@ -6888,6 +7241,12 @@ class CyberHudApp {
         if (!sel || !blEl) return;
         const [boardId, blMode] = sel.value.split('|');
         blEl.value = blMode === '1' ? '1' : '0';
+        const match = CyberHudApp.SCREEN_VARIANTS.find(v => v.otaVal === sel.value);
+        if (match) {
+            this.screenVariant = match.id;
+            this.screenFamily = match.family;
+            this._persistScreenVariant();
+        }
         const dlSel = document.getElementById('fwDownloadSelect');
         if (dlSel && boardId && Array.from(dlSel.options).some(o => o.value === boardId)) {
             dlSel.value = boardId;
@@ -6945,6 +7304,12 @@ class CyberHudApp {
             if (Array.from(sel.options).some(o => o.value === desired)) {
                 sel.value = desired;
             }
+            const match = CyberHudApp.SCREEN_VARIANTS.find(v => v.otaVal === desired);
+            if (match) {
+                this.screenVariant = match.id;
+                this.screenFamily = match.family;
+                this._persistScreenVariant();
+            }
         }
         const dlSel = document.getElementById('fwDownloadSelect');
         if (dlSel && info.board && Array.from(dlSel.options).some(o => o.value === info.board)) {
@@ -6954,6 +7319,7 @@ class CyberHudApp {
             const det = document.getElementById('otaFallbackDetails');
             if (det) det.open = true;
         }
+        this._syncOrientationAndLayoutUi();
         this.syncAllCustomSelects();
         this._refreshOtaStatusBanner();
     }
@@ -7184,6 +7550,10 @@ class CyberHudApp {
         const pass = document.getElementById('cloudWifiPass')?.value || '';
         const st   = document.getElementById('cloudOtaLiveStatus');
         if (!ssid) { alert('Vui lòng nhập hoặc chọn Tên Wi-Fi (SSID) trước!'); return; }
+        if (targetBoard === 'BAR_399_S3') {
+            alert('🚧 Firmware cho Màn Dài Bar 3.99" IPS QSPI (960×400) đang hoàn thiện phần cứng!\nHãy chọn đúng bo mạch 4:3 hiện tại nếu bạn đang cập nhật HUD 2.0" / 2.4" / 2.8".');
+            return;
+        }
         if (!this.isWifiPortal && !this.ble.isConnected) {
             alert('Hãy bấm "Kết nối BLE" với HUD trước (hoặc mở http://192.168.4.1)!');
             return;
@@ -7227,6 +7597,10 @@ class CyberHudApp {
         const carProfile = this.carCtrl.getActiveKey();
         const carObj = this.carCtrl.getActiveProfile();
 
+        if (targetBoard === 'BAR_399_S3') {
+            alert('🚧 Firmware cho Màn Dài Bar 3.99" IPS QSPI (960×400) đang hoàn thiện phần cứng!\nHãy chọn đúng bo mạch 4:3 hiện tại nếu bạn đang cập nhật HUD 2.0" / 2.4" / 2.8".');
+            return;
+        }
         if (!this.isWifiPortal && !this.ble.isConnected) {
             alert('Chưa kết nối với HUD! Bấm "Kết nối BLE" ở góc trên bên phải (hoặc mở qua Wi-Fi http://192.168.4.1) trước nhé.');
             return;
@@ -7505,6 +7879,8 @@ window.setTopSlotCount     = (side, cnt) => app.topSlotCtrl.setSideCount(side, c
 window.setPortraitSlotCount= (cnt) => app.topSlotCtrl.setPortraitCount(cnt);
 window.resetTopSlots       = () => app.topSlotCtrl.resetDefault();
 window.switchMainTab       = (t) => app.switchMainTab(t);
+window.setScreenFamily     = (f) => app.setScreenFamily(f);
+window.setScreenVariant    = (v) => app.setScreenVariant(v);
 window.setOrientPart       = (p, v) => app.setOrientPart(p, v);
 window.selectHudScreen     = (s) => app.selectHudScreen(s);
 window.replayBootSim       = () => app.bootSim.play();
