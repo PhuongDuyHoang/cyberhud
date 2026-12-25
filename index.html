@@ -1395,36 +1395,97 @@
             background: linear-gradient(90deg, #38bdf8 0%, #22c55e 55%, #facc15 100%);
             transition: width 0.22s ease;
         }
+        .lux-top-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+        }
+        .lux-presets-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .lux-presets-lbl {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+        .lux-preset-btn {
+            padding: 5px 10px !important;
+            font-size: 0.76rem !important;
+            border-radius: 8px !important;
+            background: rgba(15, 23, 42, 0.78) !important;
+            border-color: rgba(56, 189, 248, 0.32) !important;
+            color: #e2e8f0 !important;
+        }
+        .lux-preset-btn:hover {
+            border-color: #38bdf8 !important;
+            background: rgba(14, 165, 233, 0.22) !important;
+        }
+        .lux-curve-wrap {
+            width: 100%;
+            border-radius: 10px;
+            background: rgba(6, 10, 18, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 6px 8px 4px;
+            overflow: hidden;
+        }
+        .lux-curve-svg {
+            display: block;
+            width: 100%;
+            height: 122px;
+        }
         .lux-thresh-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 10px;
         }
         .lux-zone-card {
-            padding: 12px 13px;
+            padding: 11px 12px;
             border-radius: 11px;
             background: rgba(10, 16, 29, 0.72);
             border: 1px solid rgba(148, 163, 184, 0.2);
             display: flex;
             flex-direction: column;
-            gap: 11px;
+            gap: 9px;
         }
         .lux-zone-day {
-            border-color: rgba(250, 204, 21, 0.26);
-            background: linear-gradient(180deg, rgba(250, 204, 21, 0.06), rgba(10, 16, 29, 0.78));
+            border-color: rgba(250, 204, 21, 0.28);
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.07), rgba(10, 16, 29, 0.78));
+        }
+        .lux-zone-cloudy {
+            border-color: rgba(34, 197, 94, 0.28);
+            background: linear-gradient(180deg, rgba(34, 197, 94, 0.07), rgba(10, 16, 29, 0.78));
+        }
+        .lux-zone-dusk {
+            border-color: rgba(168, 85, 247, 0.28);
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.07), rgba(10, 16, 29, 0.78));
         }
         .lux-zone-night {
-            border-color: rgba(56, 189, 248, 0.26);
-            background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), rgba(10, 16, 29, 0.78));
+            border-color: rgba(56, 189, 248, 0.28);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.07), rgba(10, 16, 29, 0.78));
         }
         .lux-zone-hdr {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             letter-spacing: 0.35px;
             color: #cbd5e1;
         }
-        .lux-zone-day .lux-zone-hdr { color: #fde047; }
-        .lux-zone-night .lux-zone-hdr { color: #7dd3fc; }
+        .lux-zone-day .lux-zone-hdr    { color: #fde047; }
+        .lux-zone-cloudy .lux-zone-hdr { color: #86efac; }
+        .lux-zone-dusk .lux-zone-hdr   { color: #d8b4fe; }
+        .lux-zone-night .lux-zone-hdr  { color: #7dd3fc; }
+        .lux-lv-pct {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+        }
         .lux-input-row {
             display: flex;
             align-items: stretch;
@@ -1833,7 +1894,7 @@
 
                 <div class="lux-calib-box" id="luxCalibBox">
                     <div class="lux-hdr">
-                        <div class="lux-title">☀️ Độ sáng màn hình &amp; Cảm biến Ánh sáng (BH1750 / LDR)</div>
+                        <div class="lux-title">☀️ Tự động Độ sáng 4 Mốc Thông minh (BH1750 / LDR)</div>
                         <div class="lux-actions">
                             <button type="button" class="secondary lux-mini-btn" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
                             <button type="button" class="secondary lux-mini-btn" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
@@ -1841,12 +1902,21 @@
                         </div>
                     </div>
 
-                    <div class="field">
-                        <label for="auto_brightness">Chế độ điều chỉnh độ sáng</label>
-                        <select id="auto_brightness" onchange="updateConfig()">
-                            <option value="1">1 — Tự động theo cảm biến (Trời sáng tự tăng, trời tối / vào hầm tự giảm)</option>
-                            <option value="0">0 — Thủ công (Giữ cố định theo Độ sáng ban ngày / mặc định)</option>
-                        </select>
+                    <div class="lux-top-controls">
+                        <div class="field">
+                            <label for="auto_brightness">Chế độ điều chỉnh độ sáng</label>
+                            <select id="auto_brightness" onchange="updateConfig()">
+                                <option value="1">1 — Tự động 4 mốc (Chống lóe đá pha 2.2s + Chống hụt bóng cây 1.6s)</option>
+                                <option value="0">0 — Thủ công (Giữ cố định theo Mốc 4 — Nắng gắt / Mặc định)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="night_can_cap">Khóa trần ban đêm theo Đèn Cốt CAN (0x4A0)</label>
+                            <select id="night_can_cap" onchange="updateConfig()">
+                                <option value="1">1 — Bật (Đèn cốt ON &amp; trời tối → không vượt Mốc 2 Phố đêm)</option>
+                                <option value="0">0 — Tắt (Chỉ điều khiển theo cảm biến Lux)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="lux-live-row">
@@ -1859,44 +1929,89 @@
                         </div>
                     </div>
 
-                    <div class="lux-thresh-grid">
-                        <div class="lux-zone-card lux-zone-day">
-                            <div class="lux-zone-hdr">☀️ BAN NGÀY (Trời sáng / Nắng)</div>
+                    <div class="lux-presets-row">
+                        <span class="lux-presets-lbl">⚡ Gợi ý chuẩn thực tế:</span>
+                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('cob_tinted')">🔥 COB (Kính phim / Lỗ sâu)</button>
+                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('tiky_overhead')">🌤️ Tiky 2.4" (Treo trần)</button>
+                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('open_sensor')">🪟 Kính trong / Cảm biến thoáng</button>
+                    </div>
+
+                    <div class="lux-curve-wrap">
+                        <svg id="luxCurveSvg" class="lux-curve-svg" viewBox="0 0 540 128" preserveAspectRatio="none" aria-label="Biểu đồ 4 mốc độ sáng theo Lux"></svg>
+                    </div>
+
+                    <div class="lux-thresh-grid lux-grid-4">
+                        <div class="lux-zone-card lux-zone-night">
+                            <div class="lux-zone-hdr">🌙 MỐC 1: ĐÊM TỐI OM / HẦM</div>
                             <div class="field">
-                                <label for="day_brightness">Độ sáng ban ngày / Mặc định: <b id="day_brightness_val">9</b> / 9</label>
+                                <label for="night_brightness">Độ sáng đêm tối: <b id="night_brightness_val">1</b> / 9 <span class="lux-lv-pct" id="night_brightness_pct">~8%</span></label>
+                                <input type="range" id="night_brightness" min="0" max="9" value="1" oninput="updateConfig()">
+                                <div class="bright-heat-warn" id="night_brightness_warn" role="alert" hidden></div>
+                            </div>
+                            <div class="field">
+                                <label for="lux_night">Ngưỡng Lux ≤ (Đường không đèn / Hầm)</label>
+                                <div class="lux-input-row">
+                                    <input type="number" id="lux_night" min="0" max="10000" step="1" value="2" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" onclick="captureCurrentLux('night')">🌙 Lấy</button>
+                                </div>
+                                <span class="note">Thực tế trong xe: <b>0–3 lx</b> (đường quê, hầm tối).</span>
+                            </div>
+                        </div>
+
+                        <div class="lux-zone-card lux-zone-dusk">
+                            <div class="lux-zone-hdr">🌆 MỐC 2: PHỐ ĐÊM / HOÀNG HÔN</div>
+                            <div class="field">
+                                <label for="dusk_brightness">Độ sáng phố đêm: <b id="dusk_brightness_val">2</b> / 9 <span class="lux-lv-pct" id="dusk_brightness_pct">~13%</span></label>
+                                <input type="range" id="dusk_brightness" min="0" max="9" value="2" oninput="updateConfig()">
+                                <div class="bright-heat-warn" id="dusk_brightness_warn" role="alert" hidden></div>
+                            </div>
+                            <div class="field">
+                                <label for="lux_dusk">Ngưỡng Lux (Đèn đường / Mưa tối)</label>
+                                <div class="lux-input-row">
+                                    <input type="number" id="lux_dusk" min="1" max="20000" step="1" value="30" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" onclick="captureCurrentLux('dusk')">🌆 Lấy</button>
+                                </div>
+                                <span class="note">Thực tế trong xe: <b>20–50 lx</b> (đèn cao áp, trạm xăng, chiều tà).</span>
+                            </div>
+                        </div>
+
+                        <div class="lux-zone-card lux-zone-cloudy">
+                            <div class="lux-zone-hdr">⛅ MỐC 3: BAN NGÀY / TRỜI RÂM ★</div>
+                            <div class="field">
+                                <label for="cloudy_brightness">Độ sáng ngày thường: <b id="cloudy_brightness_val">7</b> / 9 <span class="lux-lv-pct" id="cloudy_brightness_pct">~67%</span></label>
+                                <input type="range" id="cloudy_brightness" min="1" max="9" value="7" oninput="updateConfig()">
+                                <div class="bright-heat-warn" id="cloudy_brightness_warn" role="alert" hidden></div>
+                            </div>
+                            <div class="field">
+                                <label for="lux_cloudy">Ngưỡng Lux (Trời râm / Bóng cây)</label>
+                                <div class="lux-input-row">
+                                    <input type="number" id="lux_cloudy" min="5" max="30000" step="1" value="400" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" onclick="captureCurrentLux('cloudy')">⛅ Lấy</button>
+                                </div>
+                                <span class="note">Thực tế trong xe: <b>300–600 lx</b> (80% lái ban ngày — khuyên <b>Mức 7</b> nét &amp; mát).</span>
+                            </div>
+                        </div>
+
+                        <div class="lux-zone-card lux-zone-day">
+                            <div class="lux-zone-hdr">☀️ MỐC 4: NẮNG GẮT 12H TRƯA (TURBO)</div>
+                            <div class="field">
+                                <label for="day_brightness">Độ sáng tối đa / Thủ công: <b id="day_brightness_val">9</b> / 9 <span class="lux-lv-pct" id="day_brightness_pct">100%</span></label>
                                 <input type="range" id="day_brightness" min="1" max="9" value="9" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="day_brightness_warn" role="alert" hidden></div>
                             </div>
                             <div class="field">
-                                <label for="lux_day">Ngưỡng Lux đạt độ sáng tối đa</label>
+                                <label for="lux_day">Ngưỡng Lux ≥ (Nắng gắt trực diện)</label>
                                 <div class="lux-input-row">
-                                    <input type="number" id="lux_day" min="10" max="50000" step="1" value="500" oninput="updateConfig()" onchange="updateConfig()">
-                                    <button type="button" class="secondary lux-cap-btn" id="capLuxDayBtn" onclick="captureCurrentLux('day')">☀️ Lấy mức hiện tại</button>
+                                    <input type="number" id="lux_day" min="10" max="50000" step="1" value="2500" oninput="updateConfig()" onchange="updateConfig()">
+                                    <button type="button" class="secondary lux-cap-btn" onclick="captureCurrentLux('day')">☀️ Lấy</button>
                                 </div>
-                                <span class="note">Cảm biến đo <b>≥ ngưỡng này</b> → đẩy lên tối đa <b>Độ sáng ban ngày</b> (vd: 205 lx).</span>
-                            </div>
-                        </div>
-
-                        <div class="lux-zone-card lux-zone-night">
-                            <div class="lux-zone-hdr">🌙 BAN ĐÊM (Trời tối / Vào hầm)</div>
-                            <div class="field">
-                                <label for="night_brightness">Độ sáng ban đêm khi trời tối: <b id="night_brightness_val">3</b> / 9</label>
-                                <input type="range" id="night_brightness" min="0" max="9" value="3" oninput="updateConfig()">
-                                <div class="bright-heat-warn" id="night_brightness_warn" role="alert" hidden></div>
-                            </div>
-                            <div class="field">
-                                <label for="lux_night">Ngưỡng Lux hạ về độ sáng đêm</label>
-                                <div class="lux-input-row">
-                                    <input type="number" id="lux_night" min="0" max="10000" step="1" value="5" oninput="updateConfig()" onchange="updateConfig()">
-                                    <button type="button" class="secondary lux-cap-btn" id="capLuxNightBtn" onclick="captureCurrentLux('night')">🌙 Lấy mức hiện tại</button>
-                                </div>
-                                <span class="note">Cảm biến đo <b>≤ ngưỡng này</b> → hạ về đúng <b>Độ sáng ban đêm</b> (vd: 3–10 lx).</span>
+                                <span class="note">Thực tế trong xe: <b>2,000–5,000 lx</b> (chỉ bung Mức 8–9 khi nắng gắt thật).</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="lux-calc-hint" id="luxCalcPreview">
-                        📊 Chỉnh <b>Độ sáng</b> &amp; <b>Ngưỡng Lux Ngày/Đêm</b> rồi bấm <b>Lưu cấu hình xuống HUD</b> — khoảng giữa tự chuyển mượt theo mắt người (log10).
+                        📊 Chỉnh 4 mốc theo ánh sáng thực tế trên xe rồi bấm <b>Lưu cấu hình xuống HUD</b> — các khoảng giữa tự chuyển êm 62.5Hz theo mắt người (log10 + gamma).
                     </div>
                 </div>
 
@@ -2825,7 +2940,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;night_brightness=3;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=500;lux_night=5`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
     }
 
     static normalizeViText(str) {
@@ -4183,7 +4298,7 @@ class BleTransport {
     }
 
     static parseLuxInfo(rawLine) {
-        const out = { has_ldr: 0, lux: -1, raw: -1, pwm: 0, pct: 0, freq: 0, ov: 0 };
+        const out = { has_ldr: 0, lux: -1, raw: -1, pwm: 0, pct: 0, lpct: -1, zone: 3, cap: 0, blm: 0, freq: 0, ov: 0 };
         (rawLine || '').split(';').forEach(pair => {
             const eq = pair.indexOf('=');
             if (eq <= 0) return;
@@ -4194,6 +4309,10 @@ class BleTransport {
             else if (k === 'raw') out.raw = parseInt(v, 10);
             else if (k === 'pwm') out.pwm = parseInt(v, 10) || 0;
             else if (k === 'pct') out.pct = parseInt(v, 10) || 0;
+            else if (k === 'lpct') out.lpct = parseInt(v, 10);
+            else if (k === 'zone') out.zone = parseInt(v, 10) || 0;
+            else if (k === 'cap') out.cap = parseInt(v, 10) || 0;
+            else if (k === 'blm') out.blm = parseInt(v, 10) || 0;
             else if (k === 'freq') out.freq = parseInt(v, 10) || 0;
             else if (k === 'ov') out.ov = parseInt(v, 10) || 0;
         });
@@ -4762,6 +4881,25 @@ class CyberHudApp {
         this.defaultConfig = cfgStr;
         this.configOutput.value = cfgStr;
         const p = ConfigModel.parseConfigString(cfgStr);
+        // Legacy 2-point migration on Web UI when loading from older HUD firmware without dusk/cloudy keys
+        const hasDuskLux   = Object.prototype.hasOwnProperty.call(p.fields, 'lux_dusk');
+        const hasCloudyLux = Object.prototype.hasOwnProperty.call(p.fields, 'lux_cloudy');
+        const hasDuskBr    = Object.prototype.hasOwnProperty.call(p.fields, 'dusk_brightness');
+        const hasCloudyBr  = Object.prototype.hasOwnProperty.call(p.fields, 'cloudy_brightness');
+        if (!hasDuskLux && !hasCloudyLux && (p.fields.lux_day !== undefined || p.fields.lux_night !== undefined)) {
+            const lxN = Math.max(0, parseInt(p.fields.lux_night ?? '2', 10) || 0);
+            const lxD = Math.max(lxN + 10, parseInt(p.fields.lux_day ?? '2500', 10) || 2500);
+            const l0 = Math.log10(lxN + 1), l3 = Math.log10(lxD + 1);
+            p.fields.lux_dusk   = String(Math.round(Math.pow(10, l0 + (l3 - l0) * 0.34) - 1));
+            p.fields.lux_cloudy = String(Math.round(Math.pow(10, l0 + (l3 - l0) * 0.68) - 1));
+        }
+        if (!hasDuskBr && !hasCloudyBr && (p.fields.day_brightness !== undefined || p.fields.night_brightness !== undefined)) {
+            const nBr = Math.max(0, Math.min(9, parseInt(p.fields.night_brightness ?? '1', 10) || 0));
+            const dBr = Math.max(1, Math.min(9, parseInt(p.fields.day_brightness ?? '9', 10) || 9));
+            const lo  = Math.min(nBr, dBr);
+            p.fields.dusk_brightness   = String(Math.round(lo + (dBr - lo) * 0.28));
+            p.fields.cloudy_brightness = String(Math.max(1, Math.round(lo + (dBr - lo) * 0.72)));
+        }
         Object.entries(p.fields).forEach(([k, v]) => {
             const el = document.getElementById(k);
             if (el) el.value = v;
@@ -4776,15 +4914,95 @@ class CyberHudApp {
         this.updateConfig();
     }
 
+    _levelToPwm(lv) {
+        return 15 + Math.max(0, Math.min(9, lv)) * (240 / 9);
+    }
+
+    _pwmToRealLightPct(pwmF, isTiky) {
+        if (pwmF <= 0.5) return 0;
+        const norm = Math.max(0, Math.min(1, (pwmF - 15) / 240));
+        if (isTiky) {
+            const duty = 32 + Math.pow(norm, 2.2) * (4095 - 32);
+            return Math.max(1, Math.min(100, Math.round(100 * duty / 4095)));
+        }
+        const duty = 108 + Math.pow(norm, 1.7) * (1023 - 108);
+        const dutyPct = 100 * duty / 1023;
+        return Math.max(1, Math.min(100, Math.round((dutyPct - 5.5) / 94.5 * 100)));
+    }
+
+    _readAutoBrightCurve() {
+        const valInt = (id, fb) => {
+            const el = document.getElementById(id);
+            const n = el ? parseInt(el.value, 10) : NaN;
+            return isNaN(n) ? fb : n;
+        };
+        const autoOn     = valInt('auto_brightness', 1) === 1;
+        const nightCap   = valInt('night_can_cap', 1) === 1;
+        const blMode     = valInt('backlight_mode', 0) === 1 ? 1 : 0;
+
+        let lx0 = Math.max(0, Math.min(10000, valInt('lux_night', 2)));
+        let lx3 = Math.max(Math.max(10, lx0 + 10), Math.min(50000, valInt('lux_day', 2500)));
+        let lx1 = Math.max(lx0 + 1, Math.min(lx3 - 2, valInt('lux_dusk', 30)));
+        let lx2 = Math.max(lx1 + 1, Math.min(lx3 - 1, valInt('lux_cloudy', 400)));
+
+        const dayLv    = Math.max(1, Math.min(9, valInt('day_brightness', 9)));
+        const nightLv  = Math.max(0, Math.min(dayLv, valInt('night_brightness', 1)));
+        const duskLv   = Math.max(nightLv, Math.min(dayLv, valInt('dusk_brightness', 2)));
+        const cloudyLv = Math.max(Math.max(1, duskLv), Math.min(dayLv, valInt('cloudy_brightness', 7)));
+
+        return {
+            autoOn, nightCap, isTiky: blMode === 1,
+            lx0, lx1, lx2, lx3,
+            nightLv, duskLv, cloudyLv, dayLv,
+            p0: this._levelToPwm(nightLv),
+            p1: this._levelToPwm(duskLv),
+            p2: this._levelToPwm(cloudyLv),
+            p3: this._levelToPwm(dayLv),
+        };
+    }
+
+    _eval4PtPwm(curve, lux) {
+        if (!curve.autoOn) return { pwm: curve.p3, zone: 3 };
+        const { lx0, lx1, lx2, lx3, p0, p1, p2, p3 } = curve;
+        if (lux <= lx0) return { pwm: p0, zone: 0 };
+        if (lux >= lx3) return { pwm: p3, zone: 3 };
+        const lNow = Math.log10(Math.max(0, lux) + 1);
+        const l0 = Math.log10(lx0 + 1), l1 = Math.log10(lx1 + 1);
+        const l2 = Math.log10(lx2 + 1), l3 = Math.log10(lx3 + 1);
+        if (lux <= lx1) {
+            const t = Math.max(0, Math.min(1, (lNow - l0) / Math.max(0.02, l1 - l0)));
+            return { pwm: p0 + t * (p1 - p0), zone: t < 0.5 ? 0 : 1 };
+        }
+        if (lux <= lx2) {
+            const t = Math.max(0, Math.min(1, (lNow - l1) / Math.max(0.02, l2 - l1)));
+            return { pwm: p1 + t * (p2 - p1), zone: t < 0.5 ? 1 : 2 };
+        }
+        const t = Math.max(0, Math.min(1, (lNow - l2) / Math.max(0.02, l3 - l2)));
+        return { pwm: p2 + t * (p3 - p2), zone: t < 0.5 ? 2 : 3 };
+    }
+
     updateConfig() {
         const m = this.calibCtrl.getSerializedMetrics();
         this.calibCtrl.renderPreview(m);
 
-        document.getElementById('day_brightness_val').textContent = document.getElementById('day_brightness').value;
-        document.getElementById('night_brightness_val').textContent = document.getElementById('night_brightness').value;
-        document.getElementById('led_brightness_val').textContent = document.getElementById('led_brightness').value;
-        this._updateBrightnessHeatWarning('day_brightness', 'day_brightness_val', 'day_brightness_warn');
-        this._updateBrightnessHeatWarning('night_brightness', 'night_brightness_val', 'night_brightness_warn');
+        const curve = this._readAutoBrightCurve();
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('night_brightness_val', document.getElementById('night_brightness').value);
+        setTxt('dusk_brightness_val', document.getElementById('dusk_brightness').value);
+        setTxt('cloudy_brightness_val', document.getElementById('cloudy_brightness').value);
+        setTxt('day_brightness_val', document.getElementById('day_brightness').value);
+        setTxt('led_brightness_val', document.getElementById('led_brightness').value);
+
+        setTxt('night_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('night_brightness').value, 10) || 0), curve.isTiky)}%`);
+        setTxt('dusk_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('dusk_brightness').value, 10) || 0), curve.isTiky)}%`);
+        setTxt('cloudy_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('cloudy_brightness').value, 10) || 1), curve.isTiky)}%`);
+        setTxt('day_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('day_brightness').value, 10) || 1), curve.isTiky)}%`);
+
+        this._updateBrightnessHeatWarning('day_brightness', 'day_brightness_val', 'day_brightness_warn', curve);
+        this._updateBrightnessHeatWarning('cloudy_brightness', 'cloudy_brightness_val', 'cloudy_brightness_warn', curve);
+        this._updateBrightnessHeatWarning('dusk_brightness', 'dusk_brightness_val', 'dusk_brightness_warn', curve);
+        this._updateBrightnessHeatWarning('night_brightness', 'night_brightness_val', 'night_brightness_warn', curve);
+
         const respVal = parseInt(document.getElementById('speed_response').value, 10) || 0;
         document.getElementById('speed_response_val').textContent =
             respVal === 0 ? '0 (Chuẩn)' : (respVal > 0 ? `+${respVal} (Nhanh hơn)` : `${respVal} (Êm đầm hơn)`);
@@ -4797,9 +5015,6 @@ class CyberHudApp {
         const val = (id) => document.getElementById(id).value;
         const valInt = (id, fb) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? fb : n; };
 
-        const luxDay   = Math.max(10, Math.min(50000, valInt('lux_day', 500)));
-        const luxNight = Math.max(0, Math.min(luxDay - 5, valInt('lux_night', 5)));
-
         const str = 'BKHN'
             + ';car_profile=' + carProfile
             + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
@@ -4808,8 +5023,10 @@ class CyberHudApp {
             + ';led_brightness=' + val('led_brightness')
             + ';speed_limit_offset=' + val('speed_limit_offset')
             + ';auto_brightness=' + val('auto_brightness')
-            + ';day_brightness=' + val('day_brightness')
-            + ';night_brightness=' + val('night_brightness')
+            + ';day_brightness=' + curve.dayLv
+            + ';cloudy_brightness=' + curve.cloudyLv
+            + ';dusk_brightness=' + curve.duskLv
+            + ';night_brightness=' + curve.nightLv
             + ';obd_scan_duration=' + val('obd_scan_duration')
             + ';show_image_holder=' + val('show_image_holder')
             + ';beep_limit_change=' + val('beep_limit_change')
@@ -4838,10 +5055,13 @@ class CyberHudApp {
             + ';trip_order=' + tripOrder
             + ';nav_mode=' + val('nav_mode')
             + ';backlight_mode=' + val('backlight_mode')
-            + ';lux_day=' + luxDay
-            + ';lux_night=' + luxNight;
+            + ';lux_day=' + curve.lx3
+            + ';lux_cloudy=' + curve.lx2
+            + ';lux_dusk=' + curve.lx1
+            + ';lux_night=' + curve.lx0
+            + ';night_can_cap=' + (curve.nightCap ? 1 : 0);
 
-        this._renderLuxPreview();
+        this._renderLuxPreview(curve);
 
         const carPill = document.getElementById('otaActiveCarPill');
         if (carPill && carObj) {
@@ -5019,33 +5239,82 @@ class CyberHudApp {
         }
     }
 
+    applyLuxPreset(key) {
+        const presets = {
+            cob_tinted:    { label: 'COB 15,000 Nit (Kính phim / Lỗ sâu)', nLv: 0, dskLv: 2, cldLv: 7, dLv: 9, nLx: 2, dskLx: 30, cldLx: 400, dLx: 2500 },
+            tiky_overhead: { label: 'Tiky 2.4" 800 Nit (Treo trần)',       nLv: 1, dskLv: 3, cldLv: 7, dLv: 9, nLx: 2, dskLx: 30, cldLx: 350, dLx: 2000 },
+            open_sensor:   { label: 'Kính trong / Cảm biến thoáng',        nLv: 1, dskLv: 3, cldLv: 7, dLv: 9, nLx: 3, dskLx: 50, cldLx: 800, dLx: 5000 },
+        };
+        const p = presets[key];
+        if (!p) return;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+        setVal('night_brightness', p.nLv);
+        setVal('dusk_brightness', p.dskLv);
+        setVal('cloudy_brightness', p.cldLv);
+        setVal('day_brightness', p.dLv);
+        setVal('lux_night', p.nLx);
+        setVal('lux_dusk', p.dskLx);
+        setVal('lux_cloudy', p.cldLx);
+        setVal('lux_day', p.dLx);
+        setVal('auto_brightness', 1);
+        this.updateConfig();
+        this.sendState.innerHTML = `⚡ Đã nạp preset <b>${p.label}</b> (${p.nLx} / ${p.dskLx} / ${p.cldLx} / ${p.dLx} lx) — bấm "Lưu cấu hình" để ghi vào HUD!`;
+    }
+
     captureCurrentLux(which) {
         if (!this.liveLuxInfo || this.liveLuxInfo.lux < 0) {
             alert('Chưa đọc được số Lux từ cảm biến BH1750! Hãy kết nối HUD và bấm "🔄 Đọc Lux" trước.');
             return;
         }
         const cur = Math.round(this.liveLuxInfo.lux);
-        const dayEl = document.getElementById('lux_day');
-        const nightEl = document.getElementById('lux_night');
-        if (!dayEl || !nightEl) return;
+        const ids = { night: 'lux_night', dusk: 'lux_dusk', cloudy: 'lux_cloudy', day: 'lux_day' };
+        const names = {
+            night:  '🌙 Mốc 1 (Đêm tối / Hầm)',
+            dusk:   '🌆 Mốc 2 (Phố đêm / Hoàng hôn)',
+            cloudy: '⛅ Mốc 3 (Ban ngày / Trời râm)',
+            day:    '☀️ Mốc 4 (Nắng gắt 12h trưa)',
+        };
+        const el = document.getElementById(ids[which]);
+        if (!el) return;
 
-        if (which === 'day') {
-            const newDay = Math.max(10, Math.min(50000, cur));
-            dayEl.value = String(newDay);
-            if ((parseInt(nightEl.value, 10) || 0) >= newDay) {
-                nightEl.value = String(Math.max(0, newDay - 5));
-            }
-        } else {
-            const newNight = Math.max(0, Math.min(10000, cur));
-            nightEl.value = String(newNight);
-            if ((parseInt(dayEl.value, 10) || 500) <= newNight) {
-                dayEl.value = String(Math.min(50000, newNight + 10));
-            }
+        const maxMap = { night: 10000, dusk: 20000, cloudy: 30000, day: 50000 };
+        const minMap = { night: 0, dusk: 1, cloudy: 5, day: 10 };
+        const clamped = Math.max(minMap[which], Math.min(maxMap[which], cur));
+        el.value = String(clamped);
+
+        // Keep strictly increasing order when capturing a point
+        const nEl = document.getElementById('lux_night');
+        const kEl = document.getElementById('lux_dusk');
+        const cEl = document.getElementById('lux_cloudy');
+        const dEl = document.getElementById('lux_day');
+        let lx0 = parseInt(nEl.value, 10) || 0;
+        let lx1 = parseInt(kEl.value, 10) || 30;
+        let lx2 = parseInt(cEl.value, 10) || 400;
+        let lx3 = parseInt(dEl.value, 10) || 2500;
+        if (which === 'night') {
+            if (lx1 <= lx0) lx1 = lx0 + 5;
+            if (lx2 <= lx1) lx2 = lx1 + 20;
+            if (lx3 <= lx2) lx3 = lx2 + 100;
+        } else if (which === 'dusk') {
+            if (lx0 >= lx1) lx0 = Math.max(0, lx1 - 2);
+            if (lx2 <= lx1) lx2 = lx1 + 20;
+            if (lx3 <= lx2) lx3 = lx2 + 100;
+        } else if (which === 'cloudy') {
+            if (lx1 >= lx2) lx1 = Math.max(1, Math.round(lx2 * 0.25));
+            if (lx0 >= lx1) lx0 = Math.max(0, lx1 - 2);
+            if (lx3 <= lx2) lx3 = Math.min(50000, Math.round(lx2 * 3));
+        } else if (which === 'day') {
+            if (lx2 >= lx3) lx2 = Math.max(5, Math.round(lx3 * 0.4));
+            if (lx1 >= lx2) lx1 = Math.max(1, Math.round(lx2 * 0.2));
+            if (lx0 >= lx1) lx0 = Math.max(0, lx1 - 1);
         }
+        nEl.value = String(lx0);
+        kEl.value = String(lx1);
+        cEl.value = String(lx2);
+        dEl.value = String(lx3);
+
         this.updateConfig();
-        this.sendState.innerHTML = which === 'day'
-            ? `☀️ Đã lấy ${cur} lx làm Ngưỡng Ban Ngày — bấm "Lưu cấu hình" để áp dụng ngay!`
-            : `🌙 Đã lấy ${cur} lx làm Ngưỡng Ban Đêm — bấm "Lưu cấu hình" để áp dụng ngay!`;
+        this.sendState.innerHTML = `Đã lấy <b>${clamped} lx</b> cho ${names[which]} — bấm "Lưu cấu hình" để áp dụng ngay!`;
     }
 
     _applyLiveLuxInfo(info) {
@@ -5062,25 +5331,32 @@ class CyberHudApp {
             ovBtn.classList.toggle('active', ovOn);
         }
 
+        const curve = this._readAutoBrightCurve();
+        const realPct = (info.lpct !== undefined && info.lpct >= 0)
+            ? info.lpct
+            : this._pwmToRealLightPct(info.pwm, curve.isTiky);
+        const zoneNames = ['🌙 Đêm tối', '🌆 Phố đêm', '⛅ Trời râm', '☀️ Nắng gắt'];
+        const zoneTxt = info.cap ? '🔒 Khóa trần Đèn Cốt CAN' : (zoneNames[info.zone] || '');
+
         if (info.lux >= 0) {
             const luxText = info.lux < 10 ? info.lux.toFixed(1) : Math.round(info.lux).toLocaleString('vi-VN');
             if (valEl) valEl.textContent = `☀️ ${luxText} lx`;
             const freqTxt = info.freq >= 1000 ? ` • ${Math.round(info.freq / 1000)} kHz` : '';
-            if (metaEl) metaEl.textContent = `Đèn nền HUD đang xuất: ${info.pct}% (PWM ${info.pwm}/255)${freqTxt}`;
-            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
+            if (metaEl) metaEl.textContent = `Ánh sáng thực: ~${realPct}% (PWM ${info.pwm}/255)${freqTxt}${zoneTxt ? ' • ' + zoneTxt : ''}`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, realPct))}%`;
         } else if (info.has_ldr) {
             if (valEl) valEl.textContent = `LDR: ${info.raw}`;
-            if (metaEl) metaEl.textContent = `Cảm biến quang trở (CYD) • Đèn nền: ${info.pct}% (${info.pwm}/255)`;
-            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
+            if (metaEl) metaEl.textContent = `Cảm biến quang trở (CYD) • Ánh sáng thực: ~${realPct}% (PWM ${info.pwm}/255)`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, realPct))}%`;
         } else {
             if (valEl) valEl.textContent = 'Không có cảm biến';
             if (metaEl) metaEl.textContent = `Đèn nền cố định: ${info.pct}% (${info.pwm}/255)`;
             if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, info.pct))}%`;
         }
-        this._renderLuxPreview();
+        this._renderLuxPreview(curve);
     }
 
-    _updateBrightnessHeatWarning(sliderId, valId, warnId) {
+    _updateBrightnessHeatWarning(sliderId, valId, warnId, curve) {
         const sliderEl = document.getElementById(sliderId);
         const valEl    = document.getElementById(valId);
         const warnEl   = document.getElementById(warnId);
@@ -5091,24 +5367,49 @@ class CyberHudApp {
         if (valEl) valEl.classList.remove('bright-val-mild', 'bright-val-high');
         warnEl.classList.remove('warn-mild', 'warn-high');
 
-        const safeLv    = (sliderId === 'night_brightness') ? 3 : 7;
-        const safeLabel = (sliderId === 'night_brightness') ? 'Mức 3 (Ban đêm)' : 'Mức 7 (An toàn)';
+        const isTiky = !!(curve && curve.isTiky);
+        if (isTiky) {
+            warnEl.hidden = true;
+            warnEl.innerHTML = '';
+            return;
+        }
+
+        const safeMap = {
+            night_brightness:  [1, 'Mức 1 (Đêm tối)'],
+            dusk_brightness:   [2, 'Mức 2 (Phố đêm)'],
+            cloudy_brightness: [7, 'Mức 7 (Bền mát)'],
+            day_brightness:    [7, 'Mức 7 (An toàn)'],
+        };
+        const [safeLv, safeLabel] = safeMap[sliderId] || [7, 'Mức 7'];
+
+        // Smart context-aware thermal warning for COB 15,000 nit:
+        // - Mốc 4 (day_brightness) at Lv 8-9 in Auto mode with lux_day >= 1500 is SAFE Turbo (only fires in midday direct sun!)
+        const isSafeTurboDay = (sliderId === 'day_brightness') && curve && curve.autoOn && curve.lx3 >= 1500;
 
         if (lv >= 9) {
-            sliderEl.classList.add('range-high');
-            if (valEl) valEl.classList.add('bright-val-high');
-            warnEl.classList.add('warn-high');
-            warnEl.hidden = false;
-            warnEl.innerHTML =
-                `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Đo thực tế 1h phòng mát đạt <b>~64°C</b>; chạy nắng hè taplo nóng dễ lên <b>75–82°C</b> (vượt ngưỡng bền 70°C của LCD &amp; phim λ/2 nếu gió điều hòa không thổi tới). Chỉ nên bật tạm lúc nắng gắt — <b>khuyên dùng Mức 7 (~51–68°C)</b>!</div>`
-                + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
-        } else if (lv === 8) {
+            if (isSafeTurboDay) {
+                sliderEl.classList.add('range-mild');
+                if (valEl) valEl.classList.add('bright-val-mild');
+                warnEl.classList.add('warn-mild');
+                warnEl.hidden = false;
+                warnEl.innerHTML =
+                    `<div>⚡ <b>Chế độ Turbo nắng gắt (Mức 9):</b> An toàn vì chỉ tự kích khi nắng trực diện <b>≥ ${curve.lx3.toLocaleString('vi-VN')} lx</b>; ban ngày râm vẫn chạy mát theo Mốc 3 (Mức ${curve.cloudyLv}).</div>`;
+            } else {
+                sliderEl.classList.add('range-high');
+                if (valEl) valEl.classList.add('bright-val-high');
+                warnEl.classList.add('warn-high');
+                warnEl.hidden = false;
+                warnEl.innerHTML =
+                    `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Đo thực tế 1h phòng mát đạt <b>~64°C</b>; nắng hè taplo nóng dễ lên <b>75–82°C</b> (&gt; ngưỡng bền 70°C LCD &amp; phim λ/2). Nên để <b>Mức 7 (~51–68°C)</b> cho chạy liên tục (hoặc đặt ngưỡng Lux Mốc 4 ≥ 2,000 lx để chỉ Turbo khi nắng gắt)!</div>`
+                    + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
+            }
+        } else if (lv === 8 && !isSafeTurboDay) {
             sliderEl.classList.add('range-mild');
             if (valEl) valEl.classList.add('bright-val-mild');
             warnEl.classList.add('warn-mild');
             warnEl.hidden = false;
             warnEl.innerHTML =
-                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — 82% công suất):</b> Phòng mát <b>~57°C</b>, trưa nắng có điều hòa <b>~68–74°C</b> (hơi sát ngưỡng 70°C khi đi đường dài). Muốn mát &amp; bền lâu dài khuyên dùng <b>Mức 7 (66%)</b>.</div>`
+                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~83% COB):</b> Phòng mát <b>~57°C</b>, trưa nắng có điều hòa <b>~68–74°C</b>. Chạy liên tục cả ngày khuyên dùng <b>Mức 7 (~67%)</b>.</div>`
                 + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
         } else {
             warnEl.hidden = true;
@@ -5123,38 +5424,122 @@ class CyberHudApp {
         this.updateConfig();
     }
 
-    _renderLuxPreview() {
-        const el = document.getElementById('luxCalcPreview');
-        if (!el) return;
-        const autoOn  = (parseInt(document.getElementById('auto_brightness')?.value, 10) || 0) === 1;
-        const dayLv   = Math.max(1, Math.min(9, parseInt(document.getElementById('day_brightness')?.value, 10) || 9));
-        const nightLv = Math.max(0, Math.min(9, parseInt(document.getElementById('night_brightness')?.value, 10) || 3));
-        const luxDay  = Math.max(10, Math.min(50000, parseInt(document.getElementById('lux_day')?.value, 10) || 500));
-        const luxNight = Math.max(0, Math.min(luxDay - 5, parseInt(document.getElementById('lux_night')?.value, 10) || 5));
+    _renderLuxCurveSvg(curve) {
+        const svg = document.getElementById('luxCurveSvg');
+        if (!svg) return;
+        const W = 540, H = 128;
+        const padL = 36, padR = 14, padT = 12, padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxLuxAxis = Math.max(5000, curve.lx3 * 1.5);
+        const maxLog = Math.log10(maxLuxAxis + 1);
 
-        const dayPwm   = Math.round(45 + ((dayLv - 1) / 8) * (255 - 45));
-        const nightPwm = Math.min(dayPwm, Math.round(15 + (nightLv / 9) * (255 - 15)));
+        const xOf = (lx) => padL + (Math.log10(Math.max(0, lx) + 1) / maxLog) * plotW;
+        const yOf = (pct) => padT + (1 - Math.max(0, Math.min(100, pct)) / 100) * plotH;
+
+        const pts = [];
+        const samples = 64;
+        for (let i = 0; i <= samples; i++) {
+            const frac = i / samples;
+            const lx = Math.pow(10, frac * maxLog) - 1;
+            const { pwm } = this._eval4PtPwm(curve, lx);
+            const pct = this._pwmToRealLightPct(pwm, curve.isTiky);
+            pts.push(`${xOf(lx).toFixed(1)},${yOf(pct).toFixed(1)}`);
+        }
+        const areaPath = `M ${padL},${padT + plotH} L ${pts.join(' L ')} L ${(padL + plotW).toFixed(1)},${padT + plotH} Z`;
+        const linePath = `M ${pts.join(' L ')}`;
+
+        const ticks = [0, 3, 10, 30, 100, 400, 1500, 5000].filter(v => v <= maxLuxAxis);
+        let gridHtml = '';
+        [0, 25, 50, 75, 100].forEach(p => {
+            const y = yOf(p).toFixed(1);
+            gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>`;
+            gridHtml += `<text x="${padL - 5}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9">${p}%</text>`;
+        });
+        ticks.forEach(lx => {
+            const x = xOf(lx).toFixed(1);
+            const lbl = lx >= 1000 ? `${(lx / 1000).toFixed(lx % 1000 ? 1 : 0)}k` : String(lx);
+            gridHtml += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.1)" stroke-width="1"/>`;
+            gridHtml += `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="9">${lbl}</text>`;
+        });
+
+        // Subtle COB thermal turbo zone band (>80% real light)
+        const turboBand = !curve.isTiky
+            ? `<rect x="${padL}" y="${padT}" width="${plotW}" height="${(yOf(80) - padT).toFixed(1)}" fill="rgba(239,68,68,0.08)"/>`
+            : '';
+
+        const anchors = [
+            { lx: curve.lx0, pwm: curve.p0, col: '#38bdf8', lbl: 'M1' },
+            { lx: curve.lx1, pwm: curve.p1, col: '#c084fc', lbl: 'M2' },
+            { lx: curve.lx2, pwm: curve.p2, col: '#4ade80', lbl: 'M3' },
+            { lx: curve.lx3, pwm: curve.p3, col: '#facc15', lbl: 'M4' },
+        ];
+        const anchorHtml = anchors.map(a => {
+            const x = xOf(a.lx).toFixed(1);
+            const pct = this._pwmToRealLightPct(a.pwm, curve.isTiky);
+            const y = yOf(pct).toFixed(1);
+            return `<circle cx="${x}" cy="${y}" r="4.5" fill="${a.col}" stroke="#020617" stroke-width="1.5"/>`
+                 + `<text x="${x}" y="${Math.max(10, parseFloat(y) - 7).toFixed(1)}" text-anchor="middle" fill="${a.col}" font-size="9" font-weight="700">${a.lbl}</text>`;
+        }).join('');
+
+        let liveHtml = '';
+        if (this.liveLuxInfo && this.liveLuxInfo.lux >= 0) {
+            const curLux = Math.max(0, Math.min(maxLuxAxis, this.liveLuxInfo.lux));
+            const lxX = xOf(curLux).toFixed(1);
+            const { pwm } = this._eval4PtPwm(curve, this.liveLuxInfo.lux);
+            const curPct = this._pwmToRealLightPct(pwm, curve.isTiky);
+            const lxY = yOf(curPct).toFixed(1);
+            liveHtml = `<line x1="${lxX}" y1="${padT}" x2="${lxX}" y2="${padT + plotH}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,2"/>`
+                     + `<circle cx="${lxX}" cy="${lxY}" r="5.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>`;
+        }
+
+        svg.innerHTML = `
+            <defs>
+                <linearGradient id="luxCurveFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                </linearGradient>
+            </defs>
+            ${turboBand}
+            ${gridHtml}
+            <path d="${areaPath}" fill="url(#luxCurveFill)"/>
+            <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>
+            ${anchorHtml}
+            ${liveHtml}
+        `;
+    }
+
+    _renderLuxPreview(curveArg) {
+        const el = document.getElementById('luxCalcPreview');
+        const curve = curveArg || this._readAutoBrightCurve();
+        this._renderLuxCurveSvg(curve);
+        if (!el) return;
+
+        const pct0 = this._pwmToRealLightPct(curve.p0, curve.isTiky);
+        const pct1 = this._pwmToRealLightPct(curve.p1, curve.isTiky);
+        const pct2 = this._pwmToRealLightPct(curve.p2, curve.isTiky);
+        const pct3 = this._pwmToRealLightPct(curve.p3, curve.isTiky);
 
         if (!this.liveLuxInfo || this.liveLuxInfo.lux < 0) {
-            el.innerHTML = `📊 Khoảng tự động: <b>≤ ${luxNight} lx</b> → sáng đêm <b>${Math.round(nightPwm * 100 / 255)}%</b> (${nightPwm}/255) &nbsp;|&nbsp; <b>≥ ${luxDay} lx</b> → sáng ngày <b>${Math.round(dayPwm * 100 / 255)}%</b> (${dayPwm}/255).`;
+            el.innerHTML = `📊 <b>Đường cong 4 mốc (${curve.isTiky ? 'Tiky 5kHz' : 'COB 25kHz'}):</b> `
+                + `🌙 ≤${curve.lx0}lx → <b>${pct0}%</b> · `
+                + `🌆 ${curve.lx1}lx → <b>${pct1}%</b> · `
+                + `⛅ ${curve.lx2}lx → <b>${pct2}%</b> · `
+                + `☀️ ≥${curve.lx3.toLocaleString('vi-VN')}lx → <b>${pct3}%</b>`
+                + (curve.nightCap ? ' · 🔒 Đèn cốt CAN khóa trần Mốc 2.' : '.');
             return;
         }
 
         const lux = Math.max(0, this.liveLuxInfo.lux);
-        let predPwm = dayPwm;
-        if (autoOn) {
-            const lNow   = Math.log10(lux + 1);
-            const lNight = Math.log10(luxNight + 1);
-            const lDay   = Math.log10(Math.max(luxNight + 5, luxDay) + 1);
-            const brightNorm = Math.max(0, Math.min(1, (lNow - lNight) / Math.max(0.05, lDay - lNight)));
-            predPwm = Math.round(nightPwm + brightNorm * (dayPwm - nightPwm));
-        }
-        const predPct = Math.round(predPwm * 100 / 255);
-        const luxFmt  = lux < 10 ? lux.toFixed(1) : Math.round(lux);
-        const stateTag = !autoOn
-            ? 'Thủ công'
-            : (lux >= luxDay ? '☀️ Kịch trần sáng ngày!' : (lux <= luxNight ? '🌙 Kịch sàn sáng đêm!' : '🌗 Đang nội suy êm'));
-        el.innerHTML = `📊 <b>Dự tính tại ${luxFmt} lx</b> (ngưỡng <b>${luxNight} → ${luxDay} lx</b>): Đèn nền sẽ xuất <b style="color:#38bdf8;">${predPct}% (PWM ${predPwm}/255)</b> · ${stateTag}`;
+        const { pwm: predPwmF, zone } = this._eval4PtPwm(curve, lux);
+        const predPwm = Math.round(predPwmF);
+        const predRealPct = this._pwmToRealLightPct(predPwmF, curve.isTiky);
+        const luxFmt  = lux < 10 ? lux.toFixed(1) : Math.round(lux).toLocaleString('vi-VN');
+        const zoneLabels = ['🌙 Đêm tối / Hầm', '🌆 Phố đêm / Hoàng hôn', '⛅ Ban ngày / Trời râm', '☀️ Nắng gắt (Turbo)'];
+        const stateTag = !curve.autoOn
+            ? 'Thủ công (Mốc 4)'
+            : (this.liveLuxInfo.cap ? '🔒 Đang khóa trần Đèn Cốt CAN' : zoneLabels[zone]);
+        el.innerHTML = `📊 <b>Dự tính tại ${luxFmt} lx:</b> Ánh sáng thực <b style="color:#38bdf8;">~${predRealPct}%</b> (PWM ${predPwm}/255) · ${stateTag}`;
     }
 
     async triggerWifiPortal() {
@@ -5865,6 +6250,7 @@ window.triggerAutoCloudOta = () => app.triggerAutoCloudOta();
 window.pollLiveLux         = (m) => app.pollLiveLux(m);
 window.toggleLuxAutoPoll   = () => app.toggleLuxAutoPoll();
 window.captureCurrentLux   = (w) => app.captureCurrentLux(w);
+window.applyLuxPreset      = (k) => app.applyLuxPreset(k);
 window.toggleHudLuxOverlay = () => app.toggleHudLuxOverlay();
 window.exportBackup        = () => ConfigModel.exportToJsonFile(app.configOutput.value, app.carCtrl.getActiveKey());
 window.importBackup        = () => ConfigModel.importFromFile((txt) => {
