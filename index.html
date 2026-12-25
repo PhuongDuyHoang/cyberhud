@@ -3348,7 +3348,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-night">
                             <div class="lux-zone-hdr">🌙 MỐC 1: ĐÊM TỐI OM / HẦM</div>
                             <div class="field">
-                                <label for="night_brightness">Độ sáng đêm tối: <b id="night_brightness_val">1</b> / 9 <span class="lux-lv-pct" id="night_brightness_pct">~8%</span></label>
+                                <label for="night_brightness">Độ sáng đêm tối: <b id="night_brightness_val">1</b> / 9 <span class="lux-lv-pct" id="night_brightness_pct">~1.5%</span></label>
                                 <input type="range" id="night_brightness" min="0" max="9" value="1" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="night_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3365,7 +3365,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-dusk">
                             <div class="lux-zone-hdr">🌆 MỐC 2: PHỐ ĐÊM / HOÀNG HÔN</div>
                             <div class="field">
-                                <label for="dusk_brightness">Độ sáng phố đêm: <b id="dusk_brightness_val">2</b> / 9 <span class="lux-lv-pct" id="dusk_brightness_pct">~13%</span></label>
+                                <label for="dusk_brightness">Độ sáng phố đêm: <b id="dusk_brightness_val">2</b> / 9 <span class="lux-lv-pct" id="dusk_brightness_pct">~5.2%</span></label>
                                 <input type="range" id="dusk_brightness" min="0" max="9" value="2" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="dusk_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3382,7 +3382,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-cloudy">
                             <div class="lux-zone-hdr">⛅ MỐC 3: BAN NGÀY / TRỜI RÂM ★</div>
                             <div class="field">
-                                <label for="cloudy_brightness">Độ sáng ngày thường: <b id="cloudy_brightness_val">7</b> / 9 <span class="lux-lv-pct" id="cloudy_brightness_pct">~67%</span></label>
+                                <label for="cloudy_brightness">Độ sáng ngày thường: <b id="cloudy_brightness_val">7</b> / 9 <span class="lux-lv-pct" id="cloudy_brightness_pct">~61%</span></label>
                                 <input type="range" id="cloudy_brightness" min="1" max="9" value="7" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="cloudy_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -9091,11 +9091,21 @@ class CyberHudApp {
         const norm = Math.max(0, Math.min(1, (pwmF - 15) / 240));
         if (isTiky) {
             const duty = 32 + Math.pow(norm, 2.2) * (4095 - 32);
-            return Math.max(1, Math.min(100, Math.round(100 * duty / 4095)));
+            return Math.max(0.8, Math.min(100, 100 * duty / 4095));
         }
-        const duty = 108 + Math.pow(norm, 1.7) * (1023 - 108);
-        const dutyPct = 100 * duty / 1023;
-        return Math.max(1, Math.min(100, Math.round((dutyPct - 5.5) / 94.5 * 100)));
+        // Matches firmware Hybrid COB PWM: 1.5 kHz 13-bit night (0.30%..6.40%) <-> 25 kHz 10-bit day (5.40%..100%), gamma 2.0
+        const optPct = (0.003 + Math.pow(norm, 2.0) * 0.997) * 100;
+        return Math.max(0.3, Math.min(100, optPct));
+    }
+
+    _formatLightPct(pct) {
+        if (pct <= 0) return '0%';
+        if (pct < 2) return `${pct.toFixed(1)}%`;
+        if (pct < 10) {
+            const r1 = Math.round(pct * 10) / 10;
+            return `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}%`;
+        }
+        return `${Math.round(pct)}%`;
     }
 
     _readAutoBrightCurve() {
@@ -9162,10 +9172,10 @@ class CyberHudApp {
         setTxt('day_brightness_val', document.getElementById('day_brightness').value);
         setTxt('led_brightness_val', document.getElementById('led_brightness').value);
 
-        setTxt('night_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('night_brightness').value, 10) || 0), curve.isTiky)}%`);
-        setTxt('dusk_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('dusk_brightness').value, 10) || 0), curve.isTiky)}%`);
-        setTxt('cloudy_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('cloudy_brightness').value, 10) || 1), curve.isTiky)}%`);
-        setTxt('day_brightness_pct', `~${this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('day_brightness').value, 10) || 1), curve.isTiky)}%`);
+        setTxt('night_brightness_pct', `~${this._formatLightPct(this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('night_brightness').value, 10) || 0), curve.isTiky))}`);
+        setTxt('dusk_brightness_pct', `~${this._formatLightPct(this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('dusk_brightness').value, 10) || 0), curve.isTiky))}`);
+        setTxt('cloudy_brightness_pct', `~${this._formatLightPct(this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('cloudy_brightness').value, 10) || 1), curve.isTiky))}`);
+        setTxt('day_brightness_pct', `~${this._formatLightPct(this._pwmToRealLightPct(this._levelToPwm(parseInt(document.getElementById('day_brightness').value, 10) || 1), curve.isTiky))}`);
 
         this._updateBrightnessHeatWarning('day_brightness', 'day_brightness_val', 'day_brightness_warn', curve);
         this._updateBrightnessHeatWarning('cloudy_brightness', 'cloudy_brightness_val', 'cloudy_brightness_warn', curve);
@@ -9524,21 +9534,25 @@ class CyberHudApp {
         }
 
         const curve = this._readAutoBrightCurve();
-        const realPct = (info.lpct !== undefined && info.lpct >= 0)
+        const modelPct = this._pwmToRealLightPct(info.pwm, curve.isTiky);
+        const realPct = (info.lpct !== undefined && info.lpct >= 0 && !(info.lpct === 1 && modelPct < 1.4 && info.pwm > 0))
             ? info.lpct
-            : this._pwmToRealLightPct(info.pwm, curve.isTiky);
+            : modelPct;
+        const realPctTxt = this._formatLightPct(realPct);
         const zoneNames = ['🌙 Đêm tối', '🌆 Phố đêm', '⛅ Trời râm', '☀️ Nắng gắt'];
         const zoneTxt = info.cap ? '🔒 Khóa trần Đèn Cốt CAN' : (zoneNames[info.zone] || '');
 
         if (info.lux >= 0) {
             const luxText = info.lux < 10 ? info.lux.toFixed(1) : Math.round(info.lux).toLocaleString('vi-VN');
             if (valEl) valEl.textContent = `☀️ ${luxText} lx`;
-            const freqTxt = info.freq >= 1000 ? ` • ${Math.round(info.freq / 1000)} kHz` : '';
-            if (metaEl) metaEl.textContent = `Ánh sáng thực: ~${realPct}% (PWM ${info.pwm}/255)${freqTxt}${zoneTxt ? ' • ' + zoneTxt : ''}`;
+            const freqTxt = info.freq >= 1000
+                ? ` • ${(info.freq % 1000 === 0) ? (info.freq / 1000) : (info.freq / 1000).toFixed(1)} kHz`
+                : '';
+            if (metaEl) metaEl.textContent = `Ánh sáng thực: ~${realPctTxt} (PWM ${info.pwm}/255)${freqTxt}${zoneTxt ? ' • ' + zoneTxt : ''}`;
             if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, realPct))}%`;
         } else if (info.has_ldr) {
             if (valEl) valEl.textContent = `LDR: ${info.raw}`;
-            if (metaEl) metaEl.textContent = `Cảm biến quang trở (CYD) • Ánh sáng thực: ~${realPct}% (PWM ${info.pwm}/255)`;
+            if (metaEl) metaEl.textContent = `Cảm biến quang trở (CYD) • Ánh sáng thực: ~${realPctTxt} (PWM ${info.pwm}/255)`;
             if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, realPct))}%`;
         } else {
             if (valEl) valEl.textContent = 'Không có cảm biến';
@@ -9601,7 +9615,7 @@ class CyberHudApp {
             warnEl.classList.add('warn-mild');
             warnEl.hidden = false;
             warnEl.innerHTML =
-                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~83% COB):</b> Phòng mát <b>~57°C</b>, trưa nắng có điều hòa <b>~68–74°C</b>. Chạy liên tục cả ngày khuyên dùng <b>Mức 7 (~67%)</b>.</div>`
+                `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~79% COB):</b> Phòng mát <b>~55°C</b>, trưa nắng có điều hòa <b>~66–72°C</b>. Chạy liên tục cả ngày khuyên dùng <b>Mức 7 (~61%)</b>.</div>`
                 + `<div class="bright-heat-warn-foot"><button type="button" class="bright-quick-btn" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
         } else {
             warnEl.hidden = true;
@@ -9707,17 +9721,17 @@ class CyberHudApp {
         this._renderLuxCurveSvg(curve);
         if (!el) return;
 
-        const pct0 = this._pwmToRealLightPct(curve.p0, curve.isTiky);
-        const pct1 = this._pwmToRealLightPct(curve.p1, curve.isTiky);
-        const pct2 = this._pwmToRealLightPct(curve.p2, curve.isTiky);
-        const pct3 = this._pwmToRealLightPct(curve.p3, curve.isTiky);
+        const pct0 = this._formatLightPct(this._pwmToRealLightPct(curve.p0, curve.isTiky));
+        const pct1 = this._formatLightPct(this._pwmToRealLightPct(curve.p1, curve.isTiky));
+        const pct2 = this._formatLightPct(this._pwmToRealLightPct(curve.p2, curve.isTiky));
+        const pct3 = this._formatLightPct(this._pwmToRealLightPct(curve.p3, curve.isTiky));
 
         if (!this.liveLuxInfo || this.liveLuxInfo.lux < 0) {
-            el.innerHTML = `📊 <b>Đường cong 4 mốc (${curve.isTiky ? 'Tiky 5kHz' : 'COB 25kHz'}):</b> `
-                + `🌙 ≤${curve.lx0}lx → <b>${pct0}%</b> · `
-                + `🌆 ${curve.lx1}lx → <b>${pct1}%</b> · `
-                + `⛅ ${curve.lx2}lx → <b>${pct2}%</b> · `
-                + `☀️ ≥${curve.lx3.toLocaleString('vi-VN')}lx → <b>${pct3}%</b>`
+            el.innerHTML = `📊 <b>Đường cong 4 mốc (${curve.isTiky ? 'Tiky 5kHz' : 'COB Hybrid 1.5/25kHz'}):</b> `
+                + `🌙 ≤${curve.lx0}lx → <b>${pct0}</b> · `
+                + `🌆 ${curve.lx1}lx → <b>${pct1}</b> · `
+                + `⛅ ${curve.lx2}lx → <b>${pct2}</b> · `
+                + `☀️ ≥${curve.lx3.toLocaleString('vi-VN')}lx → <b>${pct3}</b>`
                 + (curve.nightCap ? ' · 🔒 Đèn cốt CAN khóa trần Mốc 2.' : '.');
             return;
         }
@@ -9725,13 +9739,13 @@ class CyberHudApp {
         const lux = Math.max(0, this.liveLuxInfo.lux);
         const { pwm: predPwmF, zone } = this._eval4PtPwm(curve, lux);
         const predPwm = Math.round(predPwmF);
-        const predRealPct = this._pwmToRealLightPct(predPwmF, curve.isTiky);
+        const predRealPctTxt = this._formatLightPct(this._pwmToRealLightPct(predPwmF, curve.isTiky));
         const luxFmt  = lux < 10 ? lux.toFixed(1) : Math.round(lux).toLocaleString('vi-VN');
         const zoneLabels = ['🌙 Đêm tối / Hầm', '🌆 Phố đêm / Hoàng hôn', '⛅ Ban ngày / Trời râm', '☀️ Nắng gắt (Turbo)'];
         const stateTag = !curve.autoOn
             ? 'Thủ công (Mốc 4)'
             : (this.liveLuxInfo.cap ? '🔒 Đang khóa trần Đèn Cốt CAN' : zoneLabels[zone]);
-        el.innerHTML = `📊 <b>Dự tính tại ${luxFmt} lx:</b> Ánh sáng thực <b style="color:#38bdf8;">~${predRealPct}%</b> (PWM ${predPwm}/255) · ${stateTag}`;
+        el.innerHTML = `📊 <b>Dự tính tại ${luxFmt} lx:</b> Ánh sáng thực <b style="color:#38bdf8;">~${predRealPctTxt}</b> (PWM ${predPwm}/255) · ${stateTag}`;
     }
 
     async triggerWifiPortal() {
