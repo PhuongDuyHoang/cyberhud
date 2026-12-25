@@ -73,6 +73,10 @@
  * Unified Input Groups, Buttons, Custom Dropdowns, Toggle Chips & 6-Tab Nav
  * ============================================================================ */
 * { box-sizing: border-box; }
+html, body {
+    overflow-x: clip;
+    max-width: 100%;
+}
 body {
     font-family: var(--font-sans);
     background:
@@ -117,6 +121,12 @@ body.sim-embed {
     background: linear-gradient(90deg, #38bdf8, #22d3ee);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+}
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 .status-badge {
     display: inline-flex;
@@ -195,6 +205,46 @@ body.sim-embed {
         padding: 5px;
     }
     .main-tab-btn { font-size: 0.8rem; padding: 9px 4px; }
+}
+@media (max-width: 600px) {
+    body { padding: 12px 10px 118px; }
+    .header {
+        padding: 14px;
+        gap: 10px;
+        margin-bottom: 12px;
+        border-radius: 16px;
+    }
+    .header h1 { font-size: 1.18rem; line-height: 1.25; }
+    .header .note { font-size: 0.79rem; }
+    .header-actions { width: 100%; gap: 7px; }
+    .header-actions > button {
+        flex: 1 1 calc(50% - 4px);
+        padding: 9px 12px;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+    .main-tab-bar {
+        top: 6px;
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+    .main-tab-btn {
+        font-size: 0.77rem;
+        padding: 8px 3px;
+        border-radius: 8px;
+    }
+    .card {
+        padding: 14px 13px;
+        margin-bottom: 14px;
+        border-radius: 16px;
+    }
+    .card h2 {
+        font-size: 0.97rem;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
 }
 
 /* Base Buttons */
@@ -465,6 +515,110 @@ input[type="range"] {
     margin-top: 6px;
     word-break: break-all;
 }
+.raw-box.preview-box {
+    font-family: var(--font-sans);
+    word-break: normal;
+    overflow-wrap: break-word;
+    line-height: 1.55;
+}
+.calib-mode-tabs {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: #0a101d;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+.calib-mode-tabs > button {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    border-radius: 9px;
+}
+.lut-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+    gap: 8px 10px;
+    margin-bottom: 14px;
+}
+.lut-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0a101d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px;
+    min-width: 0;
+}
+.lut-row-tag {
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-width: 28px;
+    flex-shrink: 0;
+}
+.lut-row-lbl {
+    font-size: 0.78rem;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+.lut-row-arrow {
+    color: #38bdf8;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.lut-row input[type="number"] {
+    flex: 1 1 58px;
+    min-width: 52px;
+    max-width: 82px;
+    min-height: 34px;
+    padding: 5px 7px;
+    text-align: center;
+    font-weight: 700;
+}
+.lut-row-del {
+    padding: 5px 10px !important;
+    min-width: 32px;
+    min-height: 34px;
+    margin-left: auto;
+    color: #fca5a5 !important;
+    flex-shrink: 0;
+}
+.calib-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+}
+.calib-chip {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    color: #a7f3d0;
+}
+@media (max-width: 600px) {
+    .calib-mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+    .calib-mode-tabs > button {
+        padding: 8px 6px;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+    .lut-row input[type="number"] {
+        max-width: none;
+    }
+}
 .note {
     font-size: 0.84rem;
     color: var(--muted);
@@ -490,12 +644,48 @@ input[type="range"] {
     backdrop-filter: blur(14px);
     z-index: 100;
 }
+.save-bar-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
 .save-bar .hint {
     font-size: 0.84rem;
     color: var(--muted);
 }
+#sendButton {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
 @media (max-width: 600px) {
+    .save-bar {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: calc(100% - 20px);
+        padding: 9px 11px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        border-radius: 14px;
+    }
     .save-bar .hint { display: none; }
+    .save-bar-status {
+        justify-content: center;
+    }
+    .save-bar-status:has(#sendState:empty) {
+        display: none;
+    }
+    #sendState {
+        font-size: 0.8rem !important;
+        line-height: 1.3;
+        text-align: center;
+    }
+    #sendButton {
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 0.94rem;
+    }
 }
 
 /* Interactive Toggle Chips for Dynamic HUD Layout & Telemetry */
@@ -512,11 +702,23 @@ input[type="range"] {
 }
 .chip-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
     gap: 9px;
 }
 #tripCardChipGrid {
-    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr));
+}
+@media (max-width: 600px) {
+    .chip-grid,
+    #tripCardChipGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+    }
+    .ord-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.74rem;
+    }
 }
 .toggle-chip {
     display: flex;
@@ -667,7 +869,7 @@ select.cselect-native { display: none !important; }
     visibility: hidden;
     transform: translateY(-6px) scale(0.98);
     transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
-    max-height: 260px;
+    max-height: min(260px, 48vh);
     overflow-y: auto;
     z-index: 999;
 }
@@ -679,7 +881,8 @@ select.cselect-native { display: none !important; }
     gap: 10px;
     padding: 9px 12px;
     border-radius: 9px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.35;
     color: #cbd5e1;
     cursor: pointer;
     transition: background 0.12s ease, color 0.12s ease;
@@ -853,7 +1056,7 @@ select.cselect-native { display: none !important; }
     box-shadow: none;
 }
 .car-list-scroll {
-    max-height: 300px;
+    max-height: min(300px, 50vh);
     overflow-y: auto;
     padding: 6px;
 }
@@ -865,43 +1068,71 @@ select.cselect-native { display: none !important; }
     color: #64748b;
     padding: 8px 10px 4px;
 }
-.car-opt {
+.car-opt,
+.car-option {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 9px 11px;
     border-radius: 10px;
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: background 0.12s ease;
+    transition: background 0.12s ease, border-color 0.12s ease;
 }
-.car-opt:hover {
+.car-opt:hover,
+.car-option:hover {
     background: rgba(56, 189, 248, 0.13);
 }
-.car-opt.active {
+.car-opt.active,
+.car-option.active {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(6, 182, 212, 0.14));
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-color: rgba(56, 189, 248, 0.42);
 }
-.car-opt-left {
+.car-option-ico {
+    font-size: 1.05rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.car-opt-left,
+.car-option-body {
     min-width: 0;
     flex: 1;
 }
-.car-opt-name {
+.car-opt-name,
+.car-option-title {
     font-size: 0.89rem;
     font-weight: 600;
     color: #f1f5f9;
+    line-height: 1.25;
 }
-.car-opt.active .car-opt-name { color: #38bdf8; }
-.car-opt-desc {
+.car-opt.active .car-opt-name,
+.car-option.active .car-option-title { color: #38bdf8; }
+.car-opt-desc,
+.car-option-sub {
     font-size: 0.75rem;
     color: var(--muted);
-    margin-top: 1px;
+    margin-top: 2px;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.car-empty {
+.car-option-check {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #38bdf8;
+    opacity: 0;
+    flex-shrink: 0;
+}
+.car-option.active .car-option-check { opacity: 1; }
+.car-empty,
+.car-empty-msg {
     padding: 18px 12px;
     text-align: center;
     font-size: 0.84rem;
     color: var(--muted);
+    line-height: 1.45;
 }
 .car-cap-list {
     display: flex;
@@ -1460,33 +1691,58 @@ select.cselect-native { display: none !important; }
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45) !important;
     background: rgba(56, 189, 248, 0.16) !important;
 }
-.hbar-shell.bar-wide { gap: 4px; padding: 8px 6px; overflow-x: auto; }
+.hbar-shell.bar-wide { gap: 4px; padding: 8px 6px; overflow-x: auto; max-width: 100%; }
 .hbar-shell.bar-wide .hbar-group { gap: 4px; }
 .hbar-shell.bar-wide .hbar-slot { padding: 4px 2px 3px; min-width: 44px; }
 .hbar-shell.bar-wide .hbar-slot.center-slot { flex: 0 0 74px; }
 .hbar-shell.bar-wide .hbar-px { display: none; }
 @media (max-width: 600px) {
-    .hbar-shell { gap: 4px; padding: 8px 5px; }
-    .hbar-fixed { padding: 4px 4px; }
+    .car-combo-trigger { padding: 10px 12px; gap: 8px; }
+    .car-option { padding: 8px 9px; gap: 8px; }
+    .car-option-title { font-size: 0.84rem; }
+    .car-option-sub { font-size: 0.72rem; }
+    .slot-cap-box { padding: 10px; gap: 8px; }
+    .cap-formula-row { gap: 4px; font-size: 0.74rem; }
+    .cap-f-chip { padding: 3px 7px; }
+    .slot-toolbar { padding: 8px 10px; gap: 8px 10px; }
+    .slot-cnt-group { flex-wrap: wrap; gap: 5px; }
+    .slot-cnt-btn { min-width: 34px; min-height: 32px; padding: 5px 10px; font-size: 0.82rem; }
+    .slot-mid-hint { margin-left: 0; width: 100%; font-size: 0.76rem; }
+    .hbar-shell {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        gap: 4px;
+        padding: 8px 6px;
+        justify-content: flex-start;
+    }
+    .hbar-fixed { flex: 0 0 40px; padding: 4px 3px; }
     .turn-lock-tag, .turn-lock-sub { font-size: 0.52rem; }
     .hbar-px { display: none; }
     .hbar-clock { font-size: 0.95rem; padding: 0 2px; }
     .hud-svg-turn { width: 16px; height: 14px; }
-    .hbar-slot { min-height: 58px; padding: 4px 2px; }
-    .hbar-slot-main .hud-svg { height: 20px; }
-    .hbar-plus-badge { font-size: 0.62rem; padding: 2px 4px; }
-    .ico-palette { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .hbar-group { flex: 1 0 auto; gap: 4px; }
+    .hbar-slot { min-width: 40px; min-height: 60px; padding: 4px 3px; }
+    .hbar-slot.center-slot { flex: 0 0 68px; min-width: 68px; }
+    .hbar-slot-main .hud-svg { height: 22px; }
+    .hbar-plus-badge { font-size: 0.64rem; padding: 2px 5px; }
+    .slot-act-btn { width: 26px; height: 26px; font-size: 0.74rem; }
+    .ico-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .ico-card { padding: 8px 4px 6px; }
+    .ico-card-name { font-size: 0.72rem; }
 }
 
 /* === CSS Module: 03_screen_and_boot.css === */
 /* Live HUD Preview EV SOC Quick Test Strip & Custom Battery Color Threshold Editor */
 .hud-prev-soc-strip {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 7px 10px;
     width: 100%;
     max-width: 460px;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 10px;
     background: rgba(10, 16, 29, 0.9);
     border: 1px solid rgba(56, 189, 248, 0.25);
@@ -1500,10 +1756,34 @@ select.cselect-native { display: none !important; }
     margin: 0;
 }
 .hud-prev-soc-strip input[type="range"] {
-    flex: 1;
-    min-width: 100px;
+    flex: 1 1 120px;
+    min-width: 0;
     accent-color: #38bdf8;
     cursor: pointer;
+    margin: 2px 0;
+}
+.ev-size-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(10, 16, 29, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    margin-bottom: 10px;
+}
+.ev-size-strip-lbl {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+.ev-size-strip-btns {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
 }
 .ev-soc-test-badge {
     font-size: 0.8rem;
@@ -1515,6 +1795,7 @@ select.cselect-native { display: none !important; }
     color: #22c55e;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
 }
 .ev-soc-section {
     margin-top: 18px;
@@ -1643,19 +1924,74 @@ select.cselect-native { display: none !important; }
 .ev-soc-swatches {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
-    flex: 1;
+    flex: 1 1 180px;
+    min-width: 0;
 }
 .ev-soc-swatch {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
     padding: 0;
     border-radius: 999px;
     border: 1.5px solid rgba(255, 255, 255, 0.25);
     box-shadow: none;
     cursor: pointer;
+}
+@media (max-width: 600px) {
+    .hud-prev-soc-strip {
+        padding: 8px 10px;
+        gap: 6px 8px;
+    }
+    .hud-prev-soc-strip label {
+        white-space: normal;
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.78rem;
+    }
+    .hud-prev-soc-strip .ev-soc-test-badge {
+        margin-left: auto;
+        font-size: 0.76rem;
+    }
+    .hud-prev-soc-strip input[type="range"] {
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+        min-width: 0;
+    }
+    .ev-size-strip { padding: 8px 10px; }
+    .ev-size-strip-btns { width: 100%; gap: 5px; }
+    .ev-size-strip-btns .seg-btn {
+        flex: 1 1 auto;
+        padding: 6px 8px;
+        font-size: 0.76rem;
+        text-align: center;
+    }
+    .ev-soc-row {
+        padding: 9px 10px;
+        gap: 8px 8px;
+    }
+    .ev-soc-range {
+        min-width: 0;
+        gap: 4px;
+    }
+    .ev-soc-from { min-width: 28px; font-size: 0.8rem; }
+    .ev-soc-pct-inp { width: 52px !important; font-size: 0.82rem !important; }
+    .ev-soc-cap-pill { min-width: 52px; font-size: 0.8rem; }
+    .ev-soc-hex { min-width: 0; font-size: 0.73rem; }
+    .ev-soc-swatches {
+        order: 4;
+        flex: 1 0 100%;
+        gap: 8px;
+        padding-top: 7px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.16);
+    }
+    .ev-soc-swatch {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+    }
 }
 .ev-soc-swatch:hover {
     transform: scale(1.14);
@@ -1977,16 +2313,20 @@ select.cselect-native { display: none !important; }
     gap: 7px;
 }
 .hud-live-preview-card.is-pinned #hudPreviewCanvas {
-    width: min(260px, calc(100vw - 110px));
+    width: 260px;
+    max-width: 100%;
 }
 .hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-port {
-    width: min(176px, calc(100vw - 140px));
+    width: 176px;
+    max-width: 100%;
 }
 .hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-bar-land {
-    width: min(390px, calc(100vw - 96px));
+    width: 390px;
+    max-width: 100%;
 }
 .hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-bar-port {
-    width: min(132px, calc(100vw - 160px));
+    width: 132px;
+    max-width: 100%;
 }
 .hud-prev-stage {
     display: flex;
@@ -1997,26 +2337,84 @@ select.cselect-native { display: none !important; }
     border-radius: 14px;
     background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.14), rgba(5, 9, 18, 0.96) 72%);
     border: 1px solid rgba(56, 189, 248, 0.25);
+    max-width: 100%;
 }
 #hudPreviewCanvas {
     display: block;
-    width: min(352px, calc(100vw - 96px));
+    width: 352px;
+    max-width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
     border-radius: 8px;
     background: #000;
 }
 #hudPreviewCanvas.hud-prev-port {
-    width: min(232px, calc(100vw - 116px));
+    width: 232px;
+    max-width: 100%;
     aspect-ratio: 3 / 4;
 }
 #hudPreviewCanvas.hud-prev-bar-land {
-    width: min(490px, calc(100vw - 88px));
+    width: 490px;
+    max-width: 100%;
     aspect-ratio: 12 / 5;
 }
 #hudPreviewCanvas.hud-prev-bar-port {
-    width: min(172px, calc(100vw - 140px));
+    width: 172px;
+    max-width: 100%;
     aspect-ratio: 5 / 12;
+}
+@media (max-width: 720px) {
+    .hud-live-preview-card.is-pinned {
+        top: 104px;
+    }
+}
+@media (max-width: 600px) {
+    .orient-big-btn { gap: 10px; padding: 11px 12px; }
+    .screen-ico.rbar,
+    .orient-ico.bar-land { width: 56px; height: 24px; font-size: 0.6rem; }
+    .orient-title { font-size: 0.9rem; }
+    .orient-sub { font-size: 0.74rem; }
+    .layout-card-grid { gap: 8px; }
+    .layout-card { padding: 10px; }
+    .lc-name { font-size: 0.85rem; }
+    .lc-desc { font-size: 0.72rem; }
+    .hud-prev-stage,
+    .boot-sim-stage { padding: 11px 9px; gap: 8px; }
+    .boot-sim-bezel { padding: 7px; border-radius: 13px; }
+    .hud-prev-scen-row { gap: 5px; }
+    .hud-prev-scen-row .seg-btn { padding: 6px 9px; font-size: 0.75rem; }
+    .hud-live-preview-card.is-pinned {
+        top: 94px;
+        padding: 9px 10px;
+    }
+    .hud-live-preview-card.is-pinned .card-hdr-row {
+        margin-bottom: 6px !important;
+        padding-bottom: 6px;
+        gap: 6px;
+    }
+    .hud-live-preview-card.is-pinned h2 {
+        font-size: 0.84rem;
+    }
+    .hud-live-preview-card.is-pinned .hud-prev-stage {
+        padding: 7px 8px;
+        gap: 5px;
+    }
+    .hud-live-preview-card.is-pinned .boot-sim-meta,
+    .hud-live-preview-card.is-pinned .hud-prev-scen-row {
+        display: none;
+    }
+    .hud-live-preview-card.is-pinned #hudPreviewCanvas {
+        width: 196px;
+        max-width: 100%;
+    }
+    .hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-port {
+        width: 112px;
+        max-width: 100%;
+    }
+    .hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-bar-port {
+        width: 82px;
+        max-width: 100%;
+    }
 }
 .hud-prev-scen-row {
     display: flex;
@@ -2065,6 +2463,7 @@ select.cselect-native { display: none !important; }
     margin-bottom: 16px;
 }
 .boot-sim-bezel {
+    max-width: 100%;
     padding: 10px;
     border-radius: 16px;
     background: #0d1320;
@@ -2077,22 +2476,26 @@ select.cselect-native { display: none !important; }
 }
 #bootSimCanvas {
     display: block;
-    width: min(360px, calc(100vw - 96px));
+    width: 360px;
+    max-width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
     border-radius: 8px;
     background: #000;
 }
 #bootSimCanvas.portrait-canvas {
-    width: min(240px, calc(100vw - 110px));
+    width: 240px;
+    max-width: 100%;
     aspect-ratio: 3 / 4;
 }
 #bootSimCanvas.bar-land-canvas {
-    width: min(500px, calc(100vw - 88px));
+    width: 500px;
+    max-width: 100%;
     aspect-ratio: 12 / 5;
 }
 #bootSimCanvas.bar-port-canvas {
-    width: min(176px, calc(100vw - 140px));
+    width: 176px;
+    max-width: 100%;
     aspect-ratio: 5 / 12;
 }
 .boot-sim-prog {
@@ -2249,7 +2652,7 @@ select.cselect-native { display: none !important; }
 }
 .priv-ota-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
     gap: 10px;
 }
 .priv-ota-dl-btn {
@@ -2334,7 +2737,7 @@ select.cselect-native { display: none !important; }
 .wifi-pill-del:hover { color: #f87171; background: none; transform: none; }
 .wifi-scan-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
     gap: 6px;
     margin: 8px 0 10px 0;
     max-height: 185px;
@@ -2468,7 +2871,7 @@ select.cselect-native { display: none !important; }
 }
 .lux-top-controls {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
     gap: 10px;
 }
 .lux-presets-row {
@@ -2509,7 +2912,7 @@ select.cselect-native { display: none !important; }
 }
 .lux-thresh-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
     gap: 10px;
 }
 .lux-zone-card {
@@ -2547,9 +2950,16 @@ select.cselect-native { display: none !important; }
 .lux-zone-cloudy .lux-zone-hdr { color: #86efac; }
 .lux-zone-dusk .lux-zone-hdr   { color: #d8b4fe; }
 .lux-zone-night .lux-zone-hdr  { color: #7dd3fc; }
+.lux-val-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
 .lux-lv-pct {
     display: inline-block;
-    margin-left: 4px;
+    margin-left: 2px;
     padding: 1px 6px;
     border-radius: 999px;
     font-size: 0.72rem;
@@ -2657,7 +3067,7 @@ input[type="range"].range-high {
 }
 .fw-update-banner-body {
     flex: 1;
-    min-width: 220px;
+    min-width: 0;
 }
 .fw-update-banner-title {
     display: flex;
@@ -2811,6 +3221,11 @@ input[type="range"].range-high {
     transition: box-shadow 0.3s ease;
 }
 @media (max-width: 600px) {
+    .lux-calib-box { padding: 12px 11px; }
+    .cloud-ota-hero { padding: 12px 11px; }
+    .fw-update-banner { padding: 12px; gap: 10px; }
+    .fw-update-banner-actions { width: 100%; }
+    .fw-banner-go-btn { flex: 1; text-align: center; }
     .ota-ver-compare {
         grid-template-columns: 1fr;
         gap: 6px;
@@ -2830,7 +3245,7 @@ input[type="range"].range-high {
             <h1 id="mainTitle">CyberHUD Studio — Multi-Car &amp; Beijing X7</h1>
             <div id="subtitleNote" class="note">Điều khiển không dây qua Web Bluetooth &amp; Wi-Fi Safari • Áp dụng tức thì</div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="header-actions">
             <span id="activeCarBadge" class="car-pill-header" style="cursor:pointer;" title="Bấm để đổi dòng xe" onclick="switchMainTab('car')">🚗 Beijing X7</span>
             <span id="bleState" class="status-badge">Không kết nối</span>
             <button id="connectBleButton">Kết nối BLE</button>
@@ -3198,9 +3613,9 @@ input[type="range"].range-high {
                     <div class="ev-soc-bar-wrap">
                         <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
                     </div>
-                    <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <span style="font-size:12px; font-weight:700; color:#e2e8f0;">📐 Cỡ chữ % Pin &amp; số km còn lại:</span>
-                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <div class="ev-size-strip">
+                        <span class="ev-size-strip-lbl">📐 Cỡ chữ % Pin &amp; số km còn lại:</span>
+                        <div class="ev-size-strip-btns">
                             <button type="button" class="seg-btn ev-size-btn" data-evsz="1" onclick="setEvBarSize(1)">1 · Nhỏ 20px</button>
                             <button type="button" class="seg-btn ev-size-btn" data-evsz="2" onclick="setEvBarSize(2)">2 · Vừa 26px</button>
                             <button type="button" class="seg-btn ev-size-btn" data-evsz="3" onclick="setEvBarSize(3)">3 · TB 31px</button>
@@ -3242,7 +3657,7 @@ input[type="range"].range-high {
                         <label class="toggle-chip" draggable="true" data-idx="10"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1024" data-idx="10" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🌤️ Nhiệt ngoài trời (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                         <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                     </div>
-                    <div id="bx7LayoutPreview" class="raw-box" style="margin-top:12px; color:#a7f3d0;"></div>
+                    <div id="bx7LayoutPreview" class="raw-box preview-box" style="margin-top:12px; color:#a7f3d0;"></div>
                 </div>
             </div>
         </section>
@@ -3368,7 +3783,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-night">
                             <div class="lux-zone-hdr">🌙 MỐC 1: ĐÊM TỐI OM / HẦM</div>
                             <div class="field">
-                                <label for="night_brightness">Độ sáng đêm tối: <b id="night_brightness_val">1</b> / 9 <span class="lux-lv-pct" id="night_brightness_pct">~1.5%</span></label>
+                                <label for="night_brightness"><span>Độ sáng đêm tối:</span><span class="lux-val-grp"><b id="night_brightness_val">1</b> / 9 <span class="lux-lv-pct" id="night_brightness_pct">~1.5%</span></span></label>
                                 <input type="range" id="night_brightness" min="0" max="9" value="1" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="night_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3385,7 +3800,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-dusk">
                             <div class="lux-zone-hdr">🌆 MỐC 2: PHỐ ĐÊM / HOÀNG HÔN</div>
                             <div class="field">
-                                <label for="dusk_brightness">Độ sáng phố đêm: <b id="dusk_brightness_val">2</b> / 9 <span class="lux-lv-pct" id="dusk_brightness_pct">~5.2%</span></label>
+                                <label for="dusk_brightness"><span>Độ sáng phố đêm:</span><span class="lux-val-grp"><b id="dusk_brightness_val">2</b> / 9 <span class="lux-lv-pct" id="dusk_brightness_pct">~5.2%</span></span></label>
                                 <input type="range" id="dusk_brightness" min="0" max="9" value="2" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="dusk_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3402,7 +3817,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-cloudy">
                             <div class="lux-zone-hdr">⛅ MỐC 3: BAN NGÀY / TRỜI RÂM ★</div>
                             <div class="field">
-                                <label for="cloudy_brightness">Độ sáng ngày thường: <b id="cloudy_brightness_val">7</b> / 9 <span class="lux-lv-pct" id="cloudy_brightness_pct">~61%</span></label>
+                                <label for="cloudy_brightness"><span>Độ sáng ngày thường:</span><span class="lux-val-grp"><b id="cloudy_brightness_val">7</b> / 9 <span class="lux-lv-pct" id="cloudy_brightness_pct">~61%</span></span></label>
                                 <input type="range" id="cloudy_brightness" min="1" max="9" value="7" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="cloudy_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3419,7 +3834,7 @@ input[type="range"].range-high {
                         <div class="lux-zone-card lux-zone-day">
                             <div class="lux-zone-hdr">☀️ MỐC 4: NẮNG GẮT 12H TRƯA (TURBO)</div>
                             <div class="field">
-                                <label for="day_brightness">Độ sáng tối đa / Thủ công: <b id="day_brightness_val">9</b> / 9 <span class="lux-lv-pct" id="day_brightness_pct">100%</span></label>
+                                <label for="day_brightness"><span>Độ sáng tối đa / Thủ công:</span><span class="lux-val-grp"><b id="day_brightness_val">9</b> / 9 <span class="lux-lv-pct" id="day_brightness_pct">100%</span></span></label>
                                 <input type="range" id="day_brightness" min="1" max="9" value="9" oninput="updateConfig()">
                                 <div class="bright-heat-warn" id="day_brightness_warn" role="alert" hidden></div>
                             </div>
@@ -3440,7 +3855,7 @@ input[type="range"].range-high {
                 </div>
 
                 <div class="field" style="margin-top:16px;">
-                    <label for="led_brightness">Độ sáng LED cảnh báo quá tốc độ: <b id="led_brightness_val">9</b> / 9</label>
+                    <label for="led_brightness"><span>Độ sáng LED cảnh báo quá tốc độ:</span><span class="lux-val-grp"><b id="led_brightness_val">9</b> / 9</span></label>
                     <input type="range" id="led_brightness" min="0" max="9" value="9" oninput="updateConfig()">
                 </div>
             </div>
@@ -3553,12 +3968,12 @@ input[type="range"].range-high {
         <section class="tab-panel" id="tab-calib">
             <div class="card">
                 <h2 id="calibCardTitle">🎯 Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (32 mốc LUT)</h2>
-                <div style="display:flex; gap:8px; margin-bottom:14px; background:#0a101d; padding:5px; border-radius:12px; border:1px solid var(--border); width:fit-content; max-width:100%; flex-wrap:wrap;">
-                    <button type="button" id="tabBtnObd" onclick="switchCalibTab('obd')" style="padding:8px 14px; font-size:0.86rem; border-radius:9px;">
-                        OBD2 (Chính) <span id="tabObdCount" style="opacity:0.85; font-size:0.8rem;">(0 mốc)</span>
+                <div class="calib-mode-tabs">
+                    <button type="button" id="tabBtnObd" onclick="switchCalibTab('obd')">
+                        OBD2 (Chính) <span id="tabObdCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
                     </button>
-                    <button type="button" id="tabBtnGps" class="secondary" onclick="switchCalibTab('gps')" style="padding:8px 14px; font-size:0.86rem; border-radius:9px; border:none;">
-                        GPS Vietmap (Dự phòng) <span id="tabGpsCount" style="opacity:0.85; font-size:0.8rem;">(0 mốc)</span>
+                    <button type="button" id="tabBtnGps" class="secondary" onclick="switchCalibTab('gps')" style="border:none;">
+                        GPS Vietmap <span id="tabGpsCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
                     </button>
                 </div>
                 <div id="calibNote" class="note" style="margin-bottom:14px;">
@@ -3578,7 +3993,7 @@ input[type="range"].range-high {
                     </div>
                 </div>
 
-                <div id="lutTable" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-bottom:14px;"></div>
+                <div id="lutTable" class="lut-grid"></div>
 
                 <div style="margin-top:12px; padding-top:14px; border-top:1px dashed var(--border);">
                     <div id="formulaNote" class="note" style="margin-bottom:10px;">
@@ -3594,7 +4009,7 @@ input[type="range"].range-high {
                             <input type="number" id="active_offset_kmh" step="0.5" min="-50" max="50" value="0.0" oninput="onDirectCalibChange()">
                         </div>
                     </div>
-                    <div id="calibPreview" class="raw-box" style="margin-top:12px; color:#a7f3d0;"></div>
+                    <div id="calibPreview" class="raw-box preview-box" style="margin-top:12px; color:#a7f3d0;"></div>
                 </div>
             </div>
         </section>
@@ -3642,9 +4057,9 @@ input[type="range"].range-high {
                     <div class="grid" style="margin-top:4px;">
                         <div class="field">
                             <label>Loại xe đang chọn (đồng bộ từ Tab Xe &amp; OBD)</label>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <div id="otaActiveCarPill" style="flex:1; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid rgba(56,189,248,0.35); color:#f8fafc; font-weight:600; font-size:0.9rem;">🚙 Beijing X7</div>
-                                <button type="button" class="secondary" style="padding:9px 12px; font-size:0.82rem;" onclick="switchMainTab('car')">Đổi xe</button>
+                            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                <div id="otaActiveCarPill" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid rgba(56,189,248,0.35); color:#f8fafc; font-weight:600; font-size:0.9rem;">🚙 Beijing X7</div>
+                                <button type="button" class="secondary" style="padding:9px 12px; font-size:0.82rem; flex-shrink:0;" onclick="switchMainTab('car')">Đổi xe</button>
                             </div>
                         </div>
                         <div class="field">
@@ -3765,7 +4180,7 @@ input[type="range"].range-high {
 </div>
 
 <div class="save-bar">
-    <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+    <div class="save-bar-status">
         <span class="hint">Chỉnh xong bấm Lưu để áp dụng tức thì lên HUD</span>
         <span id="sendState" style="color:var(--success); font-weight:600; font-size:0.9rem;"></span>
     </div>
@@ -4732,13 +5147,13 @@ class CalibLutController {
             return;
         }
         container.innerHTML = pts.map((pt, idx) => `
-            <div style="display:flex; align-items:center; gap:6px; background:#0a101d; border:1px solid var(--border); border-radius:10px; padding:7px 9px;">
-                <span style="font-size:0.78rem; color:var(--muted); min-width:28px;">${tag}</span>
-                <input type="number" min="0" max="255" value="${pt.obd}" onchange="updateLutVal(${idx},'obd',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
-                <span style="color:#38bdf8; font-weight:700;">→</span>
-                <span style="font-size:0.78rem; color:var(--muted);">Xe</span>
-                <input type="number" min="0" max="255" value="${pt.car}" onchange="updateLutVal(${idx},'car',this.value)" style="padding:6px 8px; width:64px; text-align:center;">
-                <button type="button" class="secondary" onclick="removeLutRow(${idx})" style="padding:5px 9px; margin-left:auto; color:#fca5a5;">×</button>
+            <div class="lut-row">
+                <span class="lut-row-tag">${tag}</span>
+                <input type="number" min="0" max="255" value="${pt.obd}" onchange="updateLutVal(${idx},'obd',this.value)">
+                <span class="lut-row-arrow">→</span>
+                <span class="lut-row-lbl">Xe</span>
+                <input type="number" min="0" max="255" value="${pt.car}" onchange="updateLutVal(${idx},'car',this.value)">
+                <button type="button" class="secondary lut-row-del" onclick="removeLutRow(${idx})" title="Xóa mốc">×</button>
             </div>
         `).join('');
     }
@@ -4834,9 +5249,9 @@ class CalibLutController {
         const curScale  = isGps ? metrics.gpsScalePermille : metrics.obdScalePermille;
         const curOff    = isGps ? metrics.gpsOffsetTenths  : metrics.obdOffsetTenths;
         const samples = [20, 40, 50, 60, 80, 100, 120];
-        const parts = samples.map(raw => `${tag} ${raw} → HUD ${ConfigModel.evalCalibratedSpeed(raw, curSorted, curScale, curOff)}`);
+        const parts = samples.map(raw => `<span class="calib-chip">${tag} ${raw} → HUD ${ConfigModel.evalCalibratedSpeed(raw, curSorted, curScale, curOff)}</span>`);
         const modeLabel = (curSorted.length >= 2) ? `Chế độ Bảng đa điểm ${tag} (LUT)` : `Chế độ Công thức ${tag} (% + ±)`;
-        document.getElementById('calibPreview').innerHTML = `<b>${modeLabel}:</b> ` + parts.join(' &nbsp;|&nbsp; ');
+        document.getElementById('calibPreview').innerHTML = `<b>${modeLabel}:</b><div class="calib-chips-wrap">${parts.join('')}</div>`;
     }
 }
 
