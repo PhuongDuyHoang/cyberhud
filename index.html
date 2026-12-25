@@ -6411,9 +6411,9 @@ class HudPreviewController {
 
     _computeBoostTargetH(sizeLevel, boxH, maxW, isExpanded) {
         if (!isExpanded || boxH < 106) return 0;
-        const max2DigH = Math.round((maxW * 1.16) / 1.394);
+        const max2DigH = Math.round((maxW * 1.55) / 1.394);
         const availH   = Math.min(boxH - 4, max2DigH);
-        const fracs    = [0.74, 0.86, 0.94, 1.00];
+        const fracs    = [0.78, 0.90, 0.95, 1.00];
         const natCaps  = [66, 77, 88, 99];
         const idx      = Math.max(0, Math.min(3, (sizeLevel || 2) - 1));
         const targetH  = Math.round(availH * fracs[idx]);
@@ -6444,9 +6444,10 @@ class HudPreviewController {
             const measW = ctx.measureText(txt).width;
             if (measW > maxW) {
                 scaleX = maxW / measW;
-                if (scaleX < 0.78) {
-                    // Match firmware 1.28x max horizontal condensation -> keep 3-digit numbers proportional
-                    px = Math.round(px * (scaleX / 0.78));
+                const minScaleX = isExpanded ? 0.645 : 0.78;
+                if (scaleX < minScaleX) {
+                    // Match firmware 1.55x tall DIN Engschrift condensation cap for 3-digit numbers
+                    px = Math.round(px * (scaleX / minScaleX));
                     ctx.font = `${w} ${px}px "Bahnschrift","Segoe UI",sans-serif`;
                     const measW2 = ctx.measureText(txt).width;
                     scaleX = measW2 > maxW ? (maxW / measW2) : 1.0;
@@ -6855,7 +6856,12 @@ class HudPreviewController {
 
         const overSpeed = sc.limit > 0 && sc.speed > sc.limit;
         const spdCol = overSpeed ? pal.red : ((st.speedColorMode === 2 && sc.cc > 0) ? pal.green : '#ffffff');
-        const showTop = (st.screen >= 6) || (st.screen < 3 || st.screen === 5) || ((st.bx7UiMask & 16) !== 0);
+        const oemMask = (st.oemHudMask !== undefined) ? st.oemHudMask : 15;
+        const hasVisibleTop = st.isEx2
+            ? ((st.bx7UiMask & 1) !== 0)
+            : (((st.bx7UiMask & 2) !== 0) || (st.topBarLayout || []).some(sl => sl.items && sl.items.length > 0));
+        const topBarClear = (st.screen >= 6) && (oemMask !== 15) && !hasVisibleTop;
+        const showTop = !topBarClear && ((st.screen >= 6) || (st.screen < 3 || st.screen === 5) || ((st.bx7UiMask & 16) !== 0));
         if (showTop) this._drawTopBar(ctx, W, st, pal);
 
         if (st.screen < 6) {
@@ -6865,14 +6871,14 @@ class HudPreviewController {
         }
 
         if (isPort) {
-            this._renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed);
+            this._renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed, topBarClear);
         } else {
-            this._renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed);
+            this._renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed, topBarClear);
         }
         ctx.restore();
     }
 
-    _renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed) {
+    _renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed, topBarClear = false) {
         const cx = W / 2;
         const isSport = (st.screen === 9);
         const isMbux  = (st.screen === 7);
@@ -6901,7 +6907,7 @@ class HudPreviewController {
 
         // Exact 1:1 Y coordinates matching firmware/src/ui/OemHudRenderer.h!
         let cruiseCy, spdY, spdH, mbuxArcCy, midTop, midH, signR, alertY, roadY;
-        const availTop = (isSport && showRpm) ? 56 : 36;
+        const availTop = (isSport && showRpm) ? 56 : ((isExpanded && topBarClear) ? 8 : 36);
         const availBot = showEvBottom ? 268 : (isSport ? 282 : (showRpm ? (isMega ? 301 : 283) : 318));
         if (!isExpanded) {
             if (showEvBottom && !speedAtBottom) {
@@ -6997,7 +7003,7 @@ class HudPreviewController {
             this._drawMbuxArcs(ctx, cx, S(mbuxArcCy), arcR, sc.speed, sc.boost, overSpeed, st.theme, pal);
             this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, cx, S(isExpanded ? mbuxArcCy : (spdY + 49)), S(isExpanded ? spdH : 92), spdCol, mbMaxW, isExpanded);
         } else {
-            const maxW = Math.round(W * (isExpanded ? 0.93 : 0.85));
+            const maxW = Math.round(W * (isExpanded ? 0.95 : 0.85));
             this._drawSpeedDigits(ctx, sc.speed, isMega ? 4 : st.speedSize, st.speedWeight, cx, S(spdY + spdH / 2), S(spdH), spdCol, maxW, isExpanded);
             if (overSpeed) this._drawOverspeedGlow(ctx, cx, S(Math.min(availBot - 2, spdY + spdH + 1)), W * 0.34);
         }
@@ -7078,7 +7084,7 @@ class HudPreviewController {
         }
     }
 
-    _renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed) {
+    _renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed, topBarClear = false) {
         const cx = W / 2;
         const showRpm = st.showRpm;
         const isSport = (st.screen === 9);
@@ -7095,6 +7101,7 @@ class HudPreviewController {
         const isExpanded    = (oemMask !== 15);
         const yS = isBar ? (H / 240) : 1;
         const S = (v) => Math.round(v * yS);
+        const landTop = (isExpanded && topBarClear) ? 8 : 38;
         const landBot = showEvBottom ? 188 : (showRpm ? 195 : 236);
         const roadY   = showEvBottom ? 163 : (showRpm ? 169 : 196);
 
@@ -7110,10 +7117,10 @@ class HudPreviewController {
             const hasRight9 = showSpeedSign || showNextAlert;
             const spdCx = hasRight9 ? Math.round(W * (st.isEx2 && this.scenario === 'clean' ? 0.50 : 0.29)) : cx;
             const spdMaxW9 = hasRight9 ? Math.round(W * 0.46) : Math.round(W * 0.90);
-            const spd9Y = showCruiseHdr ? (showRpm ? 96 : (isExpanded ? 56 : 62)) : (showRpm ? 78 : 38);
+            const spd9Y = showCruiseHdr ? (showRpm ? 96 : (isExpanded ? (landTop + 18) : 62)) : (showRpm ? 78 : landTop);
             const spd9Bot = showEvBottom ? 188 : 196;
             const spd9H = isExpanded ? Math.max(92, (showTextLines && !hasRight9 ? (roadY - 3) : spd9Bot) - spd9Y) : (showRpm ? 90 : 104);
-            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(showRpm ? 82 : (isExpanded ? 46 : 52)), sc, pal, overSpeed, showKmh);
+            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(showRpm ? 82 : (isExpanded ? (landTop + 8) : 52)), sc, pal, overSpeed, showKmh);
             this._drawSpeedDigits(ctx, sc.speed, showRpm ? Math.min(st.speedSize, 3) : st.speedSize, st.speedWeight, spdCx, S(spd9Y + spd9H / 2), S(spd9H), spdCol, spdMaxW9, isExpanded);
 
             if (hasRight9) {
@@ -7163,10 +7170,10 @@ class HudPreviewController {
             const cleanEx2 = st.isEx2 && this.scenario === 'clean';
             const spdCx = (!hasRight8 || cleanEx2) ? cx : Math.round(W * 0.30);
             const spdMaxW8 = hasRight8 ? Math.round(W * 0.50) : Math.round(W * 0.90);
-            const spdY8 = showCruiseHdr ? (isExpanded ? 56 : 58) : 38;
+            const spdY8 = showCruiseHdr ? (isExpanded ? (landTop + 18) : 58) : landTop;
             const spdBot8 = (!showEvBottom) ? 152 : (showTextLines ? (roadY - 3) : landBot);
             const spdH8 = isExpanded ? Math.max(94, spdBot8 - spdY8) : (showEvBottom ? 108 : 96);
-            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(47), sc, pal, overSpeed, showKmh);
+            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(landTop + 9), sc, pal, overSpeed, showKmh);
             this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(spdY8 + spdH8 / 2), S(spdH8), spdCol, spdMaxW8, isExpanded);
             if (!showEvBottom) {
                 const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
@@ -7220,11 +7227,11 @@ class HudPreviewController {
             else if (hasLeftCol && !hasRightCol) { spdCx = Math.round(W * 0.63);  spdMaxW = Math.round(W * 0.66); }
             else if (!hasLeftCol && hasRightCol) { spdCx = Math.round(W * 0.37);  spdMaxW = Math.round(W * 0.66); }
 
-            const spdY = showCruiseHdr ? (isExpanded ? 56 : 60) : 38;
+            const spdY = showCruiseHdr ? (isExpanded ? (landTop + 18) : 60) : landTop;
             const spdBot = showTextLines ? (roadY - 3) : landBot;
             const spdH = isExpanded ? Math.max(94, spdBot - spdY) : 102;
 
-            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(46), sc, pal, overSpeed, showKmh);
+            if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(landTop + 8), sc, pal, overSpeed, showKmh);
             if (isMbux) {
                 const arcR = isExpanded ? Math.max(54, Math.min(70, Math.round(spdH * 0.45))) : 56;
                 const mbMaxW = isExpanded ? Math.min(126, Math.round(arcR * 1.72)) : 104;
