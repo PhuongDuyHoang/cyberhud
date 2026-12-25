@@ -4849,10 +4849,14 @@ class CyberHudApp {
                 this.bleStateContainer.innerHTML = 'Không kết nối (Chế độ chỉnh trước)';
                 this.bleStateContainer.classList.remove('connected');
                 this.connectButton.style.display = 'inline-block';
+                const otaSt = document.getElementById('cloudOtaLiveStatus');
+                if (otaSt) otaSt.textContent = '';
                 this._refreshOtaStatusBanner();
             },
             (msg) => { this.bleStateContainer.innerHTML = msg; }
         );
+        const otaStOnConn = document.getElementById('cloudOtaLiveStatus');
+        if (otaStOnConn) otaStOnConn.textContent = '';
         this.bleFwRev = (fwRev || '').trim();
         this._fwBannerDismissed = false;
         this.bleStateContainer.classList.add('connected');
@@ -5993,6 +5997,9 @@ class CyberHudApp {
         }
 
         if (btn) btn.disabled = true;
+        this._bleBusy = true;
+        this._stopLuxPolling();
+        let otaStarted = false;
         try {
             const blEl = document.getElementById('backlight_mode');
             if (blEl) blEl.value = String(blMode);
@@ -6009,17 +6016,23 @@ class CyberHudApp {
             } else {
                 await this.ble.saveConfig(payload);
                 await this.ble.saveCanProfile(canProf || '');
+                await BleTransport.delay(220);
                 if (st) st.textContent = '🚀 Bước 2/2: Đang gửi lệnh Cloud OTA qua BLE...';
                 await this.ble.startCloudOta(targetBoard, ssid, pass);
             }
+            otaStarted = true;
             if (st) {
                 st.style.color = '#4ade80';
-                st.textContent = '✅ Đã kích hoạt thành công! Hãy nhìn lên màn hình HUD — máy đang tự nối Wi-Fi, tải Firmware, kiểm tra SHA-256 và tự khởi động lại!';
+                st.textContent = '✅ Đã kích hoạt thành công! Hãy nhìn lên màn hình HUD — máy đang tự nối Wi-Fi, tải Firmware, kiểm tra SHA-256 và tự khởi động lại (~35 giây)!';
             }
         } catch (e) {
             if (st) { st.style.color = '#f87171'; st.textContent = '❌ Không kích hoạt được Cloud OTA: ' + (e.message || e); }
         } finally {
+            this._bleBusy = false;
             if (btn) btn.disabled = false;
+            if (!otaStarted && (this.ble.isConnected || this.isWifiPortal)) {
+                this._startLuxPolling();
+            }
         }
     }
 
