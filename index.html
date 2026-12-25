@@ -3283,7 +3283,7 @@ input[type="range"].range-high {
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
                         <button type="button" onclick="addLutRow()" style="padding:7px 13px; font-size:0.84rem;">+ Thêm mốc</button>
-                        <button type="button" class="secondary" onclick="loadSampleLut()">Tạo mẫu 0–120</button>
+                        <button type="button" id="loadSampleLutBtn" class="secondary" onclick="loadSampleLut()">Tạo mẫu 0–120</button>
                         <button type="button" class="secondary" onclick="sortLutRows()">Sắp xếp ↑</button>
                         <button type="button" class="secondary" onclick="fitFormulaFromLut()">Tính % &amp; ± từ bảng</button>
                         <button type="button" class="secondary" onclick="clearAllLut()">Xóa hết mốc</button>
@@ -3502,8 +3502,13 @@ const CAR_PROFILES = {
     "keywords": "baic beijing x7 1.5t turbo tau trung quoc can tpms acc iacc autohold",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "defaultObdLut": "5:6,11:10,13:15,18:20,22:25,25:30,31:36,36:40,41:45,46:50,51:55,56:60,61:65,66:70,71:75,76:80,81:85,86:90,91:95,96:100,101:105,106:110,111:115,116:120,121:125,126:130,131:135,136:140,141:145,146:150",
     "canProfile": "CANPROF;v=4;car=beijing_x7;probe=4A0;s=4A0:0:75:1,3E0:1:85:1,33F:1:85:1,332:1:85:1,545:2:85:1,328:2:85:1,660:3:140:1,540:3:680:1,6F1:3:1150:1;r=tl:4A0:0:b:0:01,tr:4A0:0:b:0:02,bk:4A0:0:b:0:20,tlp:4A0:0:b:2:40,trp:4A0:0:b:2:20,fr:4A0:0:b:2:10,ff:4A0:0:b:2:08,dm:4A0:0:u8:3:3F:0:0,pos:4A0:0:b:4:03,lb:4A0:0:b:5:01,hb:4A0:0:b:5:02,hz:4A0:0:b:5:04,gr:3E0:0:e:2:01=P|02=R|03=N|04=D|0D=S,gn:3E0:0:e:1:05=1|06=2|07=3|08=4|09=5|0A=6|0B=7|10=6|11=7,drv:3E0:0:e:3:00=0|04=1|40=2,gr:211:0:e:2:01=P|02=R|03=N|04=D|0D=S,epb:328:1:b:2:40,sb:545:1:b:0:08,ahw:545:1:b:1:20,aha:545:1:b:0:04,cc:33F:1:eq:3:F0:30,ccw:33F:1:eq:3:F0:70,ccs:33F:1:u8:0:FF:0:0,ccb:33F:1:u8:2:38:3:0,as:332:1:b3:1:08:3:08:5:08,odo:660:0:u24:2,tpms:540:0:tpms4:0:1:5:-40,rng:6F1:0:bf:3:4:4:3FF,avg:6F1:0:u8:2:FF:0:0,spd:555:1:u16:1",
     "caps": [
+      {
+        "text": "✓ Sẵn 30 mốc LUT tốc độ Beijing X7 chuẩn (5–150 km/h khớp ODO xe)",
+        "on": true
+      },
       {
         "text": "✓ OBD2 Speed · RPM · Turbo 1.5T · Nước · Volt · MIL 0101",
         "on": true
@@ -3553,6 +3558,7 @@ const CAR_PROFILES = {
     "keywords": "geely ex2 e2 xingyuan geome xe dien ev pin soc bms emas5",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "CANPROF;v=1;car=geely_ex2;probe=125;s=125:0:60:1,165:1:70:1,17A:2:160:1,214:3:320:1;r=spd:125:2:bfs:1:2:3:1FFF:9:16,gr:165:2:e:1:01=P|02=R|03=N|04=D,soc10:17A:2:bf:4:5:4:3FF,rng:214:0:bf:0:1:4:FFF",
     "caps": [
       {
@@ -3602,6 +3608,7 @@ const CAR_PROFILES = {
     "keywords": "obd2 pho thong chung moi hang xe xang dau generic standard",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3645,6 +3652,7 @@ const CAR_PROFILES = {
     "keywords": "toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3688,6 +3696,7 @@ const CAR_PROFILES = {
     "keywords": "mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3731,6 +3740,7 @@ const CAR_PROFILES = {
     "keywords": "hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3774,6 +3784,7 @@ const CAR_PROFILES = {
     "keywords": "honda crv cr-v city civic hrv hr-v brv br-v accord turbo",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3817,6 +3828,7 @@ const CAR_PROFILES = {
     "keywords": "ford territory everest ranger raptor ecoboost",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3860,6 +3872,7 @@ const CAR_PROFILES = {
     "keywords": "mitsubishi xpander xforce outlander triton attrage pajero",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3903,6 +3916,7 @@ const CAR_PROFILES = {
     "keywords": "mg zs hs rx5 mg5 g50 saic",
     "supportsBx7Can": false,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3946,6 +3960,7 @@ const CAR_PROFILES = {
     "keywords": "vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd",
     "supportsBx7Can": false,
     "supportsObd": false,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -3989,6 +4004,7 @@ const CAR_PROFILES = {
     "keywords": "custom can mo rong ky thuat tuy chinh dev",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "defaultObdLut": "",
     "canProfile": "",
     "caps": [
       {
@@ -4026,7 +4042,9 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
+        const x7Lut = (typeof CAR_PROFILES !== 'undefined' && CAR_PROFILES.beijing_x7 && CAR_PROFILES.beijing_x7.defaultObdLut)
+            ? CAR_PROFILES.beijing_x7.defaultObdLut : '';
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
     }
 
     static normalizeViText(str) {
@@ -4035,7 +4053,9 @@ class ConfigModel {
 
     static parseLutStr(v) {
         const out = [];
-        (v || '').split(',').forEach(item => {
+        const raw = (v || '').trim();
+        if (!raw || raw.toUpperCase() === 'OFF' || raw.toUpperCase() === 'NONE') return out;
+        raw.split(',').forEach(item => {
             const [ox, cy] = item.split(':');
             if (ox !== undefined && cy !== undefined && ox !== '' && cy !== '') {
                 out.push({ obd: parseInt(ox, 10) || 0, car: parseInt(cy, 10) || 0 });
@@ -4305,6 +4325,7 @@ class CarProfileController {
 
     select(key, applyPreset, tripGridCtrl, calibCtrl, sendStateEl) {
         if (!this.profiles[key]) return;
+        const prevKey = this.getActiveKey();
         const el = document.getElementById('car_profile');
         if (el) el.value = key;
         if (applyPreset) {
@@ -4318,12 +4339,25 @@ class CarProfileController {
                 if (pr.drive_left_mask !== undefined) tripGridCtrl.applyBitmask('.drive-left-bit', pr.drive_left_mask);
                 if (key !== 'vietmap_only') tripGridCtrl.applyBitmask('.trip-bit', pr.trip_mask);
             }
+            let lutStatus = 'giữ nguyên bảng LUT';
             if (calibCtrl) {
-                if (key === 'vietmap_only' && calibCtrl.activeTab !== 'gps') calibCtrl.switchTab('gps');
-                else if (key !== 'vietmap_only' && calibCtrl.activeTab === 'gps') calibCtrl.switchTab('obd');
+                const curStr = ConfigModel.dedupeSortedLut(calibCtrl.state.obd.lut).map(p => `${p.obd}:${p.car}`).join(',');
+                const nextDef = this.profiles[key].defaultObdLut || '';
+                const prevDef = (this.profiles[prevKey] && this.profiles[prevKey].defaultObdLut) || '';
+                if (nextDef && (curStr === '' || curStr === prevDef)) {
+                    const pts = ConfigModel.parseLutStr(nextDef);
+                    calibCtrl.state.obd = { lut: pts, scalePct: 100.0, offsetKmh: 0.0 };
+                    lutStatus = `nạp sẵn ${pts.length} mốc LUT tốc độ chuẩn`;
+                } else if (!nextDef && prevDef && curStr === prevDef) {
+                    calibCtrl.state.obd.lut = [];
+                    lutStatus = 'đã bỏ LUT mặc định của xe trước';
+                }
+                if (key === 'vietmap_only' && calibCtrl.activeTab !== 'gps') calibCtrl.switchTab('gps', false);
+                else if (key !== 'vietmap_only' && calibCtrl.activeTab === 'gps') calibCtrl.switchTab('obd', false);
+                else calibCtrl.switchTab(calibCtrl.activeTab, false);
             }
             if (sendStateEl) {
-                sendStateEl.innerHTML = `Đã nạp cấu hình chuẩn cho ${this.profiles[key].shortName} (giữ nguyên bảng LUT)!`;
+                sendStateEl.innerHTML = `Đã nạp cấu hình chuẩn cho ${this.profiles[key].shortName} (${lutStatus})!`;
                 setTimeout(() => { if (sendStateEl.innerHTML.includes('Đã nạp cấu hình chuẩn')) sendStateEl.innerHTML = ''; }, 3200);
             }
         }
@@ -4337,13 +4371,31 @@ class CarProfileController {
  * CalibLutController — OOP Dual 32-Point OBD2 & GPS Lookup Table Calibration Editor
  */
 class CalibLutController {
-    constructor(onChanged) {
+    constructor(onChanged, getActiveCarProfile = null) {
         this.onChanged = onChanged;
+        this.getActiveCarProfile = getActiveCarProfile;
         this.activeTab = 'obd';
         this.state = {
             obd: { lut: [], scalePct: 100.0, offsetKmh: 0.0 },
             gps: { lut: [], scalePct: 100.0, offsetKmh: 0.0 },
         };
+    }
+
+    _getActiveCarDefaultObdLut() {
+        const car = (typeof this.getActiveCarProfile === 'function') ? this.getActiveCarProfile() : null;
+        const lutStr = (car && car.defaultObdLut) ? car.defaultObdLut : '';
+        if (!lutStr) return null;
+        const pts = ConfigModel.parseLutStr(lutStr);
+        return pts.length >= 2 ? { car, pts } : null;
+    }
+
+    refreshSampleButtonLabel() {
+        const btn = document.getElementById('loadSampleLutBtn');
+        if (!btn) return;
+        const def = (this.activeTab === 'obd') ? this._getActiveCarDefaultObdLut() : null;
+        btn.textContent = def
+            ? `⚡ Nạp chuẩn ${def.car.shortName} (${def.pts.length} mốc)`
+            : 'Tạo mẫu 0–120';
     }
 
     current() {
@@ -4371,6 +4423,7 @@ class CalibLutController {
         document.getElementById('scaleLabel').textContent = `Hệ số nhân tốc độ ${tag} (%)`;
         document.getElementById('active_scale_pct').value = this.current().scalePct.toFixed(1);
         document.getElementById('active_offset_kmh').value = this.current().offsetKmh.toFixed(1);
+        this.refreshSampleButtonLabel();
         this.renderTable();
         if (triggerUpdate && this.onChanged) this.onChanged();
     }
@@ -4428,10 +4481,17 @@ class CalibLutController {
     }
 
     loadSample() {
-        this.current().lut = [
-            { obd: 0, car: 0 }, { obd: 20, car: 22 }, { obd: 45, car: 50 },
-            { obd: 55, car: 60 }, { obd: 74, car: 80 }, { obd: 93, car: 100 }, { obd: 112, car: 120 },
-        ];
+        const def = (this.activeTab === 'obd') ? this._getActiveCarDefaultObdLut() : null;
+        if (def) {
+            this.state.obd = { lut: def.pts, scalePct: 100.0, offsetKmh: 0.0 };
+            document.getElementById('active_scale_pct').value = '100.0';
+            document.getElementById('active_offset_kmh').value = '0.0';
+        } else {
+            this.current().lut = [
+                { obd: 0, car: 0 }, { obd: 20, car: 22 }, { obd: 45, car: 50 },
+                { obd: 55, car: 60 }, { obd: 74, car: 80 }, { obd: 93, car: 100 }, { obd: 112, car: 120 },
+            ];
+        }
         this.renderTable();
         if (this.onChanged) this.onChanged();
     }
@@ -7665,7 +7725,10 @@ class CyberHudApp {
                 if (k === 'geely_ex2' && this.hudPreview) this.hudPreview.setScenario('clean');
             }
         );
-        this.calibCtrl = new CalibLutController(() => this.updateConfig());
+        this.calibCtrl = new CalibLutController(
+            () => this.updateConfig(),
+            () => this.carCtrl.getActiveProfile()
+        );
         this.topSlotCtrl = new TopSlotEditor(() => {
             const clkEl = document.getElementById('show_clock');
             if (clkEl) clkEl.value = this.topSlotCtrl.hasClockVisible() ? '1' : '0';
@@ -8350,6 +8413,7 @@ class CyberHudApp {
 
     updateConfig() {
         const m = this.calibCtrl.getSerializedMetrics();
+        this.calibCtrl.refreshSampleButtonLabel();
         this.calibCtrl.renderPreview(m);
 
         const curve = this._readAutoBrightCurve();
@@ -8384,6 +8448,10 @@ class CyberHudApp {
         const val = (id) => document.getElementById(id).value;
         const valInt = (id, fb) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? fb : n; };
 
+        const hasDefaultObdLut = !!(carObj && carObj.defaultObdLut);
+        const obdLutStr = m.sortedObd.length > 0
+            ? m.sortedObd.map(p => `${p.obd}:${p.car}`).join(',')
+            : (hasDefaultObdLut ? 'OFF' : '');
         const str = 'BKHN'
             + ';car_profile=' + carProfile
             + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
@@ -8415,7 +8483,7 @@ class CyberHudApp {
             + ';obd_speed_offset=' + m.obdOffsetTenths
             + ';speed_source=' + val('speed_source')
             + ';speed_response=' + respVal
-            + ';obd_lut=' + m.sortedObd.map(p => `${p.obd}:${p.car}`).join(',')
+            + ';obd_lut=' + obdLutStr
             + ';gps_speed_scale=' + m.gpsScalePermille
             + ';gps_speed_offset=' + m.gpsOffsetTenths
             + ';gps_lut=' + m.sortedGps.map(p => `${p.obd}:${p.car}`).join(',')
