@@ -5808,20 +5808,81 @@ class WifiOtaClient {
  * verifies ESP32 magic (0xE9) + SHA-256 in browser, and triggers native file save on phone/PC.
  */
 class PrivateOtaClient {
-    static BASE_URL = 'https://raw.githubusercontent.com/PhuongDuyHoang/cyberhud/ota-releases';
+    static RAW_BASE_URL     = 'https://raw.githubusercontent.com/PhuongDuyHoang/cyberhud/ota-releases';
+    static JSDELIVR_BASE    = 'https://cdn.jsdelivr.net/gh/PhuongDuyHoang/cyberhud@ota-releases';
+    static GH_COMMIT_API    = 'https://api.github.com/repos/PhuongDuyHoang/cyberhud/commits/ota-releases';
 
     constructor() {
-        this.manifest = null;
-        this.busy     = false;
+        this.manifest      = null;
+        this.activeBaseUrl = PrivateOtaClient.RAW_BASE_URL;
+        this.busy          = false;
+    }
+
+    async _fetchWithTimeout(url, timeoutMs = 8000) {
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+            return await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async _resolveExactJsDelivrBase() {
+        try {
+            const res = await this._fetchWithTimeout(`${PrivateOtaClient.GH_COMMIT_API}?t=${Date.now()}`, 5000);
+            if (res.ok) {
+                const j = await res.json();
+                if (j && typeof j.sha === 'string' && /^[0-9a-f]{7,40}$/i.test(j.sha)) {
+                    return `https://cdn.jsdelivr.net/gh/PhuongDuyHoang/cyberhud@${j.sha}`;
+                }
+            }
+        } catch (_) {}
+        return PrivateOtaClient.JSDELIVR_BASE;
     }
 
     async fetchManifest() {
-        const url = `${PrivateOtaClient.BASE_URL}/manifest.json?t=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Chưa tải được danh sách bản cập nhật (HTTP ' + res.status + ')');
-        const manifest = await res.json();
-        this.manifest = manifest;
-        return manifest;
+        const ts = Date.now();
+        let lastErr = '';
+        // 1) Try GitHub Raw first (0s cache when Fastly edge is healthy)
+        try {
+            const res = await this._fetchWithTimeout(`${PrivateOtaClient.RAW_BASE_URL}/manifest.json?t=${ts}`, 6500);
+            if (res.ok) {
+                const manifest = await res.json();
+                if (manifest && manifest.boards) {
+                    this.manifest = manifest;
+                    this.activeBaseUrl = PrivateOtaClient.RAW_BASE_URL;
+                    return manifest;
+                }
+            } else {
+                lastErr = `GitHub Raw HTTP ${res.status}`;
+            }
+        } catch (e) {
+            lastErr = e.message || 'GitHub Raw timeout';
+        }
+
+        // 2) Auto-failover to jsDelivr CDN pinned to exact latest commit SHA (immune to GitHub Raw 503 & branch cache!)
+        const cdnBase = await this._resolveExactJsDelivrBase();
+        const cdnUrls = [cdnBase];
+        if (cdnBase !== PrivateOtaClient.JSDELIVR_BASE) cdnUrls.push(PrivateOtaClient.JSDELIVR_BASE);
+        for (const base of cdnUrls) {
+            try {
+                const res = await this._fetchWithTimeout(`${base}/manifest.json?t=${ts}`, 8000);
+                if (res.ok) {
+                    const manifest = await res.json();
+                    if (manifest && manifest.boards) {
+                        this.manifest = manifest;
+                        this.activeBaseUrl = base;
+                        return manifest;
+                    }
+                } else {
+                    lastErr = `CDN HTTP ${res.status}`;
+                }
+            } catch (e) {
+                lastErr = e.message || 'CDN error';
+            }
+        }
+        throw new Error('Chưa tải được danh sách bản cập nhật (' + (lastErr || 'Mất mạng') + ')');
     }
 
     async downloadBoardBinary(boardId, { onProgress } = {}) {
@@ -5832,9 +5893,19 @@ class PrivateOtaClient {
 
         this.busy = true;
         try {
-            const url = `${PrivateOtaClient.BASE_URL}/${encodeURIComponent(b.file)}?t=${Date.now()}`;
-            const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) throw new Error('Lỗi tải firmware (HTTP ' + res.status + ')');
+            const bases = [this.activeBaseUrl, PrivateOtaClient.RAW_BASE_URL, PrivateOtaClient.JSDELIVR_BASE]
+                .filter((v, i, a) => v && a.indexOf(v) === i);
+            let res = null;
+            let lastStatus = 0;
+            for (const base of bases) {
+                try {
+                    const url = `${base}/${encodeURIComponent(b.file)}?t=${Date.now()}`;
+                    const r = await fetch(url, { cache: 'no-store' });
+                    if (r.ok) { res = r; this.activeBaseUrl = base; break; }
+                    lastStatus = r.status;
+                } catch (_) {}
+            }
+            if (!res) throw new Error('Lỗi tải firmware (HTTP ' + (lastStatus || 'Network') + ')');
 
             const total = b.size || Number(res.headers.get('content-length')) || 0;
             let bytes;
@@ -6454,6 +6525,9 @@ class CyberHudApp {
         this.connectButton.style.display = 'none';
         this.parseAndApply(this.defaultConfig);
         this._refreshOtaStatusBanner();
+        if (!this.privateOta.manifest) {
+            this.checkPrivateOta().catch(() => {});
+        }
         await this.ble.loadConfig(
             (cfgStr) => {
                 this.parseAndApply(cfgStr);
