@@ -7582,14 +7582,11 @@ class CyberHudApp {
         const pass = document.getElementById('cloudWifiPass')?.value || '';
         const st   = document.getElementById('cloudOtaLiveStatus');
         if (!ssid) { alert('Vui lòng nhập hoặc chọn Tên Wi-Fi (SSID) trước!'); return; }
-        if (targetBoard === 'BAR_399_S3') {
-            alert('🚧 Firmware cho Màn Dài Bar 3.99" IPS QSPI (960×400) đang hoàn thiện phần cứng!\nHãy chọn đúng bo mạch 4:3 hiện tại nếu bạn đang cập nhật HUD 2.0" / 2.4" / 2.8".');
-            return;
-        }
         if (!this.isWifiPortal && !this.ble.isConnected) {
             alert('Hãy bấm "Kết nối BLE" với HUD trước (hoặc mở http://192.168.4.1)!');
             return;
         }
+        this._bleBusy = true;
         try {
             if (st) { st.style.color = '#38bdf8'; st.textContent = `Đang lưu Wi-Fi "${ssid}" vào bộ nhớ HUD...`; }
             if (this.isWifiPortal) {
@@ -7597,24 +7594,36 @@ class CyberHudApp {
                 this._renderSavedWifiPills();
             } else {
                 await this.ble.saveWifiCred(ssid, pass);
+                // Optimistically show saved pill right away while waiting for HUD's SYSINFO echo
+                if (!this.savedWifiList.includes(ssid)) {
+                    this.savedWifiList = [ssid, ...this.savedWifiList].slice(0, 3);
+                    this._renderSavedWifiPills();
+                }
             }
             if (st) { st.style.color = '#4ade80'; st.textContent = `✅ Đã lưu Wi-Fi "${ssid}" vào HUD! Lần sau chỉ việc bấm Cập nhật luôn.`; }
         } catch (e) {
             if (st) { st.style.color = '#f87171'; st.textContent = '❌ Lỗi lưu Wi-Fi: ' + (e.message || e); }
+        } finally {
+            this._bleBusy = false;
         }
     }
 
     async deleteCloudWifi(ssid) {
         if (!confirm(`Quên mạng Wi-Fi "${ssid}" khỏi HUD?`)) return;
+        this._bleBusy = true;
         try {
             if (this.isWifiPortal) {
                 this.savedWifiList = await this.wifi.deleteWifiCred(ssid);
                 this._renderSavedWifiPills();
             } else if (this.ble.isConnected) {
                 await this.ble.deleteWifiCred(ssid);
+                this.savedWifiList = this.savedWifiList.filter(x => x !== ssid);
+                this._renderSavedWifiPills();
             }
         } catch (e) {
             alert('Lỗi xóa Wi-Fi: ' + (e.message || e));
+        } finally {
+            this._bleBusy = false;
         }
     }
 
