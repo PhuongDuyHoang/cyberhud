@@ -1560,6 +1560,94 @@ select.cselect-native { display: none !important; }
     pointer-events: none;
 }
 
+/* Live HUD Driving Preview Stage on Tab 1 + Portrait Top/Bottom Zone Swap */
+.hud-live-preview-card.is-pinned {
+    position: sticky;
+    top: 66px;
+    z-index: 165;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+    border-color: rgba(56, 189, 248, 0.45);
+}
+.hud-live-preview-card.is-pinned .hud-prev-stage {
+    padding: 10px 12px;
+    gap: 7px;
+}
+.hud-live-preview-card.is-pinned #hudPreviewCanvas {
+    width: min(260px, calc(100vw - 110px));
+}
+.hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-port {
+    width: min(176px, calc(100vw - 140px));
+}
+.hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-bar-land {
+    width: min(390px, calc(100vw - 96px));
+}
+.hud-live-preview-card.is-pinned #hudPreviewCanvas.hud-prev-bar-port {
+    width: min(132px, calc(100vw - 160px));
+}
+.hud-prev-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.14), rgba(5, 9, 18, 0.96) 72%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+}
+#hudPreviewCanvas {
+    display: block;
+    width: min(352px, calc(100vw - 96px));
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    background: #000;
+}
+#hudPreviewCanvas.hud-prev-port {
+    width: min(232px, calc(100vw - 116px));
+    aspect-ratio: 3 / 4;
+}
+#hudPreviewCanvas.hud-prev-bar-land {
+    width: min(490px, calc(100vw - 88px));
+    aspect-ratio: 12 / 5;
+}
+#hudPreviewCanvas.hud-prev-bar-port {
+    width: min(172px, calc(100vw - 140px));
+    aspect-ratio: 5 / 12;
+}
+.hud-prev-scen-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+.port-pos-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 13px;
+    margin-bottom: 13px;
+    border-radius: 12px;
+    background: rgba(14, 165, 233, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.port-pos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 640px) {
+    .port-pos-grid { grid-template-columns: 1fr; }
+}
+.port-pos-grid .seg-btn {
+    padding: 9px 12px;
+    text-align: center;
+}
+.chip-preset-btn.active {
+    background: rgba(14, 165, 233, 0.24);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+}
+
 /* Live 60fps Boot Animation Simulator */
 .boot-sim-stage {
     display: flex;
@@ -2382,6 +2470,7 @@ input[type="range"].range-high {
         <input type="hidden" id="show_clock" value="1">
         <input type="hidden" id="boot_anim_mode" value="1">
         <input type="hidden" id="backlight_mode" value="0">
+        <input type="hidden" id="portrait_speed_pos" value="0">
 
         <!-- ====================================================================== -->
         <!-- TAB 1: GIAO DIỆN HUD (NGANG / DỌC • BỐ CỤC • STATUS BAR • EV / OBD)    -->
@@ -2457,9 +2546,41 @@ input[type="range"].range-high {
                 <div id="orientSummaryPill" class="orient-summary-pill">Đang chọn: Màn 4:3 · COB 12V · Màn Ngang · Nhìn trực tiếp · Chiều 2 (display_rotation = 3)</div>
             </div>
 
+            <!-- Live HUD Driving Preview Stage (1:1 real-time mirror of active config!) -->
+            <div class="card hud-live-preview-card" id="hudLivePreviewCard">
+                <div class="card-hdr-row" style="margin-bottom:12px;">
+                    <h2 style="margin:0; border:none; padding:0;">👁️ Mô Phỏng Trực Tiếp Màn Hình HUD (Theo Cấu Hình Hiện Tại)</h2>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" id="hudPrevMirrorBtn" class="secondary chip-preset-btn" onclick="toggleHudPreviewMirror()">🪞 Xem lật gương</button>
+                        <button type="button" id="hudPrevPinBtn" class="secondary chip-preset-btn" onclick="toggleHudPreviewPin()">📌 Ghim khi cuộn</button>
+                    </div>
+                </div>
+                <div class="hud-prev-stage">
+                    <div class="boot-sim-bezel">
+                        <canvas id="hudPreviewCanvas" width="320" height="240"></canvas>
+                    </div>
+                    <div id="hudPrevMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Kiểu 6 • RPM</div>
+                    <div class="hud-prev-scen-row">
+                        <button type="button" class="seg-btn hud-prev-scen-btn active" data-scen="alert" onclick="setHudPreviewScenario('alert')">🚗 Có cảnh báo</button>
+                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="cruise" onclick="setHudPreviewScenario('cruise')">⚡ Cruise Control</button>
+                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="overspeed" onclick="setHudPreviewScenario('overspeed')">🚨 Quá tốc độ</button>
+                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="clean" onclick="setHudPreviewScenario('clean')">🛣️ Đường thoáng</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Card 1B: Bố cục 4 kiểu OEM tối ưu theo hướng + Chữ số & Màu sắc -->
             <div class="card">
                 <h2 id="layoutCardTitle">2. Bố cục Hiển thị &amp; Kiểu Chữ Số</h2>
+
+                <!-- Portrait-only vertical zone swap (Speed Top vs Speed Bottom / Alerts Top!) -->
+                <div id="portraitPosWrap" class="port-pos-wrap" style="display:none;">
+                    <span class="seg-lbl">Bố trí trên / dưới (Màn Dọc):</span>
+                    <div class="port-pos-grid">
+                        <button type="button" class="seg-btn active" id="portPosTopBtn" onclick="setPortraitSpeedPos(0)">⬆️ Tốc độ ở TRÊN · Cảnh báo &amp; Biển ở dưới</button>
+                        <button type="button" class="seg-btn" id="portPosBotBtn" onclick="setPortraitSpeedPos(1)">⬇️ Cảnh báo &amp; Biển lên TRÊN · Tốc độ xuống DƯỚI</button>
+                    </div>
+                </div>
                 <div class="layout-card-grid" id="oemLayoutCards">
                     <button type="button" class="layout-card active" data-scr="6" onclick="selectHudScreen(6)">
                         <div class="lc-num">Kiểu 6 ★</div>
@@ -3689,7 +3810,7 @@ class ConfigModel {
 
     static getDefaultConfigString(isSimMode) {
         const scr = isSimMode ? '6' : '6';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1`;
     }
 
     static normalizeViText(str) {
@@ -4979,6 +5100,666 @@ class TripGridController {
     }
 }
 
+// === Module: HudPreviewController.js ===
+/**
+ * HudPreviewController — Live 1:1 Hardware-Accurate HTML5 Canvas Preview for Tab 1 (Giao diện)
+ * Reflects ALL live settings instantaneously:
+ *   - Screen Type & Orientation: 4:3 Land (320x240), 4:3 Port (240x320), Bar 3.99" Land (480x200), Bar 3.99" Port (200x480)
+ *   - Portrait Zone Order: portrait_speed_pos = 0 (Speed Top / Alerts Bottom) vs 1 (Alerts & Sign Top / Speed Bottom)
+ *   - Screens 6..9 (OEM) + 0..5 (Legacy), Font Size (1..4), Font Weight (300..700), Speed Color Mode, HUD Theme (0..2)
+ *   - Live Top Status Bar slots from TopSlotEditor (Landscape top_slots & Portrait top_slots_p)
+ *   - EV / Hide RPM (rpm_bar_enable), Bottom RPM/Turbo toggles, Driving OBD Vitals (drive_left_mask)
+ *   - Interactive driving scenarios (Camera Alert, Cruise Control, Overspeed, Clean Road) + Optional Mirror Flip
+ */
+class HudPreviewController {
+    static SCENARIOS = {
+        alert:     { speed: 68, limit: 80, nextLimit: 60, distM: 250, alert: 'Camera phạt nguội', road: 'Đ. Võ Nguyên Giáp', cc: 0, ccSet: 0,  rpm: 2350, boost: 0.42 },
+        cruise:    { speed: 78, limit: 80, nextLimit: 0,  distM: 0,   alert: '',                  road: 'Cao tốc Hà Nội - HP', cc: 1, ccSet: 80, rpm: 1950, boost: 0.18 },
+        overspeed: { speed: 88, limit: 60, nextLimit: 60, distM: 120, alert: 'Quá tốc độ giới hạn', road: 'Đại lộ Thăng Long', cc: 0, ccSet: 0,  rpm: 3850, boost: 0.96 },
+        clean:     { speed: 52, limit: 0,  nextLimit: 0,  distM: 0,   alert: '',                  road: 'Phố Tràng Tiền',    cc: 0, ccSet: 0,  rpm: 1550, boost: -0.22 },
+    };
+
+    constructor(getStateFn) {
+        this.getState = getStateFn;
+        this.scenario = 'alert';
+        this.mirrorPreview = false;
+        this.pinned = false;
+    }
+
+    setScenario(sc) {
+        if (!HudPreviewController.SCENARIOS[sc]) return;
+        this.scenario = sc;
+        document.querySelectorAll('.hud-prev-scen-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.scen === sc);
+        });
+        this.render();
+    }
+
+    toggleMirrorPreview() {
+        this.mirrorPreview = !this.mirrorPreview;
+        const btn = document.getElementById('hudPrevMirrorBtn');
+        if (btn) {
+            btn.classList.toggle('active', this.mirrorPreview);
+            btn.textContent = this.mirrorPreview ? '🪞 Lật gương: BẬT' : '🪞 Xem lật gương';
+        }
+        this.render();
+    }
+
+    togglePin() {
+        this.pinned = !this.pinned;
+        const card = document.getElementById('hudLivePreviewCard');
+        const btn  = document.getElementById('hudPrevPinBtn');
+        if (card) card.classList.toggle('is-pinned', this.pinned);
+        if (btn) {
+            btn.classList.toggle('active', this.pinned);
+            btn.textContent = this.pinned ? '📌 Đang ghim' : '📌 Ghim khi cuộn';
+        }
+    }
+
+    _palette(theme) {
+        if (theme === 1) return { accent: '#f8fafc', muted: '#94a3b8', red: '#ff2424', unlit: '#1a2230', unlitRed: '#331215', green: '#00e85b' };
+        if (theme === 2) return { accent: '#fbbf24', muted: '#d4a359', red: '#ff2424', unlit: '#241b12', unlitRed: '#361412', green: '#00e85b' };
+        return { accent: '#38bdf8', muted: '#94a3b8', red: '#ff2424', unlit: '#141d2b', unlitRed: '#331215', green: '#00e85b' };
+    }
+
+    _sampleRpmCss(u, theme) {
+        if (u >= 0.83) return '#ff2222';
+        if (u >= 0.68) {
+            const t = (u - 0.68) / 0.15;
+            return `rgb(255,${Math.round(196 + (86 - 196) * t)},${Math.round(28 + (20 - 28) * t)})`;
+        }
+        const t = u / 0.68;
+        if (theme === 1) return `rgb(${Math.round(165 + 90 * t)},${Math.round(205 + 50 * t)},255)`;
+        if (theme === 2) return `rgb(${Math.round(220 + 35 * t)},${Math.round(135 + 70 * t)},${Math.round(20 + 25 * t)})`;
+        if (t < 0.55) { const k = t / 0.55; return `rgb(${Math.round(22 * (1 - k))},${Math.round(132 + 86 * k)},255)`; }
+        const k = (t - 0.55) / 0.45;
+        return `rgb(${Math.round(36 * k)},${Math.round(218 + 24 * k)},${Math.round(255 - 123 * k)})`;
+    }
+
+    _speedPx(sizeLevel, boxH) {
+        const ratios = { 1: 0.72, 2: 0.86, 3: 0.96, 4: 1.06 };
+        return Math.round(boxH * (ratios[sizeLevel] || 0.86));
+    }
+
+    _drawSpeedDigits(ctx, speedVal, sizeLevel, weight, cx, cy, boxH, color) {
+        const px = this._speedPx(sizeLevel, boxH);
+        const w = (weight <= 300) ? 300 : ((weight <= 400) ? 400 : ((weight <= 500) ? 600 : 700));
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.font = `${w} ${px}px "Bahnschrift","Segoe UI",sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(speedVal), cx, cy + px * 0.03);
+        ctx.restore();
+    }
+
+    _drawSpeedSign(ctx, cx, cy, r, limitVal) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = Math.max(3, r * 0.16);
+        ctx.strokeStyle = '#ff1c1c';
+        ctx.stroke();
+        ctx.fillStyle = '#09090b';
+        const txt = limitVal > 0 ? String(limitVal) : '--';
+        ctx.font = `700 ${Math.round(r * (txt.length >= 3 ? 0.76 : 0.96))}px "Bahnschrift","Arial",sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, cx, cy + 1);
+        ctx.restore();
+    }
+
+    _drawCruiseRow(ctx, cx, cy, sc, pal, overSpeed) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (sc.cc > 0 && sc.ccSet > 0) {
+            const col = overSpeed ? pal.red : pal.green;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(cx - 34, cy - 8, 68, 16, 8);
+            ctx.stroke();
+            ctx.fillStyle = col;
+            ctx.font = '700 10.5px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText(`CC ${sc.ccSet}`, cx, cy + 0.5);
+        } else {
+            ctx.fillStyle = pal.muted;
+            ctx.font = '500 11px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText('km/h', cx, cy);
+        }
+        ctx.restore();
+    }
+
+    _drawOverspeedGlow(ctx, cx, y, halfW) {
+        const g = ctx.createLinearGradient(cx - halfW, y, cx + halfW, y);
+        g.addColorStop(0, 'rgba(255,36,36,0)');
+        g.addColorStop(0.5, 'rgba(255,36,36,0.95)');
+        g.addColorStop(1, 'rgba(255,36,36,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - halfW, y, halfW * 2, 2.5);
+    }
+
+    _drawMbuxArcs(ctx, cx, cy, r, speedVal, boostBar, overSpeed, theme, pal) {
+        const aMin = 46 * Math.PI / 180;
+        const aMax = 134 * Math.PI / 180;
+        const spdFrac = Math.max(0, Math.min(1, speedVal / 160));
+        const bstFrac = Math.max(0, Math.min(1, (boostBar + 0.5) / 1.8));
+        const drawSide = (isRight, frac, col) => {
+            ctx.save();
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            const start = isRight ? (Math.PI / 2 - aMax) : (Math.PI / 2 + aMin);
+            const end   = isRight ? (Math.PI / 2 - aMin) : (Math.PI / 2 + aMax);
+            ctx.strokeStyle = pal.unlit;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, start, end);
+            ctx.stroke();
+            if (frac > 0.02) {
+                ctx.strokeStyle = col;
+                ctx.beginPath();
+                if (isRight) {
+                    const aCur = aMin + frac * (aMax - aMin);
+                    ctx.arc(cx, cy, r, Math.PI / 2 - aCur, Math.PI / 2 - aMin);
+                } else {
+                    const aCur = aMin + frac * (aMax - aMin);
+                    ctx.arc(cx, cy, r, Math.PI / 2 + aMin, Math.PI / 2 + aCur);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        };
+        drawSide(false, spdFrac, overSpeed ? pal.red : pal.accent);
+        drawSide(true,  bstFrac, (boostBar > 0.7) ? '#f97316' : (theme === 2 ? '#fbbf24' : '#22c55e'));
+    }
+
+    _drawTopBar(ctx, W, st, pal) {
+        const cy = 17;
+        const showTurn = (st.bx7UiMask & 2) !== 0;
+        if (showTurn) {
+            ctx.fillStyle = '#00e85b';
+            ctx.beginPath(); ctx.moveTo(4, cy); ctx.lineTo(14, cy - 7); ctx.lineTo(14, cy - 2.5); ctx.lineTo(23, cy - 2.5); ctx.lineTo(23, cy + 2.5); ctx.lineTo(14, cy + 2.5); ctx.lineTo(14, cy + 7); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(W - 4, cy); ctx.lineTo(W - 14, cy - 7); ctx.lineTo(W - 14, cy - 2.5); ctx.lineTo(W - 23, cy - 2.5); ctx.lineTo(W - 23, cy + 2.5); ctx.lineTo(W - 14, cy + 2.5); ctx.lineTo(W - 14, cy + 7); ctx.fill();
+        }
+
+        const drawCode = (code, cx) => {
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (code === 'C') {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 15px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.fillText('10:38', cx, cy + 0.5);
+            } else if (code === 'G') {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 15px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.fillText('D3', cx, cy + 0.5);
+            } else if (code === 'M') {
+                ctx.fillStyle = '#ff2222';
+                ctx.beginPath(); ctx.roundRect(cx - 10, cy - 9, 20, 18, 4.5); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 12px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.fillText('S', cx, cy + 0.5);
+            } else if (code === 'A' || code === 'P') {
+                const col = (code === 'A') ? '#00e85b' : '#ff2a2a';
+                ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = col; ctx.font = '800 10.5px sans-serif';
+                ctx.fillText(code, cx, cy + 0.5);
+            } else if (code === 'H' || code === 'F' || code === 'R') {
+                const col = (code === 'H') ? '#00e85b' : ((code === 'F') ? '#ffe600' : '#ff9900');
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(cx + 2, cy, 6.5, -Math.PI / 2, Math.PI / 2); ctx.fill();
+                ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+                for (let b = -1; b <= 1; b++) {
+                    const ry = cy + b * 4.2;
+                    ctx.beginPath(); ctx.moveTo(cx - 1, ry - 0.6); ctx.lineTo(cx - 8.5, ry + 2.2); ctx.stroke();
+                }
+            } else if (code === 'D' || code === 'S' || code === 'T' || code === 'E') {
+                const col = (code === 'D' || code === 'S') ? '#ff2a2a' : '#ffd600';
+                ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(cx - 8, cy - 7, 16, 14, 3); ctx.stroke();
+                ctx.fillStyle = col; ctx.font = '800 9.5px sans-serif';
+                ctx.fillText(code, cx, cy + 0.5);
+            }
+            ctx.restore();
+        };
+
+        const slots = st.topBarSlots || [];
+        if (st.isPortrait) {
+            const cnt = Math.max(3, Math.min(5, st.portraitSlotCount || 5));
+            const avail = W - 56;
+            const step = avail / cnt;
+            for (let i = 0; i < cnt; i++) {
+                const arr = slots[i] || [];
+                if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * step);
+            }
+        } else {
+            const lc = st.leftSlotCount || 3;
+            const rc = st.rightSlotCount || 3;
+            const cxMid = W / 2;
+            const centerArr = slots[3] || [];
+            if (centerArr.length > 0) drawCode(centerArr[0], cxMid);
+            const leftSpan = (cxMid - 34) - 28;
+            for (let i = 0; i < lc; i++) {
+                const arr = slots[i] || [];
+                if (arr.length > 0) drawCode(arr[0], 28 + (i + 0.5) * (leftSpan / lc));
+            }
+            const rightStart = cxMid + 34;
+            const rightSpan = (W - 28) - rightStart;
+            for (let i = 0; i < rc; i++) {
+                const arr = slots[4 + i] || [];
+                if (arr.length > 0) drawCode(arr[0], rightStart + (i + 0.5) * (rightSpan / rc));
+            }
+        }
+        ctx.fillStyle = 'rgba(148,163,184,0.16)';
+        ctx.fillRect(10, 33, W - 20, 1);
+    }
+
+    _getObdVitals(mask, maxRows, pal) {
+        const defs = [
+            { bit: 1,  txt: '89°C',     col: '#22c55e', lbl: 'NƯỚC' },
+            { bit: 2,  txt: '14.1V',    col: '#facc15', lbl: 'ẮC QUY' },
+            { bit: 4,  txt: '420 km',   col: '#38bdf8', lbl: 'CÒN ĐI' },
+            { bit: 8,  txt: '3.8 L',    col: '#60a5fa', lbl: 'ĐÃ DÙNG' },
+            { bit: 16, txt: '6.8L/100', col: '#4ade80', lbl: 'TIÊU HAO' },
+            { bit: 32, txt: '42.5 km',  col: pal.accent, lbl: 'QUÃNG ĐG' },
+            { bit: 64, txt: '68%',      col: '#38bdf8', lbl: 'BÌNH XĂNG' },
+        ];
+        return defs.filter(d => (mask & d.bit) !== 0).slice(0, maxRows);
+    }
+
+    _drawRpmStrip(ctx, x0, y0, w, h, segs, rpm, theme, pal) {
+        const frac = Math.max(0, Math.min(1, rpm / 6500));
+        const lit = Math.round(frac * segs);
+        const redStart = Math.floor((segs * 5) / 6);
+        const pitch = w / segs;
+        const bw = pitch * 0.64;
+        for (let i = 0; i < segs; i++) {
+            const isRed = i >= redStart;
+            const bh = isRed ? (h - 1) : (h * 0.52 + (i / Math.max(1, redStart)) * (h * 0.42));
+            const yt = y0 + h - bh;
+            const xb = x0 + i * pitch;
+            const sl = bh * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(xb + sl, yt);
+            ctx.lineTo(xb + sl + bw, yt);
+            ctx.lineTo(xb + bw, y0 + h);
+            ctx.lineTo(xb, y0 + h);
+            ctx.closePath();
+            ctx.fillStyle = (i < lit) ? this._sampleRpmCss(i / Math.max(1, segs - 1), theme) : (isRed ? pal.unlitRed : pal.unlit);
+            ctx.fill();
+        }
+    }
+
+    _drawRpmFooterText(ctx, W, y, st, sc, pal) {
+        const showRpmTxt   = (st.bx7UiMask & 8192) !== 0;
+        const showTurboTxt = (st.bx7UiMask & 16384) !== 0;
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        if (showRpmTxt && !showTurboTxt) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 14px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText(`${sc.rpm} `, W / 2 - 12, y);
+            ctx.fillStyle = pal.accent;
+            ctx.font = '600 10px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText('RPM', W / 2 + 18, y + 1);
+        } else if (showRpmTxt && showTurboTxt) {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = pal.accent;
+            ctx.font = '600 11px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText(`T ${sc.boost >= 0 ? '+' : ''}${sc.boost.toFixed(2)}b`, 10, y);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 13px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText(`${sc.rpm} RPM`, W - 10, y);
+        } else if (!showRpmTxt && showTurboTxt) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = pal.accent;
+            ctx.font = '700 13px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.fillText(`TURBO ${sc.boost >= 0 ? '+' : ''}${sc.boost.toFixed(2)} bar`, W / 2, y);
+        }
+        ctx.restore();
+    }
+
+    render() {
+        const canvas = document.getElementById('hudPreviewCanvas');
+        if (!canvas) return;
+        const st = this.getState();
+        const sc = HudPreviewController.SCENARIOS[this.scenario] || HudPreviewController.SCENARIOS.alert;
+        const pal = this._palette(st.theme);
+
+        const isBar  = (st.screenFamily === 'bar');
+        const isPort = st.isPortrait;
+        const W = isBar ? (isPort ? 200 : 480) : (isPort ? 240 : 320);
+        const H = isBar ? (isPort ? 480 : 200) : (isPort ? 320 : 240);
+        if (canvas.width !== W || canvas.height !== H) {
+            canvas.width = W;
+            canvas.height = H;
+        }
+        canvas.classList.toggle('hud-prev-port', !isBar && isPort);
+        canvas.classList.toggle('hud-prev-bar-land', isBar && !isPort);
+        canvas.classList.toggle('hud-prev-bar-port', isBar && isPort);
+
+        const metaEl = document.getElementById('hudPrevMeta');
+        if (metaEl) {
+            const dimTxt = isBar
+                ? (isPort ? '▮ Màn Dài Dọc 400×960' : '▬ Màn Dài Ngang 960×400 (2.4:1)')
+                : (isPort ? '📱 Màn Dọc 240×320' : '🖥️ Màn Ngang 320×240');
+            const posTxt = isPort ? (st.portraitSpeedPos ? ' • ⬆️ Cảnh báo trên / Tốc độ dưới' : ' • ⬆️ Tốc độ trên / Cảnh báo dưới') : '';
+            metaEl.textContent = `${dimTxt} • Kiểu ${st.screen}${posTxt} • ${st.showRpm ? 'RPM' : '⚡ Xe điện EV'}`;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+        if (this.mirrorPreview) {
+            ctx.translate(0, H);
+            ctx.scale(1, -1);
+        }
+
+        const overSpeed = sc.limit > 0 && sc.speed > sc.limit;
+        const spdCol = overSpeed ? pal.red : ((st.speedColorMode === 2 && sc.cc > 0) ? pal.green : '#ffffff');
+        const showTop = (st.screen >= 6) || (st.screen < 3 || st.screen === 5) || ((st.bx7UiMask & 16) !== 0);
+        if (showTop) this._drawTopBar(ctx, W, st, pal);
+
+        if (st.screen < 6) {
+            this._renderLegacy(ctx, W, H, st, sc, pal, spdCol);
+            ctx.restore();
+            return;
+        }
+
+        if (isPort) {
+            this._renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed);
+        } else {
+            this._renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed);
+        }
+        ctx.restore();
+    }
+
+    _renderPortraitOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed) {
+        const cx = W / 2;
+        const isSport = (st.screen === 9);
+        const isMbux  = (st.screen === 7);
+        const isMega  = (st.screen === 8);
+        const showRpm = st.showRpm;
+        const speedAtBottom = (st.portraitSpeedPos === 1);
+        const yScale = isBar ? (H / 320) : 1;
+        const S = (v) => Math.round(v * yScale);
+
+        // 1) Screen 9 Top Angled RPM
+        if (isSport && showRpm) {
+            this._drawRpmStrip(ctx, 8, S(37), W - 16, S(14), 20, sc.rpm, st.theme, pal);
+        }
+
+        // Exact 1:1 Y coordinates matching firmware/src/ui/OemHudRenderer.h!
+        let cruiseCy, spdY, spdH, mbuxArcCy, midTop, midH, signR, alertY, roadY;
+        if (!speedAtBottom) {
+            cruiseCy  = (isSport && showRpm) ? 64 : (isMega ? 44 : 46);
+            spdY      = (isSport && showRpm) ? 74 : (isMega ? 54 : 57);
+            spdH      = (isSport && showRpm) ? 88 : (isMega ? 118 : 98);
+            mbuxArcCy = 106;
+            midTop    = isMega ? 176 : ((isSport && showRpm) ? 165 : 161);
+            midH      = isMega ? 68  : ((isSport && showRpm) ? 62  : 68);
+            signR     = isMega ? 33  : ((isSport && showRpm) ? 28  : 31);
+            alertY    = isMega ? 245 : (isSport ? 228 : (showRpm ? 230 : 244));
+            roadY     = isMega ? 273 : (isSport ? 255 : (showRpm ? 257 : 274));
+        } else if (isSport) {
+            midTop    = showRpm ? 57  : 38;
+            midH      = showRpm ? 62  : 68;
+            signR     = showRpm ? 28  : 31;
+            alertY    = showRpm ? 120 : 107;
+            roadY     = showRpm ? 147 : 134;
+            cruiseCy  = showRpm ? 182 : 171;
+            spdY      = showRpm ? 191 : 182;
+            spdH      = showRpm ? 88  : 96;
+            mbuxArcCy = spdY + 47;
+        } else if (isMega) {
+            midTop    = 38;  midH = 66; signR = 32;
+            alertY    = 105; roadY = 132;
+            cruiseCy  = showRpm ? 168 : 176;
+            spdY      = showRpm ? 179 : 188;
+            spdH      = 118;
+            mbuxArcCy = spdY + 58;
+        } else {
+            midTop    = 38;  midH = 68; signR = 31;
+            alertY    = 107; roadY = 134;
+            cruiseCy  = showRpm ? 171 : 181;
+            spdY      = showRpm ? 182 : 194;
+            spdH      = 98;
+            mbuxArcCy = spdY + 47;
+        }
+        const midCy = midTop + midH / 2;
+
+        // 2) Cruise / km/h + Hero Speed + MBUX Arcs / Overspeed Glow
+        this._drawCruiseRow(ctx, cx, S(cruiseCy), sc, pal, overSpeed);
+        if (isMbux) {
+            this._drawMbuxArcs(ctx, cx, S(mbuxArcCy), isBar ? 54 : 61, sc.speed, sc.boost, overSpeed, st.theme, pal);
+            this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, cx, S(spdY + 49), S(92), spdCol);
+        } else {
+            this._drawSpeedDigits(ctx, sc.speed, isMega ? 4 : st.speedSize, st.speedWeight, cx, S(spdY + spdH / 2), S(spdH), spdCol);
+            if (overSpeed) this._drawOverspeedGlow(ctx, cx, S(spdY + spdH + 1), W * 0.34);
+        }
+
+        // 3) Dual-Column Sign / Alert / Vitals Zone
+        const leftCx = Math.round(W * 0.245);
+        const rightCx = Math.round(W * 0.74);
+        if (sc.limit > 0 || st.showImgHolder) {
+            this._drawSpeedSign(ctx, leftCx, S(midCy), Math.round(signR * (isBar ? 0.88 : 1)), sc.limit);
+        }
+        const hasAlert = sc.distM > 0 || sc.nextLimit > 0 || sc.alert.length > 0;
+        if (hasAlert) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 15px "Bahnschrift","Segoe UI",sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (sc.distM > 0) ctx.fillText(`${sc.distM} m`, rightCx, S(midTop + 11));
+            if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(midTop + 21 + (midH - 21) / 2), isSport ? 19 : 21, sc.nextLimit);
+        } else if (!isSport && !isMega) {
+            const vitals = this._getObdVitals(st.driveLeftMask, isBar ? 4 : 3, pal);
+            const step = vitals.length > 0 ? S(midH) / vitals.length : 22;
+            vitals.forEach((v, i) => {
+                const vy = S(midTop) + (i + 0.5) * step;
+                ctx.fillStyle = v.col;
+                ctx.beginPath(); ctx.arc(cx + 8, vy, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${vitals.length <= 2 ? 15 : 13.5}px "Bahnschrift","Segoe UI",sans-serif`;
+                ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                ctx.fillText(v.txt, cx + 16, vy);
+            });
+        }
+
+        // 4) Alert & Road Name Lines
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (hasAlert && sc.alert) {
+            ctx.fillStyle = (sc.alert.toLowerCase().includes('camera') || overSpeed) ? '#ff3b3b' : '#ffffff';
+            ctx.font = '600 13px "Segoe UI",sans-serif';
+            ctx.fillText(sc.alert, cx, S(alertY + 13));
+        }
+        if (sc.road) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '500 12.5px "Segoe UI",sans-serif';
+            ctx.fillText(sc.road, cx, S(roadY + 13));
+        }
+
+        // 5) Footer: Screen 9 = 3-Col OBD, Screens 6..8 = Bottom RPM Bar (hidden in EV!)
+        if (isSport) {
+            const cols = this._getObdVitals(st.driveLeftMask || 7, 3, pal);
+            if (cols.length > 0) {
+                const colW = (W - 8) / cols.length;
+                cols.forEach((c, i) => {
+                    const px = 4 + (i + 0.5) * colW;
+                    ctx.fillStyle = pal.accent;
+                    ctx.font = '700 9.5px "Bahnschrift","Segoe UI",sans-serif';
+                    ctx.fillText(c.lbl, px, S(293));
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 13px "Bahnschrift","Segoe UI",sans-serif';
+                    ctx.fillText(c.txt, px, S(310));
+                });
+            }
+        } else if (showRpm) {
+            if (!isMega) this._drawRpmFooterText(ctx, W, S(294), st, sc, pal);
+            this._drawRpmStrip(ctx, 8, S(304), W - 16, S(14), 24, sc.rpm, st.theme, pal);
+        }
+    }
+
+    _renderLandscapeOem(ctx, W, H, isBar, st, sc, pal, spdCol, overSpeed) {
+        const cx = W / 2;
+        const showRpm = st.showRpm;
+        const isSport = (st.screen === 9);
+        const isMbux  = (st.screen === 7);
+        const isMega  = (st.screen === 8);
+        const yS = isBar ? (H / 240) : 1;
+        const S = (v) => Math.round(v * yS);
+
+        // Screen 9: Top Angled RPM + Left Speed + Right Dual Signs + 4-Col Bottom OBD
+        if (isSport) {
+            if (showRpm) {
+                this._drawRpmStrip(ctx, 12, S(38), W - 24, S(18), isBar ? 38 : 28, sc.rpm, st.theme, pal);
+                ctx.fillStyle = pal.accent;
+                ctx.font = '600 10px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                ctx.fillText(`TURBO +${sc.boost.toFixed(2)}b`, 14, S(68));
+            }
+            const spdCx = Math.round(W * 0.29);
+            this._drawCruiseRow(ctx, spdCx, S(82), sc, pal, overSpeed);
+            this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, spdCx, S(140), S(90), spdCol);
+
+            const sign1X = Math.round(W * 0.65);
+            const sign2X = Math.round(W * 0.85);
+            if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, sign1X, S(106), S(26), sc.limit);
+            if (sc.nextLimit > 0) this._drawSpeedSign(ctx, sign2X, S(106), S(22), sc.nextLimit);
+            if (sc.distM > 0) {
+                ctx.fillStyle = '#ffffff'; ctx.font = '700 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${sc.distM} m`, sign2X, S(73));
+            }
+            if (sc.alert) {
+                ctx.fillStyle = '#ff3b3b'; ctx.font = '600 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sc.alert, Math.round(W * 0.76), S(148));
+            }
+            if (sc.road) {
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '500 11.5px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sc.road, Math.round(W * 0.76), S(173));
+            }
+            const cols = this._getObdVitals(st.driveLeftMask || 15, isBar ? 5 : 4, pal);
+            if (cols.length > 0) {
+                const colW = (W - 16) / cols.length;
+                cols.forEach((c, i) => {
+                    const px = 8 + (i + 0.5) * colW;
+                    ctx.fillStyle = pal.accent; ctx.font = '700 9px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(c.lbl, px, S(207));
+                    ctx.fillStyle = '#ffffff'; ctx.font = '700 13px "Bahnschrift",sans-serif';
+                    ctx.fillText(c.txt, px, S(225));
+                });
+            }
+            return;
+        }
+
+        // Screen 8: Giant Speed Left + Signs/Alert Right
+        if (isMega) {
+            const spdCx = Math.round(W * 0.30);
+            this._drawCruiseRow(ctx, spdCx, S(48), sc, pal, overSpeed);
+            this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(104), S(96), spdCol);
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('89°C  ·  14.1V', spdCx, S(158));
+
+            const r1X = Math.round(W * 0.69), r2X = Math.round(W * 0.88);
+            if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, sc.nextLimit > 0 ? r1X : Math.round(W * 0.78), S(80), S(sc.nextLimit > 0 ? 24 : 33), sc.limit);
+            if (sc.nextLimit > 0) this._drawSpeedSign(ctx, r2X, S(80), S(22), sc.nextLimit);
+            if (sc.distM > 0) {
+                ctx.fillStyle = '#ffffff'; ctx.font = '700 14px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${sc.distM} m`, Math.round(W * 0.78), S(120));
+            }
+            if (sc.alert) {
+                ctx.fillStyle = '#ff3b3b'; ctx.font = '600 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sc.alert, Math.round(W * 0.78), S(146));
+            }
+        } else {
+            // Screens 6 & 7: Left Sign+OBD + Center Speed (+ MBUX arcs) + Right Alert
+            const leftCx = Math.round(W * 0.14);
+            const vitals = this._getObdVitals(st.driveLeftMask, 5, pal);
+            const signR  = vitals.length <= 1 ? 28 : (vitals.length <= 3 ? 23 : 19);
+            const signY  = vitals.length === 0 ? 96 : (vitals.length <= 2 ? 68 : 58);
+            if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, leftCx, S(signY), S(signR), sc.limit);
+            vitals.forEach((v, i) => {
+                const vy = S(signY + signR + 12 + i * (vitals.length <= 3 ? 17 : 13.5));
+                ctx.fillStyle = v.col; ctx.beginPath(); ctx.arc(10, vy, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `600 ${vitals.length <= 2 ? 12.5 : 10.5}px "Bahnschrift","Segoe UI",sans-serif`;
+                ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                ctx.fillText(v.txt, 17, vy);
+            });
+
+            this._drawCruiseRow(ctx, cx, S(47), sc, pal, overSpeed);
+            if (isMbux) {
+                this._drawMbuxArcs(ctx, cx, S(106), S(56), sc.speed, sc.boost, overSpeed, st.theme, pal);
+                this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, cx, S(108), S(90), spdCol);
+            } else {
+                this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, cx, S(108), S(98), spdCol);
+                if (overSpeed) this._drawOverspeedGlow(ctx, cx, S(162), W * 0.18);
+            }
+
+            const rightCx = Math.round(W * 0.86);
+            if (sc.distM > 0) {
+                ctx.fillStyle = '#ffffff'; ctx.font = '700 13.5px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${sc.distM} m`, rightCx, S(52));
+            }
+            if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(94), S(24), sc.nextLimit);
+            if (sc.alert) {
+                ctx.fillStyle = '#ff3b3b'; ctx.font = '600 11px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sc.alert.slice(0, 14), rightCx, S(142));
+            }
+        }
+
+        // Road Name + Optional Bottom RPM Strip
+        const roadY = showRpm ? S(181) : S(204);
+        if (sc.road) {
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(sc.road, cx, roadY);
+        }
+        if (showRpm) {
+            this._drawRpmFooterText(ctx, W, S(206), st, sc, pal);
+            this._drawRpmStrip(ctx, 8, S(220), W - 16, S(15), isBar ? 38 : 30, sc.rpm, st.theme, pal);
+        }
+    }
+
+    _renderLegacy(ctx, W, H, st, sc, pal, spdCol) {
+        const cx = W / 2, cy = H / 2;
+        if (st.screen === 4) {
+            this._drawSpeedDigits(ctx, sc.speed, 4, st.speedWeight, cx, cy, H * 0.62, spdCol);
+            return;
+        }
+        if (st.screen === 2 || st.screen === 3) {
+            this._drawSpeedDigits(ctx, sc.speed, 4, st.speedWeight, cx, cy - 8, H * 0.52, spdCol);
+            if (sc.limit > 0) {
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 13px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`Giới hạn: ${sc.limit} km/h`, cx, H - 24);
+            }
+            return;
+        }
+        if (st.screen === 0) {
+            this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, Math.round(W * 0.24), cy - 4, Math.min(W, H) * 0.34, spdCol);
+            if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, Math.round(W * 0.54), cy - 4, 34, sc.limit);
+            if (sc.nextLimit > 0) this._drawSpeedSign(ctx, Math.round(W * 0.84), cy - 4, 22, sc.nextLimit);
+            if (sc.road) {
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sc.road, cx, H - 18);
+            }
+            return;
+        }
+        this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, cx, cy - 10, Math.min(W, H) * 0.42, spdCol);
+        if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, Math.round(W * 0.18), cy - 8, 24, sc.limit);
+        if (sc.nextLimit > 0) this._drawSpeedSign(ctx, Math.round(W * 0.82), cy - 8, 22, sc.nextLimit);
+        if (sc.road) {
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(sc.road, cx, H - 18);
+        }
+    }
+}
+
 // === Module: BootSimController.js ===
 /**
  * BootSimController — Real-Time 60fps HTML5 Canvas Simulator for CyberHUD Luxury OEM Boot Sequences
@@ -6126,6 +6907,7 @@ class CyberHudApp {
             this.updateConfig();
         });
         this.tripCtrl = new TripGridController(() => this.updateConfig());
+        this.hudPreview = new HudPreviewController(() => this._getHudPreviewState());
         this.bootSim = new BootSimController(
             () => this._getBootSimState(),
             () => this.updateConfig()
@@ -6194,6 +6976,12 @@ class CyberHudApp {
     selectHudScreen(scr) {
         const el = document.getElementById('screen');
         if (el) el.value = String(scr);
+        this.updateConfig();
+    }
+
+    setPortraitSpeedPos(pos) {
+        const el = document.getElementById('portrait_speed_pos');
+        if (el) el.value = (pos === 1 || pos === '1') ? '1' : '0';
         this.updateConfig();
     }
 
@@ -6385,6 +7173,13 @@ class CyberHudApp {
         const legDet = document.getElementById('legacyScreensDetails');
         if (legDet && scrVal >= 0 && scrVal <= 5) legDet.open = true;
 
+        // Sync Portrait Speed Top/Bottom switcher (shown cleanly ONLY in Portrait!)
+        const portPosWrap = document.getElementById('portraitPosWrap');
+        const portPosVal  = (document.getElementById('portrait_speed_pos')?.value === '1') ? 1 : 0;
+        if (portPosWrap) portPosWrap.style.display = isPort ? 'flex' : 'none';
+        setAct('portPosTopBtn', portPosVal === 0);
+        setAct('portPosBotBtn', portPosVal === 1);
+
         // Sync RPM bar toggle dimming
         const rpmOn = (document.getElementById('rpm_bar_enable')?.value !== '0');
         document.querySelectorAll('.rpm-only-chip').forEach(el => el.classList.toggle('ev-hidden', !rpmOn));
@@ -6406,6 +7201,31 @@ class CyberHudApp {
         const el = document.getElementById('boot_text');
         if (el) { el.value = ''; el.focus(); }
         this.updateConfig();
+    }
+
+    _getHudPreviewState() {
+        const valInt = (id, fb) => { const n = parseInt(document.getElementById(id)?.value, 10); return isNaN(n) ? fb : n; };
+        const isPort = this._isPortraitRot(valInt('display_rotation', 3));
+        const rawUi  = this.tripCtrl ? this.tripCtrl.readBitmask('.bx7-ui-bit') : 47095;
+        const drvMsk = this.tripCtrl ? this.tripCtrl.readBitmask('.drive-left-bit') : 15;
+        return {
+            screenFamily:      this.screenFamily,
+            isPortrait:        isPort,
+            screen:            valInt('screen', 6),
+            portraitSpeedPos:  (document.getElementById('portrait_speed_pos')?.value === '1') ? 1 : 0,
+            speedSize:         valInt('speed_font_size', 2),
+            speedWeight:       valInt('speed_font_weight', 400),
+            speedColorMode:    valInt('speed_color_mode', 2),
+            theme:             valInt('hud_color_theme', 0),
+            showImgHolder:     (document.getElementById('show_image_holder')?.value !== '0'),
+            showRpm:           (document.getElementById('rpm_bar_enable')?.value !== '0'),
+            bx7UiMask:         rawUi,
+            driveLeftMask:     drvMsk,
+            topBarSlots:       this.topSlotCtrl ? (isPort ? this.topSlotCtrl.pSlots : this.topSlotCtrl.slots) : [],
+            leftSlotCount:     this.topSlotCtrl ? this.topSlotCtrl.leftCount : 3,
+            rightSlotCount:    this.topSlotCtrl ? this.topSlotCtrl.rightCount : 3,
+            portraitSlotCount: this.topSlotCtrl ? this.topSlotCtrl.portraitCount : 5,
+        };
     }
 
     _getBootSimState() {
@@ -6815,6 +7635,7 @@ class CyberHudApp {
             + ';boot_anim_mode=' + val('boot_anim_mode')
             + ';boot_text=' + this._sanitizeBootText(val('boot_text'))
             + ';rpm_bar_enable=' + val('rpm_bar_enable')
+            + ';portrait_speed_pos=' + val('portrait_speed_pos')
             + ';obd_speed_scale=' + m.obdScalePermille
             + ';obd_speed_offset=' + m.obdOffsetTenths
             + ';speed_source=' + val('speed_source')
@@ -6840,6 +7661,7 @@ class CyberHudApp {
             + ';night_can_cap=' + (curve.nightCap ? 1 : 0);
 
         this._renderLuxPreview(curve);
+        if (this.hudPreview) this.hudPreview.render();
         if (this.bootSim) this.bootSim.syncState();
 
         const carPill = document.getElementById('otaActiveCarPill');
@@ -6875,6 +7697,7 @@ class CyberHudApp {
                         beep_limit_change: valInt('beep_limit_change', 0),
                         sleep_screen_mode: valInt('sleep_screen_mode', 1),
                         screen: valInt('screen', 6),
+                        portrait_speed_pos: valInt('portrait_speed_pos', 0),
                         speed_font_weight: valInt('speed_font_weight', 400),
                         speed_font_size: valInt('speed_font_size', 2),
                         speed_color_mode: valInt('speed_color_mode', 2),
@@ -8068,8 +8891,12 @@ window.resetTopSlots       = () => app.topSlotCtrl.resetDefault();
 window.switchMainTab       = (t) => app.switchMainTab(t);
 window.setScreenFamily     = (f) => app.setScreenFamily(f);
 window.setScreenVariant    = (v) => app.setScreenVariant(v);
-window.setOrientPart       = (p, v) => app.setOrientPart(p, v);
-window.selectHudScreen     = (s) => app.selectHudScreen(s);
+window.setOrientPart          = (p, v) => app.setOrientPart(p, v);
+window.selectHudScreen        = (s) => app.selectHudScreen(s);
+window.setPortraitSpeedPos    = (p) => app.setPortraitSpeedPos(p);
+window.setHudPreviewScenario  = (sc) => app.hudPreview.setScenario(sc);
+window.toggleHudPreviewMirror = () => app.hudPreview.toggleMirrorPreview();
+window.toggleHudPreviewPin    = () => app.hudPreview.togglePin();
 window.replayBootSim       = () => app.bootSim.play();
 window.toggleBootSimLoop   = () => app.bootSim.toggleLoop();
 window.testBootOnHud       = () => app.testBootOnHud();
