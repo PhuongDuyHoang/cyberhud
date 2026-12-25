@@ -3582,9 +3582,10 @@ const CAR_PROFILES = {
       "bx7_can_enable": "1",
       "parked_mode": "0",
       "rpm_bar_enable": "0",
-      "bx7_ui_mask": 36865,
-      "drive_left_mask": 70,
-      "trip_mask": 2061
+      "show_image_holder": "0",
+      "bx7_ui_mask": 36864,
+      "drive_left_mask": 68,
+      "trip_mask": 2052
     }
   },
   "generic_obd2": {
@@ -4274,12 +4275,15 @@ class CarProfileController {
         }
         const x7Card = document.getElementById('bx7CanCard');
         const x7Warn = document.getElementById('bx7OnlyWarning');
+        const isEx2 = (this.getActiveKey() === 'geely_ex2');
         if (x7Card) x7Card.classList.toggle('x7-only-dim', !p.supportsBx7Can);
         if (x7Warn) {
-            x7Warn.style.display = p.supportsBx7Can ? 'none' : 'block';
-            x7Warn.innerHTML = p.supportsObd
-                ? `ℹ️ Đang chọn <b>${p.shortName}</b>: HUD dùng <b>OBD2 Quốc tế Mode 01</b> (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km). Mục CAN thân xe (6 cửa/đèn/TPMS 0x540) dành riêng cho Beijing X7 đã tự động tắt để tránh trễ bus.`
-                : `⚡ Đang chọn <b>${p.shortName}</b>: HUD đã tự tắt quét OBD2 và dùng 100% <b>Vietmap Live BLE GPS</b> + Biển báo + Camera + Bảng hiệu chuẩn 32 mốc GPS.`;
+            x7Warn.style.display = (!p.supportsBx7Can || isEx2) ? 'block' : 'none';
+            x7Warn.innerHTML = isEx2
+                ? `⚡ Đang chọn <b>${p.shortName} (EV)</b>: HUD hiển thị tối giản siêu nét — <b>Tốc độ cỡ lớn</b> cùng <b>Pin EV (%)</b> và <b>Quãng đường còn lại (km)</b> cỡ to ở mép dưới màn hình.`
+                : (p.supportsObd
+                    ? `ℹ️ Đang chọn <b>${p.shortName}</b>: HUD dùng <b>OBD2 Quốc tế Mode 01</b> (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km). Mục CAN thân xe (6 cửa/đèn/TPMS 0x540) dành riêng cho Beijing X7 đã tự động tắt để tránh trễ bus.`
+                    : `⚡ Đang chọn <b>${p.shortName}</b>: HUD đã tự tắt quét OBD2 và dùng 100% <b>Vietmap Live BLE GPS</b> + Biển báo + Camera + Bảng hiệu chuẩn 32 mốc GPS.`);
         }
         this.renderList();
     }
@@ -4305,7 +4309,7 @@ class CarProfileController {
         if (el) el.value = key;
         if (applyPreset) {
             const pr = this.profiles[key].preset;
-            ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode', 'rpm_bar_enable'].forEach(id => {
+            ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode', 'rpm_bar_enable', 'show_image_holder'].forEach(id => {
                 const f = document.getElementById(id);
                 if (f && pr[id] !== undefined) f.value = pr[id];
             });
@@ -5909,6 +5913,20 @@ class HudPreviewController {
 
     _drawTopBar(ctx, W, st, pal) {
         const cy = 17;
+        // On Geely EX2 (clean EV mode): hide Beijing X7 lights/turn/doors/mode icons; only show Gear if explicitly enabled
+        if (st.isEx2) {
+            const showGear = (st.bx7UiMask & 1) !== 0;
+            if (showGear) {
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 15px "Bahnschrift","Segoe UI",sans-serif';
+                ctx.fillText('D', 38, cy + 0.5);
+                ctx.restore();
+            }
+            return;
+        }
         const showTurn = (st.bx7UiMask & 2) !== 0;
         if (showTurn) {
             ctx.fillStyle = '#00e85b';
@@ -5999,17 +6017,102 @@ class HudPreviewController {
         ctx.fillRect(10, 33, W - 20, 1);
     }
 
-    _getObdVitals(mask, maxRows, pal) {
+    _getObdVitals(mask, maxRows, pal, isEv = false) {
         const defs = [
-            { bit: 1,  txt: '89°C',     col: '#22c55e', lbl: 'NƯỚC' },
-            { bit: 2,  txt: '14.1V',    col: '#facc15', lbl: 'ẮC QUY' },
-            { bit: 4,  txt: '420 km',   col: '#38bdf8', lbl: 'CÒN ĐI' },
-            { bit: 8,  txt: '3.8 L',    col: '#60a5fa', lbl: 'ĐÃ DÙNG' },
-            { bit: 16, txt: '6.8L/100', col: '#4ade80', lbl: 'TIÊU HAO' },
-            { bit: 32, txt: '42.5 km',  col: pal.accent, lbl: 'QUÃNG ĐG' },
-            { bit: 64, txt: '68%',      col: '#38bdf8', lbl: 'BÌNH XĂNG' },
+            { bit: 64, txt: isEv ? '65%' : '68%',      col: isEv ? '#22c55e' : '#38bdf8', lbl: isEv ? 'PIN EV' : 'BÌNH XĂNG' },
+            { bit: 1,  txt: '89°C',                    col: '#22c55e', lbl: 'NƯỚC' },
+            { bit: 2,  txt: isEv ? '13.3V' : '14.1V',  col: '#facc15', lbl: 'ẮC QUY' },
+            { bit: 4,  txt: isEv ? '261 km' : '420 km',col: '#38bdf8', lbl: 'CÒN ĐI' },
+            { bit: 8,  txt: '3.8 L',                   col: '#60a5fa', lbl: 'ĐÃ DÙNG' },
+            { bit: 16, txt: '6.8L/100',                col: '#4ade80', lbl: 'TIÊU HAO' },
+            { bit: 32, txt: '42.5 km',                 col: pal.accent, lbl: 'QUÃNG ĐG' },
         ];
+        if (!isEv) {
+            // Preserve classic ICE order (Water, Volt, Range, FuelUsed, Avg, Dist, Fuel%)
+            const iceOrder = [1, 2, 4, 8, 16, 32, 64];
+            return iceOrder.map(b => defs.find(d => d.bit === b)).filter(d => d && (mask & d.bit) !== 0).slice(0, maxRows);
+        }
         return defs.filter(d => (mask & d.bit) !== 0).slice(0, maxRows);
+    }
+
+    _drawEvBottomBar(ctx, W, H, isPort, st, pal) {
+        const mask = st.driveLeftMask || 0;
+        const showSoc = (mask & 64) !== 0;
+        const showRng = (mask & 4)  !== 0;
+        if (!showSoc && !showRng) return;
+
+        const barH   = isPort ? 38 : 40;
+        const cy     = H - Math.round(barH / 2) + 1;
+        const digPx  = isPort ? 24 : 28;
+        const unitPx = isPort ? 15 : 18;
+        const batW   = isPort ? 22 : 28;
+        const batH   = isPort ? 13 : 16;
+        const nubW   = 3;
+        const gapI   = isPort ? 6 : 8;
+        const green  = '#22c55e';
+
+        const drawSoc = (cxPos) => {
+            ctx.save();
+            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            const wDig = ctx.measureText('65').width;
+            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            const wUnit = ctx.measureText('%').width;
+            const totalW = batW + nubW + gapI + wDig + 2 + wUnit;
+            let x = Math.round(cxPos - totalW / 2);
+            if (x < 6) x = 6;
+
+            // Crisp horizontal EV battery with 65% green fill
+            const by = Math.round(cy - batH / 2);
+            ctx.strokeStyle = green;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, by, batW, batH, 3);
+            ctx.stroke();
+            ctx.fillStyle = green;
+            ctx.fillRect(x + batW + 1, Math.round(cy - batH * 0.25), nubW, Math.max(4, Math.round(batH * 0.5)));
+            ctx.fillRect(x + 3, by + 3, Math.round((batW - 6) * 0.65), batH - 6);
+
+            const tx = x + batW + nubW + gapI;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.fillText('65', tx, cy + 1);
+            ctx.fillStyle = green;
+            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.fillText('%', tx + wDig + 2, cy + 4);
+            ctx.restore();
+        };
+
+        const drawRng = (cxPos) => {
+            ctx.save();
+            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            const wDig = ctx.measureText('261').width;
+            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            const wUnit = ctx.measureText('km').width;
+            const totalW = wDig + 4 + wUnit;
+            let x = Math.round(cxPos - totalW / 2);
+            if (x + totalW > W - 6) x = W - 6 - totalW;
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.fillText('261', x, cy + 1);
+            ctx.fillStyle = pal.accent;
+            ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
+            ctx.fillText('km', x + wDig + 4, cy + 4);
+            ctx.restore();
+        };
+
+        if (showSoc && showRng) {
+            drawSoc(Math.round(W * 0.245));
+            drawRng(Math.round(W * 0.755));
+        } else if (showSoc) {
+            drawSoc(Math.round(W * 0.5));
+        } else {
+            drawRng(Math.round(W * 0.5));
+        }
     }
 
     _drawRpmStrip(ctx, x0, y0, w, h, segs, rpm, theme, pal) {
@@ -6091,7 +6194,8 @@ class HudPreviewController {
                 ? (isPort ? '▮ Màn Dài Dọc 400×960' : '▬ Màn Dài Ngang 960×400 (2.4:1)')
                 : (isPort ? '📱 Màn Dọc 240×320' : '🖥️ Màn Ngang 320×240');
             const posTxt = isPort ? (st.portraitSpeedPos ? ' • ⬆️ Cảnh báo trên / Tốc độ dưới' : ' • ⬆️ Tốc độ trên / Cảnh báo dưới') : '';
-            metaEl.textContent = `${dimTxt} • Kiểu ${st.screen}${posTxt} • ${st.showRpm ? 'RPM' : '⚡ Xe điện EV'}`;
+            const modeTxt = st.isEx2 ? '⚡ Geely EX2 (Pin & km mép dưới)' : (st.showRpm ? 'RPM' : '⚡ Xe điện EV');
+            metaEl.textContent = `${dimTxt} • Kiểu ${st.screen}${posTxt} • ${modeTxt}`;
         }
 
         const ctx = canvas.getContext('2d');
@@ -6128,6 +6232,9 @@ class HudPreviewController {
         const isMbux  = (st.screen === 7);
         const isMega  = (st.screen === 8);
         const showRpm = st.showRpm;
+        const showEvBottom = st.isEv && !showRpm && ((st.driveLeftMask & (64 | 4)) !== 0);
+        const hasBottomBar = showRpm || showEvBottom;
+        const leftMaskEff  = showEvBottom ? (st.driveLeftMask & ~(64 | 4)) : st.driveLeftMask;
         const speedAtBottom = (st.portraitSpeedPos === 1);
         const yScale = isBar ? (H / 320) : 1;
         const S = (v) => Math.round(v * yScale);
@@ -6142,13 +6249,13 @@ class HudPreviewController {
         if (!speedAtBottom) {
             cruiseCy  = (isSport && showRpm) ? 64 : (isMega ? 44 : 46);
             spdY      = (isSport && showRpm) ? 74 : (isMega ? 54 : 57);
-            spdH      = (isSport && showRpm) ? 88 : (isMega ? 118 : 98);
+            spdH      = (isSport && showRpm) ? 88 : (isMega ? (showEvBottom ? 108 : 118) : 98);
             mbuxArcCy = 106;
-            midTop    = isMega ? 176 : ((isSport && showRpm) ? 165 : 161);
-            midH      = isMega ? 68  : ((isSport && showRpm) ? 62  : 68);
-            signR     = isMega ? 33  : ((isSport && showRpm) ? 28  : 31);
-            alertY    = isMega ? 245 : (isSport ? 228 : (showRpm ? 230 : 244));
-            roadY     = isMega ? 273 : (isSport ? 255 : (showRpm ? 257 : 274));
+            midTop    = isMega ? (showEvBottom ? 166 : 176) : ((isSport && showRpm) ? 165 : 161);
+            midH      = isMega ? (showEvBottom ? 60  : 68)  : ((isSport && showRpm) ? 62  : 68);
+            signR     = isMega ? (showEvBottom ? 29  : 33)  : ((isSport && showRpm) ? 28  : 31);
+            alertY    = isMega ? (showEvBottom ? 228 : 245) : (isSport ? 228 : (hasBottomBar ? 230 : 244));
+            roadY     = isMega ? (showEvBottom ? 255 : 273) : (isSport ? 255 : (hasBottomBar ? 256 : 274));
         } else if (isSport) {
             midTop    = showRpm ? 57  : 38;
             midH      = showRpm ? 62  : 68;
@@ -6162,15 +6269,15 @@ class HudPreviewController {
         } else if (isMega) {
             midTop    = 38;  midH = 66; signR = 32;
             alertY    = 105; roadY = 132;
-            cruiseCy  = showRpm ? 168 : 176;
-            spdY      = showRpm ? 179 : 188;
-            spdH      = 118;
-            mbuxArcCy = spdY + 58;
+            cruiseCy  = hasBottomBar ? 166 : 176;
+            spdY      = hasBottomBar ? 176 : 188;
+            spdH      = showEvBottom ? 102 : 118;
+            mbuxArcCy = spdY + 52;
         } else {
             midTop    = 38;  midH = 68; signR = 31;
             alertY    = 107; roadY = 134;
-            cruiseCy  = showRpm ? 171 : 181;
-            spdY      = showRpm ? 182 : 194;
+            cruiseCy  = hasBottomBar ? 170 : 181;
+            spdY      = hasBottomBar ? 180 : 194;
             spdH      = 98;
             mbuxArcCy = spdY + 47;
         }
@@ -6200,7 +6307,7 @@ class HudPreviewController {
             if (sc.distM > 0) ctx.fillText(`${sc.distM} m`, rightCx, S(midTop + 11));
             if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(midTop + 21 + (midH - 21) / 2), isSport ? 19 : 21, sc.nextLimit);
         } else if (!isSport && !isMega) {
-            const vitals = this._getObdVitals(st.driveLeftMask, isBar ? 4 : 3, pal);
+            const vitals = this._getObdVitals(leftMaskEff, isBar ? 4 : 3, pal, st.isEv);
             const step = vitals.length > 0 ? S(midH) / vitals.length : 22;
             vitals.forEach((v, i) => {
                 const vy = S(midTop) + (i + 0.5) * step;
@@ -6213,22 +6320,25 @@ class HudPreviewController {
             });
         }
 
-        // 4) Alert & Road Name Lines
+        // 4) Alert & Road Name Lines (suppress fake sample road text on clean Geely EX2 view)
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         if (hasAlert && sc.alert) {
             ctx.fillStyle = (sc.alert.toLowerCase().includes('camera') || overSpeed) ? '#ff3b3b' : '#ffffff';
             ctx.font = '600 13px "Segoe UI",sans-serif';
             ctx.fillText(sc.alert, cx, S(alertY + 13));
         }
-        if (sc.road) {
+        const showRoad = sc.road && !(st.isEx2 && this.scenario === 'clean');
+        if (showRoad) {
             ctx.fillStyle = '#cbd5e1';
             ctx.font = '500 12.5px "Segoe UI",sans-serif';
             ctx.fillText(sc.road, cx, S(roadY + 13));
         }
 
-        // 5) Footer: Screen 9 = 3-Col OBD, Screens 6..8 = Bottom RPM Bar (hidden in EV!)
-        if (isSport) {
-            const cols = this._getObdVitals(st.driveLeftMask || 7, 3, pal);
+        // 5) Footer: Big EV Bottom Edge Bar (Battery % + Range km), Screen 9 = 3-Col OBD, Screens 6..8 = Bottom RPM Bar
+        if (showEvBottom) {
+            this._drawEvBottomBar(ctx, W, H, true, st, pal);
+        } else if (isSport) {
+            const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 7), 3, pal, st.isEv);
             if (cols.length > 0) {
                 const colW = (W - 8) / cols.length;
                 cols.forEach((c, i) => {
@@ -6253,10 +6363,12 @@ class HudPreviewController {
         const isSport = (st.screen === 9);
         const isMbux  = (st.screen === 7);
         const isMega  = (st.screen === 8);
+        const showEvBottom = st.isEv && !showRpm && ((st.driveLeftMask & (64 | 4)) !== 0);
+        const leftMaskEff  = showEvBottom ? (st.driveLeftMask & ~(64 | 4)) : st.driveLeftMask;
         const yS = isBar ? (H / 240) : 1;
         const S = (v) => Math.round(v * yS);
 
-        // Screen 9: Top Angled RPM + Left Speed + Right Dual Signs + 4-Col Bottom OBD
+        // Screen 9: Top Angled RPM + Left Speed + Right Dual Signs + Bottom OBD / Big EV Bar
         if (isSport) {
             if (showRpm) {
                 this._drawRpmStrip(ctx, 12, S(38), W - 24, S(18), isBar ? 38 : 28, sc.rpm, st.theme, pal);
@@ -6265,9 +6377,9 @@ class HudPreviewController {
                 ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                 ctx.fillText(`TURBO +${sc.boost.toFixed(2)}b`, 14, S(68));
             }
-            const spdCx = Math.round(W * 0.29);
-            this._drawCruiseRow(ctx, spdCx, S(82), sc, pal, overSpeed);
-            this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, spdCx, S(140), S(90), spdCol);
+            const spdCx = Math.round(W * (st.isEx2 && this.scenario === 'clean' ? 0.50 : 0.29));
+            this._drawCruiseRow(ctx, spdCx, S(showRpm ? 82 : 52), sc, pal, overSpeed);
+            this._drawSpeedDigits(ctx, sc.speed, showRpm ? Math.min(st.speedSize, 3) : st.speedSize, st.speedWeight, spdCx, S(showRpm ? 140 : 114), S(showRpm ? 90 : 104), spdCol);
 
             const sign1X = Math.round(W * 0.65);
             const sign2X = Math.round(W * 0.85);
@@ -6281,31 +6393,38 @@ class HudPreviewController {
                 ctx.fillStyle = '#ff3b3b'; ctx.font = '600 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(sc.alert, Math.round(W * 0.76), S(148));
             }
-            if (sc.road) {
+            if (sc.road && !(st.isEx2 && this.scenario === 'clean')) {
                 ctx.fillStyle = '#cbd5e1'; ctx.font = '500 11.5px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(sc.road, Math.round(W * 0.76), S(173));
             }
-            const cols = this._getObdVitals(st.driveLeftMask || 15, isBar ? 5 : 4, pal);
-            if (cols.length > 0) {
-                const colW = (W - 16) / cols.length;
-                cols.forEach((c, i) => {
-                    const px = 8 + (i + 0.5) * colW;
-                    ctx.fillStyle = pal.accent; ctx.font = '700 9px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(c.lbl, px, S(207));
-                    ctx.fillStyle = '#ffffff'; ctx.font = '700 13px "Bahnschrift",sans-serif';
-                    ctx.fillText(c.txt, px, S(225));
-                });
+            if (showEvBottom) {
+                this._drawEvBottomBar(ctx, W, H, false, st, pal);
+            } else {
+                const cols = this._getObdVitals(st.driveLeftMask || (st.isEv ? 68 : 15), isBar ? 5 : 4, pal, st.isEv);
+                if (cols.length > 0) {
+                    const colW = (W - 16) / cols.length;
+                    cols.forEach((c, i) => {
+                        const px = 8 + (i + 0.5) * colW;
+                        ctx.fillStyle = pal.accent; ctx.font = '700 9px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(c.lbl, px, S(207));
+                        ctx.fillStyle = '#ffffff'; ctx.font = '700 13px "Bahnschrift",sans-serif';
+                        ctx.fillText(c.txt, px, S(225));
+                    });
+                }
             }
             return;
         }
 
         // Screen 8: Giant Speed Left + Signs/Alert Right
         if (isMega) {
-            const spdCx = Math.round(W * 0.30);
+            const cleanEx2 = st.isEx2 && this.scenario === 'clean';
+            const spdCx = Math.round(W * (cleanEx2 ? 0.50 : 0.30));
             this._drawCruiseRow(ctx, spdCx, S(48), sc, pal, overSpeed);
-            this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(104), S(96), spdCol);
-            ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('89°C  ·  14.1V', spdCx, S(158));
+            this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(108), S(showEvBottom ? 108 : 96), spdCol);
+            if (!showEvBottom) {
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(st.isEv ? 'PIN 65%  ·  261 km' : '89°C  ·  14.1V', spdCx, S(158));
+            }
 
             const r1X = Math.round(W * 0.69), r2X = Math.round(W * 0.88);
             if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, sc.nextLimit > 0 ? r1X : Math.round(W * 0.78), S(80), S(sc.nextLimit > 0 ? 24 : 33), sc.limit);
@@ -6321,7 +6440,7 @@ class HudPreviewController {
         } else {
             // Screens 6 & 7: Left Sign+OBD + Center Speed (+ MBUX arcs) + Right Alert
             const leftCx = Math.round(W * 0.14);
-            const vitals = this._getObdVitals(st.driveLeftMask, 5, pal);
+            const vitals = this._getObdVitals(leftMaskEff, 5, pal, st.isEv);
             const signR  = vitals.length <= 1 ? 28 : (vitals.length <= 3 ? 23 : 19);
             const signY  = vitals.length === 0 ? 96 : (vitals.length <= 2 ? 68 : 58);
             if (sc.limit > 0 || st.showImgHolder) this._drawSpeedSign(ctx, leftCx, S(signY), S(signR), sc.limit);
@@ -6339,7 +6458,7 @@ class HudPreviewController {
                 this._drawMbuxArcs(ctx, cx, S(106), S(56), sc.speed, sc.boost, overSpeed, st.theme, pal);
                 this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, cx, S(108), S(90), spdCol);
             } else {
-                this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, cx, S(108), S(98), spdCol);
+                this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, cx, S(110), S(102), spdCol);
                 if (overSpeed) this._drawOverspeedGlow(ctx, cx, S(162), W * 0.18);
             }
 
@@ -6355,15 +6474,17 @@ class HudPreviewController {
             }
         }
 
-        // Road Name + Optional Bottom RPM Strip
-        const roadY = showRpm ? S(181) : S(204);
-        if (sc.road) {
+        // Road Name + Optional Bottom RPM Strip or Big EV Bottom Edge Bar
+        const roadY = (showRpm || showEvBottom) ? S(181) : S(204);
+        if (sc.road && !(st.isEx2 && this.scenario === 'clean')) {
             ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(sc.road, cx, roadY);
         }
         if (showRpm) {
             this._drawRpmFooterText(ctx, W, S(206), st, sc, pal);
             this._drawRpmStrip(ctx, 8, S(220), W - 16, S(15), isBar ? 38 : 30, sc.rpm, st.theme, pal);
+        } else if (showEvBottom) {
+            this._drawEvBottomBar(ctx, W, H, false, st, pal);
         }
     }
 
@@ -7539,7 +7660,10 @@ class CyberHudApp {
         this.carCtrl = new CarProfileController(
             CAR_PROFILES,
             () => this.updateConfig(),
-            (k, applyPreset) => this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState)
+            (k, applyPreset) => {
+                this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState);
+                if (k === 'geely_ex2' && this.hudPreview) this.hudPreview.setScenario('clean');
+            }
         );
         this.calibCtrl = new CalibLutController(() => this.updateConfig());
         this.topSlotCtrl = new TopSlotEditor(() => {
@@ -7849,7 +7973,13 @@ class CyberHudApp {
         const isPort = this._isPortraitRot(valInt('display_rotation', 3));
         const rawUi  = this.tripCtrl ? this.tripCtrl.readBitmask('.bx7-ui-bit') : 47095;
         const drvMsk = this.tripCtrl ? this.tripCtrl.readBitmask('.drive-left-bit') : 15;
+        const carKey = this.carCtrl ? this.carCtrl.getActiveKey() : 'beijing_x7';
+        const carObj = this.carCtrl ? this.carCtrl.getActiveProfile() : null;
+        const isEv   = (carKey === 'geely_ex2') || !!(carObj && carObj.engineCc === 0);
         return {
+            carProfile:        carKey,
+            isEv:              isEv,
+            isEx2:             (carKey === 'geely_ex2'),
             screenFamily:      this.screenFamily,
             isPortrait:        isPort,
             screen:            valInt('screen', 6),
@@ -8128,6 +8258,9 @@ class CyberHudApp {
             if (el) el.value = v;
         });
         this.carCtrl.detectAndApplyFromParsed(p.explicitCarProfile);
+        if (this.carCtrl.getActiveKey() === 'geely_ex2' && this.hudPreview) {
+            this.hudPreview.setScenario('clean');
+        }
         const parsedRot = parseInt(document.getElementById('display_rotation')?.value, 10);
         const isPortParsed = this._isPortraitRot(isNaN(parsedRot) ? 3 : parsedRot);
         // Sync 4:3 COB vs Tiky variant when real config specifies backlight_mode
