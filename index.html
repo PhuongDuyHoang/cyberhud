@@ -4852,7 +4852,7 @@ class TripGridController {
 class BootSimController {
     static MODES = [
         { id: 0, name: 'Tắt (Vào thẳng)',    brand: 'Khởi động nhanh 0 giây',       desc: 'Bỏ qua hiệu ứng chào, vào thẳng màn hình lái ngay lập tức.' },
-        { id: 1, name: 'Quét Kim Siêu Xe ★', brand: 'Porsche · BMW M · Audi',       desc: 'Vòng tua quét 0 → 6500 → 0 (hoặc dải EV) + Tốc độ 0 → 200 → 0 + Quét đèn Status!' },
+        { id: 1, name: 'Quét Kim Siêu Xe ★', brand: 'Porsche · BMW M · Audi',       desc: 'Tốc độ trắng 0 → 200 → 0 + dải sáng mượt + vòng tua 0 → 6500 → 0 (hoặc dải EV) siêu gọn!' },
         { id: 2, name: 'Ánh Sáng Chào Mừng', brand: 'Mercedes EQS · Audi · Geely',  desc: 'Tia sáng laser mở màn ngang, bung tên dòng xe & dòng SYSTEM READY sang trọng.' },
         { id: 3, name: 'Phi Cơ Chiến Đấu',   brand: 'Lamborghini · Lexus LFA',      desc: 'Khung ngắm HUD góc vuông + đường chân trời + tốc độ 0 → 200 → 0 + check cảm biến.' },
         { id: 4, name: 'Đường Đua M-Sport',  brand: 'BMW M · Mercedes-AMG',         desc: '3 dải sáng tốc độ vát chéo quét ngang + tên xe kèm tốc độ & vòng tua tăng tốc.' },
@@ -5104,61 +5104,19 @@ class BootSimController {
             return;
         }
 
-        // MODE 1: GAUGE SWEEP (Porsche / BMW M / Audi)
+        // MODE 1: GAUGE SWEEP (Porsche / BMW M / Audi — clean pure Speed + Glow + RPM/EV only!)
         if (st.bootMode === 1) {
-            const topCy = isBar ? (isPort ? 22 : 16) : 18;
-            let lampStage = 0;
-            if (elapsed < 1950) {
-                if (elapsed >= 260) lampStage = 3;
-                else if (elapsed >= 130) lampStage = 2;
-                else lampStage = 1;
-            }
-            if (lampStage >= 1) {
-                ctx.fillStyle = '#00e85b';
-                ctx.beginPath(); ctx.moveTo(4, topCy); ctx.lineTo(15, topCy - 8); ctx.lineTo(15, topCy - 3); ctx.lineTo(25, topCy - 3); ctx.lineTo(25, topCy + 3); ctx.lineTo(15, topCy + 3); ctx.lineTo(15, topCy + 8); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(W - 4, topCy); ctx.lineTo(W - 15, topCy - 8); ctx.lineTo(W - 15, topCy - 3); ctx.lineTo(W - 25, topCy - 3); ctx.lineTo(W - 25, topCy + 3); ctx.lineTo(W - 15, topCy + 3); ctx.lineTo(W - 15, topCy + 8); ctx.fill();
-            }
-            if (lampStage >= 2) {
-                const dx = isBar ? (isPort ? 44 : 84) : (isPort ? 48 : 54);
-                const hx = isBar ? (isPort ? (W - 44) : (W - 84)) : (isPort ? (W - 48) : (W - 54));
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '700 18px "Bahnschrift","Segoe UI",sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('D', dx, topCy);
-                ctx.fillStyle = '#00e85b';
-                ctx.beginPath(); ctx.arc(hx + 2, topCy, 7.5, -Math.PI / 2, Math.PI / 2); ctx.fill();
-                ctx.strokeStyle = '#00e85b'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-                for (let b = -1; b <= 1; b++) {
-                    const ry = topCy + b * 4.6;
-                    ctx.beginPath(); ctx.moveTo(hx - 1, ry - 0.8); ctx.lineTo(hx - 10, ry + 2.6); ctx.stroke();
-                }
-            }
-            if (lampStage >= 3) {
-                if (isBar && isPort) {
-                    this._drawBadge(ctx, cx, topCy, 'S', '#ff2222', '#ff2222', true);
-                } else {
-                    const sx = isBar ? 156 : (isPort ? 86 : 96);
-                    const ax = isBar ? (W - 156) : (isPort ? (W - 86) : (W - 96));
-                    this._drawBadge(ctx, sx, topCy, 'S', '#ff2222', '#ff2222', true);
-                    this._drawBadge(ctx, cx, topCy, isPort ? 'E' : 'N', '#000', isPort ? '#ffe600' : '#00e85b', false);
-                    ctx.strokeStyle = '#00e85b'; ctx.lineWidth = 1.6;
-                    ctx.beginPath(); ctx.arc(ax, topCy, 8, 0, Math.PI * 2); ctx.stroke();
-                    ctx.fillStyle = '#00e85b'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText('A', ax, topCy + 0.5);
-                }
-            }
-
             const hasTxt = customTxt.length > 0;
-            const brandY  = isBar ? (isPort ? 84 : 37) : (isPort ? 58 : 46);
-            const spdCy   = isBar ? (isPort ? (hasTxt ? 210 : 196) : (hasTxt ? 94 : 84)) : (isPort ? (hasTxt ? 138 : 126) : (hasTxt ? 114 : 102));
+            const brandY  = isBar ? (isPort ? 66 : 24) : (isPort ? 46 : 28);
+            const spdCy   = isBar ? (isPort ? (hasTxt ? 196 : 182) : (hasTxt ? 86 : 76)) : (isPort ? (hasTxt ? 128 : 116) : (hasTxt ? 104 : 92));
             const spdSize = isBar ? (isPort ? 78 : 76) : (isPort ? 92 : 96);
             const glowY   = spdCy + (isBar ? (isPort ? 44 : 40) : 51);
             const unitY   = spdCy + (isBar ? (isPort ? 58 : 53) : 66);
-            const rpmTxtY = isBar ? (isPort ? 420 : 164) : (isPort ? 276 : 204);
-            const rpmBarY = isBar ? (isPort ? 444 : 178) : (isPort ? 296 : 220);
+            const rpmTxtY = isBar ? (isPort ? 420 : 162) : (isPort ? 276 : 200);
+            const rpmBarY = isBar ? (isPort ? 444 : 176) : (isPort ? 296 : 216);
             const rpmSegs = isBar ? (isPort ? 20 : 38) : (isPort ? 24 : 30);
 
-            if (elapsed >= 120) {
+            if (elapsed >= 80) {
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 if (hasTxt) {
                     ctx.fillStyle = tc.hex;
