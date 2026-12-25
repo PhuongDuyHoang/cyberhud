@@ -3059,7 +3059,17 @@ input[type="range"].range-high {
                             <option value="2">2 — Trắng &amp; Hổ phách nhẹ (Dịu mắt ban đêm)</option>
                         </select>
                     </div>
-                    <div class="field" style="grid-column: 1 / -1;">
+                    <div class="field">
+                        <label for="ev_bar_size">🔋 Cỡ chữ % Pin EV &amp; km còn lại</label>
+                        <select id="ev_bar_size" onchange="updateConfig()">
+                            <option value="1">1 — Siêu gọn (20px • Tối đa chỗ cho Tốc độ)</option>
+                            <option value="2">2 — Gọn vừa (26px)</option>
+                            <option value="3">3 — Trung bình (31px)</option>
+                            <option value="4" selected>4 — Lớn tiêu chuẩn (40–42px ★ Mặc định)</option>
+                            <option value="5">5 — Siêu to nổi bật (54px)</option>
+                        </select>
+                    </div>
+                    <div class="field">
                         <label for="show_image_holder">Khi không có biển tốc độ giới hạn</label>
                         <select id="show_image_holder" onchange="updateConfig()">
                             <option value="1">1 — Hiện vòng tròn biển chờ (--)</option>
@@ -3187,6 +3197,16 @@ input[type="range"].range-high {
                     </div>
                     <div class="ev-soc-bar-wrap">
                         <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
+                    </div>
+                    <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:12px; font-weight:700; color:#e2e8f0;">📐 Cỡ chữ % Pin &amp; số km còn lại:</span>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="seg-btn ev-size-btn" data-evsz="1" onclick="setEvBarSize(1)">1 · Nhỏ 20px</button>
+                            <button type="button" class="seg-btn ev-size-btn" data-evsz="2" onclick="setEvBarSize(2)">2 · Vừa 26px</button>
+                            <button type="button" class="seg-btn ev-size-btn" data-evsz="3" onclick="setEvBarSize(3)">3 · TB 31px</button>
+                            <button type="button" class="seg-btn ev-size-btn active" data-evsz="4" onclick="setEvBarSize(4)">4 · Lớn ★</button>
+                            <button type="button" class="seg-btn ev-size-btn" data-evsz="5" onclick="setEvBarSize(5)">5 · Siêu to 54px</button>
+                        </div>
                     </div>
                     <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px;">
                         <label for="evSocTestSlider">🧪 Kéo thử mức Pin % trên mô phỏng:</label>
@@ -4312,7 +4332,7 @@ class ConfigModel {
         const scr = isSimMode ? '6' : '6';
         const x7Lut = (typeof CAR_PROFILES !== 'undefined' && CAR_PROFILES.beijing_x7 && CAR_PROFILES.beijing_x7.defaultObdLut)
             ? CAR_PROFILES.beijing_x7.defaultObdLut : '';
-        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E`;
+        return `BKHN;car_profile=beijing_x7;display_rotation=3;show_clock=1;led_brightness=9;speed_limit_offset=0;auto_brightness=1;day_brightness=9;cloudy_brightness=7;dusk_brightness=2;night_brightness=1;obd_scan_duration=5;inactive_duration=1;show_image_holder=1;beep_limit_change=0;sleep_screen_mode=1;screen=${scr};speed_font_weight=400;speed_font_size=2;speed_color_mode=2;hud_color_theme=0;pause_between_beep=2;boot_screen_duration=0;boot_anim_mode=1;boot_text=;rpm_bar_enable=1;portrait_speed_pos=0;oem_hud_mask=15;obd_speed_scale=1000;obd_speed_offset=0;speed_source=0;speed_response=0;obd_lut=${x7Lut};bx7_can_enable=1;parked_mode=0;bx7_ui_mask=47095;top_slots=3,3:G|M|DST|C|AP|FR|H;top_slots_p=5:G|M|DST|AP|HFR;drive_left_mask=15;trip_mask=123;trip_order=0123456789AB;nav_mode=1;backlight_mode=0;lux_day=2500;lux_cloudy=400;lux_dusk=30;lux_night=2;night_can_cap=1;ev_soc_colors=20:FF2424,50:FF8C00,70:FFE600,100:22C55E;ev_bar_size=4`;
     }
 
     static normalizeViText(str) {
@@ -6667,30 +6687,84 @@ class HudPreviewController {
         return defs.filter(d => (mask & d.bit) !== 0).slice(0, maxRows);
     }
 
+    _evBarHeight(evBarSize) {
+        const s = Math.max(1, Math.min(5, parseInt(evBarSize, 10) || 4));
+        return [30, 36, 42, 50, 62][s - 1];
+    }
+
     _drawEvBottomBar(ctx, W, H, isPort, st, pal) {
         const mask = st.driveLeftMask || 0;
         const showSoc = (mask & 64) !== 0;
         const showRng = (mask & 4)  !== 0;
         if (!showSoc && !showRng) return;
 
-        // 1:1 visual match with firmware drawEvBottomBar() (50px tall: FontSign3D50 40px / FontSpeed52 42px + FontVn24 18px)
+        // 1:1 visual match with firmware drawEvBottomBar() across all 5 sizes (1=20px, 2=26px, 3=31px, 4=40/42px ★, 5=54px)
+        const evSz   = Math.max(1, Math.min(5, parseInt(st.evBarSize, 10) || 4));
+        const rawH   = this._evBarHeight(evSz);
         const scaleW = isPort ? (W / 240) : Math.min(1.15, W / 320);
-        const barH   = Math.round(50 * (isPort ? (H / 320) : (H / 240)));
+        const barH   = Math.round(rawH * (isPort ? (H / 320) : (H / 240)));
         const cy     = H - Math.round(barH / 2);
-        const digPx  = Math.round((isPort ? 44 : 48) * scaleW);
-        const unitPx = Math.round((isPort ? 22 : 24) * scaleW);
-        const batW   = Math.round((isPort ? 26 : 34) * scaleW);
-        const batH   = Math.round((isPort ? 18 : 22) * scaleW);
-        const nubW   = isPort ? 3 : 4;
-        const gapI   = Math.round((isPort ? 5 : 8) * scaleW);
-        const gapPct = isPort ? 2 : 3;
-        const gapKm  = isPort ? 3 : 4;
+        const dualPortBig = isPort && (evSz === 5) && showSoc && showRng;
+
+        let digPx, unitPx, batW, batH, nubW, gapI, gapPct, gapKm, vertBat = false;
+        if (evSz === 1) {
+            digPx  = Math.round(23 * scaleW);
+            unitPx = Math.round((isPort ? 11 : 15) * scaleW);
+            batW   = Math.round((isPort ? 20 : 22) * scaleW);
+            batH   = Math.round((isPort ? 13 : 14) * scaleW);
+            nubW   = isPort ? 2 : 3;
+            gapI   = Math.round((isPort ? 4 : 5) * scaleW);
+            gapPct = 2; gapKm = 3;
+        } else if (evSz === 2) {
+            digPx  = Math.round(30 * scaleW);
+            unitPx = Math.round(15 * scaleW);
+            batW   = Math.round((isPort ? 22 : 26) * scaleW);
+            batH   = Math.round((isPort ? 15 : 17) * scaleW);
+            nubW   = 3;
+            gapI   = Math.round((isPort ? 4 : 6) * scaleW);
+            gapPct = 2; gapKm = 3;
+        } else if (evSz === 3) {
+            digPx  = Math.round(36 * scaleW);
+            unitPx = Math.round((isPort ? 15 : 17) * scaleW);
+            batW   = Math.round((isPort ? 24 : 28) * scaleW);
+            batH   = Math.round((isPort ? 16 : 18) * scaleW);
+            nubW   = 3;
+            gapI   = Math.round((isPort ? 5 : 6) * scaleW);
+            gapPct = 2; gapKm = 3;
+        } else if (evSz === 4) {
+            digPx  = Math.round((isPort ? 44 : 48) * scaleW);
+            unitPx = Math.round((isPort ? 22 : 24) * scaleW);
+            batW   = Math.round((isPort ? 26 : 34) * scaleW);
+            batH   = Math.round((isPort ? 18 : 22) * scaleW);
+            nubW   = isPort ? 3 : 4;
+            gapI   = Math.round((isPort ? 5 : 8) * scaleW);
+            gapPct = isPort ? 2 : 3; gapKm = isPort ? 3 : 4;
+        } else {
+            digPx = Math.round(62 * scaleW);
+            if (dualPortBig) {
+                vertBat = true;
+                unitPx = Math.round(15 * scaleW);
+                batW   = Math.round(14 * scaleW);
+                batH   = Math.round(28 * scaleW);
+                nubW   = 0;
+                gapI   = Math.round(3 * scaleW);
+                gapPct = 1; gapKm = 2;
+            } else {
+                unitPx = Math.round(24 * scaleW);
+                batW   = Math.round(32 * scaleW);
+                batH   = Math.round(22 * scaleW);
+                nubW   = 4;
+                gapI   = Math.round(5 * scaleW);
+                gapPct = 2; gapKm = 3;
+            }
+        }
+
         const socPct = (st.testSocPct !== undefined) ? st.testSocPct : 65;
         const socCol = st.evSocColor || '#22c55e';
         const estKm  = Math.round(socPct * 4.02);
         const rngTxtCol = (estKm <= 40) ? '#ff2424' : ((estKm <= 80) ? '#fbbf24' : '#ffffff');
         const rngUnitCol = (estKm <= 40) ? '#ff2424' : pal.accent;
-        const baseOff = Math.round(digPx * 0.19); // Flush optical bottom-baseline alignment for '%' & 'km'
+        const baseOff = Math.round((digPx - unitPx) * 0.36);
 
         const drawSoc = (cxPos) => {
             ctx.save();
@@ -6699,26 +6773,43 @@ class HudPreviewController {
             const wDig = ctx.measureText(socStr).width;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             const wUnit = ctx.measureText('%').width;
-            const totalW = batW + nubW + gapI + wDig + gapPct + wUnit;
+            const iconW = vertBat ? batW : (batW + nubW);
+            const totalW = iconW + gapI + wDig + gapPct + wUnit;
             let x = Math.round(cxPos - totalW / 2);
-            if (x < 3) x = 3;
+            if (x < 2) x = 2;
 
-            // Bold horizontal EV battery icon with proportional charge fill colored by active SOC rule
-            const by = Math.round(cy - batH / 2);
-            ctx.strokeStyle = socCol;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.roundRect(x, by, batW, batH, 4);
-            ctx.stroke();
-            ctx.fillStyle = socCol;
-            const nubH = Math.max(6, Math.round(batH * 0.45));
-            ctx.fillRect(x + batW + 1, Math.round(cy - nubH / 2), nubW, nubH);
-            const fillMaxW = batW - 8;
-            let fillW = Math.round((socPct / 100) * fillMaxW);
-            if (socPct > 0 && fillW < 3) fillW = 3;
-            if (fillW > 0) ctx.fillRect(x + 4, by + 4, fillW, batH - 8);
+            if (vertBat) {
+                const topNubH = 3;
+                const bodyY = Math.round(cy - batH / 2 + 1);
+                ctx.fillStyle = socCol;
+                ctx.fillRect(Math.round(x + (batW - 6) / 2), bodyY - topNubH, 6, topNubH);
+                ctx.strokeStyle = socCol;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x, bodyY, batW, batH, 3);
+                ctx.stroke();
+                const fillMaxH = batH - 6;
+                let fillH = Math.round((socPct / 100) * fillMaxH);
+                if (socPct > 0 && fillH < 3) fillH = 3;
+                if (fillH > 0) ctx.fillRect(x + 3, bodyY + batH - 3 - fillH, batW - 6, fillH);
+            } else {
+                const by = Math.round(cy - batH / 2);
+                ctx.strokeStyle = socCol;
+                ctx.lineWidth = (batH >= 18) ? 2.2 : 1.8;
+                ctx.beginPath();
+                ctx.roundRect(x, by, batW, batH, (batH >= 18) ? 4 : 3);
+                ctx.stroke();
+                ctx.fillStyle = socCol;
+                const nubH = Math.max(5, Math.round(batH * 0.45));
+                ctx.fillRect(x + batW + 1, Math.round(cy - nubH / 2), nubW, nubH);
+                const pad = (batH >= 16) ? 4 : 3;
+                const fillMaxW = Math.max(4, batW - pad * 2);
+                let fillW = Math.round((socPct / 100) * fillMaxW);
+                if (socPct > 0 && fillW < 2) fillW = 2;
+                if (fillW > 0) ctx.fillRect(x + pad, by + pad, fillW, Math.max(3, batH - pad * 2));
+            }
 
-            const tx = x + batW + nubW + gapI;
+            const tx = x + iconW + gapI;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = socCol;
@@ -6739,7 +6830,7 @@ class HudPreviewController {
             const wUnit = ctx.measureText('km').width;
             const totalW = wDig + gapKm + wUnit;
             let x = Math.round(cxPos - totalW / 2);
-            if (x + totalW > W - 3) x = W - 3 - totalW;
+            if (x + totalW > W - 2) x = W - 2 - totalW;
 
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
@@ -6906,20 +6997,22 @@ class HudPreviewController {
         }
 
         // Exact 1:1 Y coordinates matching firmware/src/ui/OemHudRenderer.h!
+        const evBarH  = showEvBottom ? this._evBarHeight(st.evBarSize) : 0;
+        const evDelta = showEvBottom ? (evBarH - 50) : 0;
         let cruiseCy, spdY, spdH, mbuxArcCy, midTop, midH, signR, alertY, roadY;
         const availTop = (isSport && showRpm) ? 56 : ((isExpanded && topBarClear) ? 8 : 36);
-        const availBot = showEvBottom ? 268 : (isSport ? 282 : (showRpm ? (isMega ? 301 : 283) : 318));
+        const availBot = showEvBottom ? (320 - evBarH - 2) : (isSport ? 282 : (showRpm ? (isMega ? 301 : 283) : 318));
         if (!isExpanded) {
             if (showEvBottom && !speedAtBottom) {
                 cruiseCy  = 42;
                 spdY      = 50;
-                spdH      = isMega ? 102 : 96;
-                mbuxArcCy = 98;
-                midTop    = 155;
+                spdH      = (isMega ? 102 : 96) - evDelta;
+                mbuxArcCy = spdY + spdH / 2;
+                midTop    = 155 - evDelta;
                 midH      = 60;
                 signR     = 28;
-                alertY    = 216;
-                roadY     = 243;
+                alertY    = 216 - evDelta;
+                roadY     = 243 - evDelta;
             } else if (showEvBottom && speedAtBottom) {
                 midTop    = 36;
                 midH      = 60;
@@ -6928,8 +7021,8 @@ class HudPreviewController {
                 roadY     = 123;
                 cruiseCy  = 160;
                 spdY      = isMega ? 168 : 169;
-                spdH      = isMega ? 98  : 96;
-                mbuxArcCy = 216;
+                spdH      = (isMega ? 98 : 96) - evDelta;
+                mbuxArcCy = spdY + spdH / 2;
             } else if (!speedAtBottom) {
                 cruiseCy  = (isSport && showRpm) ? 64 : (isMega ? 44 : 46);
                 spdY      = (isSport && showRpm) ? 74 : (isMega ? 54 : 57);
@@ -7101,9 +7194,10 @@ class HudPreviewController {
         const isExpanded    = (oemMask !== 15);
         const yS = isBar ? (H / 240) : 1;
         const S = (v) => Math.round(v * yS);
+        const evBarH  = showEvBottom ? this._evBarHeight(st.evBarSize) : 0;
         const landTop = (isExpanded && topBarClear) ? 8 : 38;
-        const landBot = showEvBottom ? 188 : (showRpm ? 195 : 236);
-        const roadY   = showEvBottom ? 163 : (showRpm ? 169 : 196);
+        const landBot = showEvBottom ? (240 - evBarH - 2) : (showRpm ? 195 : 236);
+        const roadY   = showEvBottom ? (240 - evBarH - 27) : (showRpm ? 169 : 196);
 
         // Screen 9: Top Angled RPM + Left Speed + Right Dual Signs + Bottom OBD / Big EV Bar
         if (isSport) {
@@ -7118,27 +7212,31 @@ class HudPreviewController {
             const spdCx = hasRight9 ? Math.round(W * (st.isEx2 && this.scenario === 'clean' ? 0.50 : 0.29)) : cx;
             const spdMaxW9 = hasRight9 ? Math.round(W * 0.46) : Math.round(W * 0.90);
             const spd9Y = showCruiseHdr ? (showRpm ? 96 : (isExpanded ? (landTop + 18) : 62)) : (showRpm ? 78 : landTop);
-            const spd9Bot = showEvBottom ? 188 : 196;
-            const spd9H = isExpanded ? Math.max(92, (showTextLines && !hasRight9 ? (roadY - 3) : spd9Bot) - spd9Y) : (showRpm ? 90 : 104);
+            const spd9Bot = showEvBottom ? landBot : 196;
+            const spd9H = isExpanded ? Math.max(84, (showTextLines && !hasRight9 ? (roadY - 3) : spd9Bot) - spd9Y) : (showRpm ? 90 : Math.min(104, Math.max(80, spd9Bot - spd9Y)));
             if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(showRpm ? 82 : (isExpanded ? (landTop + 8) : 52)), sc, pal, overSpeed, showKmh);
             this._drawSpeedDigits(ctx, sc.speed, showRpm ? Math.min(st.speedSize, 3) : st.speedSize, st.speedWeight, spdCx, S(spd9Y + spd9H / 2), S(spd9H), spdCol, spdMaxW9, isExpanded);
 
             if (hasRight9) {
+                const road9Y  = showEvBottom ? roadY : 169;
+                const alert9Y = Math.min(141, road9Y - 22);
+                const sign9Y  = (alert9Y < 135) ? 94 : 106;
+                const dist9Y  = (alert9Y < 135) ? 62 : 73;
                 const sign1X = showNextAlert ? Math.round(W * 0.65) : Math.round(W * 0.77);
                 const sign2X = showSpeedSign ? Math.round(W * 0.85) : Math.round(W * 0.77);
-                if (showSpeedSign && (sc.limit > 0 || st.showImgHolder)) this._drawSpeedSign(ctx, sign1X, S(106), S(showNextAlert ? 26 : 33), sc.limit);
-                if (showNextAlert && sc.nextLimit > 0) this._drawSpeedSign(ctx, sign2X, S(106), S(showSpeedSign ? 22 : 27), sc.nextLimit);
+                if (showSpeedSign && (sc.limit > 0 || st.showImgHolder)) this._drawSpeedSign(ctx, sign1X, S(sign9Y), S(showNextAlert ? 25 : 32), sc.limit);
+                if (showNextAlert && sc.nextLimit > 0) this._drawSpeedSign(ctx, sign2X, S(sign9Y), S(showSpeedSign ? 21 : 26), sc.nextLimit);
                 if (showNextAlert && sc.distM > 0) {
                     ctx.fillStyle = '#ffffff'; ctx.font = '700 11px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(`${sc.distM} m`, sign2X, S(73));
+                    ctx.fillText(`${sc.distM} m`, sign2X, S(dist9Y));
                 }
                 if (showTextLines && sc.alert) {
                     ctx.fillStyle = '#ff3b3b'; ctx.font = '600 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(sc.alert, Math.round(W * 0.76), S(148));
+                    ctx.fillText(sc.alert, Math.round(W * 0.76), S(alert9Y + 7));
                 }
                 if (showTextLines && sc.road && !(st.isEx2 && this.scenario === 'clean')) {
                     ctx.fillStyle = '#cbd5e1'; ctx.font = '500 11.5px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(sc.road, Math.round(W * 0.76), S(173));
+                    ctx.fillText(sc.road, Math.round(W * 0.76), S(road9Y + 12));
                 }
             } else if (showTextLines && sc.road && !(st.isEx2 && this.scenario === 'clean')) {
                 ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -7172,7 +7270,7 @@ class HudPreviewController {
             const spdMaxW8 = hasRight8 ? Math.round(W * 0.50) : Math.round(W * 0.90);
             const spdY8 = showCruiseHdr ? (isExpanded ? (landTop + 18) : 58) : landTop;
             const spdBot8 = (!showEvBottom) ? 152 : (showTextLines ? (roadY - 3) : landBot);
-            const spdH8 = isExpanded ? Math.max(94, spdBot8 - spdY8) : (showEvBottom ? 108 : 96);
+            const spdH8 = isExpanded ? Math.max(84, spdBot8 - spdY8) : (showEvBottom ? Math.min(108, Math.max(80, spdBot8 - spdY8)) : 96);
             if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(landTop + 9), sc, pal, overSpeed, showKmh);
             this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(spdY8 + spdH8 / 2), S(spdH8), spdCol, spdMaxW8, isExpanded);
             if (!showEvBottom) {
@@ -7185,17 +7283,19 @@ class HudPreviewController {
 
             if (hasRight8) {
                 const r1X = Math.round(W * 0.69), r2X = showSpeedSign ? Math.round(W * 0.88) : Math.round(W * 0.78);
+                const alert8Y = Math.min(146, (showTextLines ? roadY : landBot) - 12);
+                const tight8  = (alert8Y < 140);
                 if (showSpeedSign && (sc.limit > 0 || st.showImgHolder)) {
-                    this._drawSpeedSign(ctx, (showNextAlert && sc.nextLimit > 0) ? r1X : Math.round(W * 0.78), S(80), S((showNextAlert && sc.nextLimit > 0) ? 24 : 33), sc.limit);
+                    this._drawSpeedSign(ctx, (showNextAlert && sc.nextLimit > 0) ? r1X : Math.round(W * 0.78), S(tight8 ? 72 : 80), S((showNextAlert && sc.nextLimit > 0) ? 24 : 33), sc.limit);
                 }
-                if (showNextAlert && sc.nextLimit > 0) this._drawSpeedSign(ctx, r2X, S(80), S(showSpeedSign ? 22 : 27), sc.nextLimit);
+                if (showNextAlert && sc.nextLimit > 0) this._drawSpeedSign(ctx, r2X, S(tight8 ? 72 : 80), S(showSpeedSign ? 22 : 27), sc.nextLimit);
                 if (showNextAlert && sc.distM > 0) {
                     ctx.fillStyle = '#ffffff'; ctx.font = '700 14px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(`${sc.distM} m`, Math.round(W * 0.78), S(120));
+                    ctx.fillText(`${sc.distM} m`, Math.round(W * 0.78), S(tight8 ? 110 : 120));
                 }
                 if (showTextLines && sc.alert) {
                     ctx.fillStyle = '#ff3b3b'; ctx.font = '600 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(sc.alert, Math.round(W * 0.78), S(146));
+                    ctx.fillText(sc.alert, Math.round(W * 0.78), S(alert8Y));
                 }
             }
         } else {
@@ -7229,14 +7329,14 @@ class HudPreviewController {
 
             const spdY = showCruiseHdr ? (isExpanded ? (landTop + 18) : 60) : landTop;
             const spdBot = showTextLines ? (roadY - 3) : landBot;
-            const spdH = isExpanded ? Math.max(94, spdBot - spdY) : 102;
+            const spdH = isExpanded ? Math.max(84, spdBot - spdY) : Math.min(102, Math.max(80, spdBot - spdY));
 
             if (showCruiseHdr) this._drawCruiseRow(ctx, spdCx, S(landTop + 8), sc, pal, overSpeed, showKmh);
             if (isMbux) {
-                const arcR = isExpanded ? Math.max(54, Math.min(70, Math.round(spdH * 0.45))) : 56;
-                const mbMaxW = isExpanded ? Math.min(126, Math.round(arcR * 1.72)) : 104;
-                this._drawMbuxArcs(ctx, spdCx, S(isExpanded ? (spdY + spdH / 2) : 106), S(arcR), sc.speed, sc.boost, overSpeed, st.theme, pal);
-                this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, spdCx, S(isExpanded ? (spdY + spdH / 2) : 108), S(isExpanded ? spdH : 90), spdCol, mbMaxW, isExpanded);
+                const arcR = (isExpanded || spdH < 96) ? Math.max(48, Math.min(70, Math.round(spdH * 0.45))) : 56;
+                const mbMaxW = (isExpanded || spdH < 96) ? Math.min(126, Math.round(arcR * 1.72)) : 104;
+                this._drawMbuxArcs(ctx, spdCx, S((isExpanded || spdH < 96) ? (spdY + spdH / 2) : 106), S(arcR), sc.speed, sc.boost, overSpeed, st.theme, pal);
+                this._drawSpeedDigits(ctx, sc.speed, Math.min(st.speedSize, 3), st.speedWeight, spdCx, S((isExpanded || spdH < 96) ? (spdY + spdH / 2) : 108), S((isExpanded || spdH < 96) ? spdH : 90), spdCol, mbMaxW, isExpanded);
             } else {
                 this._drawSpeedDigits(ctx, sc.speed, st.speedSize, st.speedWeight, spdCx, S(spdY + spdH / 2), S(spdH), spdCol, spdMaxW, isExpanded);
                 if (overSpeed) this._drawOverspeedGlow(ctx, spdCx, S(Math.min(landBot - 2, spdY + spdH + 1)), Math.min(W * 0.28, spdMaxW * 0.45));
@@ -7244,20 +7344,22 @@ class HudPreviewController {
 
             if (hasRightCol) {
                 const rightCx = Math.round(W * 0.86);
+                const alertRY = Math.min(142, (showTextLines ? roadY : landBot) - 14);
+                const tightR  = (alertRY < 138);
                 if (sc.distM > 0) {
                     ctx.fillStyle = '#ffffff'; ctx.font = '700 13.5px "Bahnschrift",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(`${sc.distM} m`, rightCx, S(52));
+                    ctx.fillText(`${sc.distM} m`, rightCx, S(50));
                 }
-                if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(94), S(24), sc.nextLimit);
+                if (sc.nextLimit > 0) this._drawSpeedSign(ctx, rightCx, S(tightR ? 89 : 94), S(tightR ? 22 : 24), sc.nextLimit);
                 if (showTextLines && sc.alert) {
                     ctx.fillStyle = '#ff3b3b'; ctx.font = '600 11px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(sc.alert.slice(0, 14), rightCx, S(142));
+                    ctx.fillText(sc.alert.slice(0, 14), rightCx, S(alertRY));
                 }
             }
         }
 
         // Road Name + Optional Bottom RPM Strip or Extra-Large EV Bottom Edge Bar
-        const roadCenterY = showEvBottom ? S(176) : (showRpm ? S(181) : S(204));
+        const roadCenterY = showEvBottom ? S(roadY + 13) : (showRpm ? S(181) : S(204));
         if (showTextLines && sc.road && !(st.isEx2 && this.scenario === 'clean')) {
             ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(sc.road, cx, roadCenterY);
@@ -8778,6 +8880,7 @@ class CyberHudApp {
             isEx2:             (carKey === 'geely_ex2'),
             testSocPct:        testSocPct,
             evSocColor:        evSocColor,
+            evBarSize:         valInt('ev_bar_size', 4),
             screenFamily:      this.screenFamily,
             isPortrait:        isPort,
             screen:            valInt('screen', 6),
@@ -9200,6 +9303,10 @@ class CyberHudApp {
         const obdLutStr = m.sortedObd.length > 0
             ? m.sortedObd.map(p => `${p.obd}:${p.car}`).join(',')
             : (hasDefaultObdLut ? 'OFF' : '');
+        const evBarSz = Math.max(1, Math.min(5, valInt('ev_bar_size', 4)));
+        document.querySelectorAll('.ev-size-btn').forEach(b => {
+            b.classList.toggle('active', parseInt(b.dataset.evsz, 10) === evBarSz);
+        });
         const str = 'BKHN'
             + ';car_profile=' + carProfile
             + ';engine_cc=' + (carObj ? carObj.engineCc : 1499)
@@ -9251,7 +9358,8 @@ class CyberHudApp {
             + ';lux_dusk=' + curve.lx1
             + ';lux_night=' + curve.lx0
             + ';night_can_cap=' + (curve.nightCap ? 1 : 0)
-            + ';ev_soc_colors=' + (this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC);
+            + ';ev_soc_colors=' + (this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC)
+            + ';ev_bar_size=' + evBarSz;
 
         this._renderLuxPreview(curve);
         if (this.hudPreview) this.hudPreview.render();
@@ -9317,6 +9425,7 @@ class CyberHudApp {
                         trip_mask: tripMask,
                         trip_order: tripOrder,
                         ev_soc_colors: this.evSocCtrl ? this.evSocCtrl.serialize() : EvSocColorController.DEFAULT_SPEC,
+                        ev_bar_size: evBarSz,
                     },
                 }, '*');
             }
@@ -9621,6 +9730,13 @@ class CyberHudApp {
             warnEl.hidden = true;
             warnEl.innerHTML = '';
         }
+    }
+
+    setEvBarSize(sz) {
+        const clamped = Math.max(1, Math.min(5, parseInt(sz, 10) || 4));
+        const el = document.getElementById('ev_bar_size');
+        if (el) el.value = String(clamped);
+        this.updateConfig();
     }
 
     setBrightnessLevel(sliderId, lv) {
@@ -10514,6 +10630,7 @@ window.updateEvSocMaxPct   = (i, v) => app.evSocCtrl.updateMaxPct(i, v);
 window.updateEvSocColor    = (i, c) => app.evSocCtrl.updateColor(i, c, false);
 window.updateEvSocColorLive= (i, c) => app.evSocCtrl.updateColor(i, c, true);
 window.setEvSocTestPct     = (p) => app.evSocCtrl.setTestSoc(p);
+window.setEvBarSize        = (sz) => app.setEvBarSize(sz);
 window.resetTripOrder      = () => app.tripCtrl.resetOrder();
 window.moveTripChip        = (e, b, d) => app.tripCtrl.moveChip(e, b, d);
 window.send                = () => app.send();
