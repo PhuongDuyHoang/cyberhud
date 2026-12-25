@@ -6101,15 +6101,20 @@ class HudPreviewController {
         const showRng = (mask & 4)  !== 0;
         if (!showSoc && !showRng) return;
 
-        const barH   = isPort ? 38 : 40;
-        const cy     = H - Math.round(barH / 2) + 1;
-        const digPx  = isPort ? 24 : 28;
-        const unitPx = isPort ? 15 : 18;
-        const batW   = isPort ? 22 : 28;
-        const batH   = isPort ? 13 : 16;
-        const nubW   = 3;
-        const gapI   = isPort ? 6 : 8;
+        // 1:1 visual match with firmware drawEvBottomBar() (50px tall: FontSign3D50 40px / FontSpeed52 42px + FontVn24 18px)
+        const scaleW = isPort ? (W / 240) : Math.min(1.15, W / 320);
+        const barH   = Math.round(50 * (isPort ? (H / 320) : (H / 240)));
+        const cy     = H - Math.round(barH / 2);
+        const digPx  = Math.round((isPort ? 44 : 48) * scaleW);
+        const unitPx = Math.round((isPort ? 22 : 24) * scaleW);
+        const batW   = Math.round((isPort ? 26 : 34) * scaleW);
+        const batH   = Math.round((isPort ? 18 : 22) * scaleW);
+        const nubW   = isPort ? 3 : 4;
+        const gapI   = Math.round((isPort ? 5 : 8) * scaleW);
+        const gapPct = isPort ? 2 : 3;
+        const gapKm  = isPort ? 3 : 4;
         const green  = '#22c55e';
+        const baseOff = Math.round(digPx * 0.19); // Flush optical bottom-baseline alignment for '%' & 'km'
 
         const drawSoc = (cxPos) => {
             ctx.save();
@@ -6117,30 +6122,31 @@ class HudPreviewController {
             const wDig = ctx.measureText('65').width;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             const wUnit = ctx.measureText('%').width;
-            const totalW = batW + nubW + gapI + wDig + 2 + wUnit;
+            const totalW = batW + nubW + gapI + wDig + gapPct + wUnit;
             let x = Math.round(cxPos - totalW / 2);
-            if (x < 6) x = 6;
+            if (x < 3) x = 3;
 
-            // Crisp horizontal EV battery with 65% green fill
+            // Bold horizontal EV battery icon with 65% proportional green fill
             const by = Math.round(cy - batH / 2);
             ctx.strokeStyle = green;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.roundRect(x, by, batW, batH, 3);
+            ctx.roundRect(x, by, batW, batH, 4);
             ctx.stroke();
             ctx.fillStyle = green;
-            ctx.fillRect(x + batW + 1, Math.round(cy - batH * 0.25), nubW, Math.max(4, Math.round(batH * 0.5)));
-            ctx.fillRect(x + 3, by + 3, Math.round((batW - 6) * 0.65), batH - 6);
+            const nubH = Math.max(6, Math.round(batH * 0.45));
+            ctx.fillRect(x + batW + 1, Math.round(cy - nubH / 2), nubW, nubH);
+            ctx.fillRect(x + 4, by + 4, Math.round((batW - 8) * 0.65), batH - 8);
 
             const tx = x + batW + nubW + gapI;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('65', tx, cy + 1);
+            ctx.fillText('65', tx, cy + 2);
             ctx.fillStyle = green;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('%', tx + wDig + 2, cy + 4);
+            ctx.fillText('%', tx + wDig + gapPct, cy + baseOff);
             ctx.restore();
         };
 
@@ -6150,24 +6156,24 @@ class HudPreviewController {
             const wDig = ctx.measureText('261').width;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
             const wUnit = ctx.measureText('km').width;
-            const totalW = wDig + 4 + wUnit;
+            const totalW = wDig + gapKm + wUnit;
             let x = Math.round(cxPos - totalW / 2);
-            if (x + totalW > W - 6) x = W - 6 - totalW;
+            if (x + totalW > W - 3) x = W - 3 - totalW;
 
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
             ctx.font = `700 ${digPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('261', x, cy + 1);
+            ctx.fillText('261', x, cy + 2);
             ctx.fillStyle = pal.accent;
             ctx.font = `700 ${unitPx}px "Bahnschrift","Segoe UI",sans-serif`;
-            ctx.fillText('km', x + wDig + 4, cy + 4);
+            ctx.fillText('km', x + wDig + gapKm, cy + baseOff);
             ctx.restore();
         };
 
         if (showSoc && showRng) {
-            drawSoc(Math.round(W * 0.245));
-            drawRng(Math.round(W * 0.755));
+            drawSoc(Math.round(W * (isPort ? 0.246 : 0.250)));
+            drawRng(Math.round(W * (isPort ? 0.754 : 0.762)));
         } else if (showSoc) {
             drawSoc(Math.round(W * 0.5));
         } else {
@@ -6306,16 +6312,36 @@ class HudPreviewController {
 
         // Exact 1:1 Y coordinates matching firmware/src/ui/OemHudRenderer.h!
         let cruiseCy, spdY, spdH, mbuxArcCy, midTop, midH, signR, alertY, roadY;
-        if (!speedAtBottom) {
+        if (showEvBottom && !speedAtBottom) {
+            cruiseCy  = 42;
+            spdY      = 50;
+            spdH      = isMega ? 102 : 96;
+            mbuxArcCy = 98;
+            midTop    = 155;
+            midH      = 60;
+            signR     = 28;
+            alertY    = 216;
+            roadY     = 243;
+        } else if (showEvBottom && speedAtBottom) {
+            midTop    = 36;
+            midH      = 60;
+            signR     = 28;
+            alertY    = 96;
+            roadY     = 123;
+            cruiseCy  = 160;
+            spdY      = isMega ? 168 : 169;
+            spdH      = isMega ? 98  : 96;
+            mbuxArcCy = 216;
+        } else if (!speedAtBottom) {
             cruiseCy  = (isSport && showRpm) ? 64 : (isMega ? 44 : 46);
             spdY      = (isSport && showRpm) ? 74 : (isMega ? 54 : 57);
-            spdH      = (isSport && showRpm) ? 88 : (isMega ? (showEvBottom ? 108 : 118) : 98);
+            spdH      = (isSport && showRpm) ? 88 : (isMega ? 118 : 98);
             mbuxArcCy = 106;
-            midTop    = isMega ? (showEvBottom ? 166 : 176) : ((isSport && showRpm) ? 165 : 161);
-            midH      = isMega ? (showEvBottom ? 60  : 68)  : ((isSport && showRpm) ? 62  : 68);
-            signR     = isMega ? (showEvBottom ? 29  : 33)  : ((isSport && showRpm) ? 28  : 31);
-            alertY    = isMega ? (showEvBottom ? 228 : 245) : (isSport ? 228 : (hasBottomBar ? 230 : 244));
-            roadY     = isMega ? (showEvBottom ? 255 : 273) : (isSport ? 255 : (hasBottomBar ? 256 : 274));
+            midTop    = isMega ? 176 : ((isSport && showRpm) ? 165 : 161);
+            midH      = isMega ? 68  : ((isSport && showRpm) ? 62  : 68);
+            signR     = isMega ? 33  : ((isSport && showRpm) ? 28  : 31);
+            alertY    = isMega ? 245 : (isSport ? 228 : (hasBottomBar ? 230 : 244));
+            roadY     = isMega ? 273 : (isSport ? 255 : (hasBottomBar ? 256 : 274));
         } else if (isSport) {
             midTop    = showRpm ? 57  : 38;
             midH      = showRpm ? 62  : 68;
@@ -6331,7 +6357,7 @@ class HudPreviewController {
             alertY    = 105; roadY = 132;
             cruiseCy  = hasBottomBar ? 166 : 176;
             spdY      = hasBottomBar ? 176 : 188;
-            spdH      = showEvBottom ? 102 : 118;
+            spdH      = 118;
             mbuxArcCy = spdY + 52;
         } else {
             midTop    = 38;  midH = 68; signR = 31;
@@ -6534,8 +6560,8 @@ class HudPreviewController {
             }
         }
 
-        // Road Name + Optional Bottom RPM Strip or Big EV Bottom Edge Bar
-        const roadY = (showRpm || showEvBottom) ? S(181) : S(204);
+        // Road Name + Optional Bottom RPM Strip or Extra-Large EV Bottom Edge Bar
+        const roadY = showEvBottom ? S(176) : (showRpm ? S(181) : S(204));
         if (sc.road && !(st.isEx2 && this.scenario === 'clean')) {
             ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(sc.road, cx, roadY);
