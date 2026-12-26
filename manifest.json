@@ -1,0 +1,352 @@
+{
+  "schema": 2,
+  "channel": "esp32s3",
+  "version": "5.23-EV-3PAIR",
+  "commit": "d08dd50",
+  "built_at": "2026-12-26 09:47 GMT+7",
+  "notes": "Thanh pin EV 3 cặp đối xứng & icon đường cao tốc",
+  "boards": {
+    "ES3C28P_28_S3": {
+      "id": "ES3C28P_28_S3",
+      "name": "ES3C28P 2.8\" IPS (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "version": "5.23-EV-3PAIR",
+      "lifecycle": "active",
+      "ota_supported": true,
+      "file": "CyberHUD_ES3C28P_28_S3.bin",
+      "download_name": "CyberHUD_ES3C28P_28_S3_v5.23-EV-3PAIR.bin",
+      "size": 3289984,
+      "ota_max": 4194304,
+      "sha256": "00ade6ef4566c208d83968fa3284c335d6cd7c9e8696571b11236ce540c69883"
+    },
+    "WHUD_GMT020_S3": {
+      "id": "WHUD_GMT020_S3",
+      "name": "W-HUD GMT020 2.0\" / Tiky 2.4\" (ESP32-S3)",
+      "chip": "ESP32-S3",
+      "version": "5.23-EV-3PAIR",
+      "lifecycle": "active",
+      "ota_supported": true,
+      "file": "CyberHUD_WHUD_GMT020_S3.bin",
+      "download_name": "CyberHUD_WHUD_GMT020_S3_v5.23-EV-3PAIR.bin",
+      "size": 3300160,
+      "ota_max": 4194304,
+      "sha256": "71c2b71c69990cd3b4fd7ef24ec45f5a6149ca8acdf2decaf98776faded70f43"
+    }
+  },
+  "frozen_boards": {
+    "CYD_24_ESP32": {
+      "id": "CYD_24_ESP32",
+      "name": "CYD 2.4\" (ESP32 • Dual-Mode BTDM)",
+      "chip": "ESP32",
+      "lifecycle": "frozen",
+      "ota_supported": false,
+      "locked_vehicle": "beijing_x7",
+      "frozen_version": "5.3-BTDM-DUAL",
+      "reason": "Bo mạch CYD 2.4\" 4MB (ESP32-D0WD) dành riêng cho Beijing X7 đã hoàn thiện ổn định và đóng băng (1 phân vùng Flash 3MB, không dùng Cloud OTA)."
+    }
+  },
+  "releases": [
+    {
+      "version": "5.23-EV-3PAIR",
+      "date": "2026-12-25",
+      "commit": "d08dd50",
+      "scopes": [
+        "ev_can"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Thanh pin EV 3 cặp đối xứng & icon đường cao tốc",
+      "highlights": [
+        "Bố cục 2 cụm × 3 cặp đối xứng ở mép dưới: Icon (Pin + Con đường), Số (% + km) & Đơn vị (% + km)",
+        "Thêm tùy chỉnh cỡ cặp đơn vị EV (% & km) tự chống đè chữ theo kích thước số"
+      ]
+    },
+    {
+      "version": "5.22-PRO-SIZING",
+      "date": "2026-12-25",
+      "commit": "45f6fe2",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tùy chỉnh cỡ số tốc độ, nét siêu mảnh & cỡ biển báo",
+      "highlights": [
+        "Nhập trực tiếp cỡ số tốc độ 40–150%, độ thanh mảnh nét 100–700 (Hairline đến Đậm)",
+        "Tùy chỉnh cỡ biển giới hạn tốc độ 50–150% tự cân bố cục 3 cột"
+      ],
+      "scopeHighlights": {
+        "ev_can": [
+          "Tùy chỉnh cỡ số Pin EV 14–64 px và cỡ icon Pin 0–180%"
+        ]
+      }
+    },
+    {
+      "version": "5.21-BOOT-EV-TXT",
+      "date": "2026-12-25",
+      "commit": "27ed2f3",
+      "scopes": [
+        "ev"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tùy biến hoặc ẩn dòng chữ EV POWER khi khởi động",
+      "highlights": [
+        "Cho phép đổi tên hoặc ẩn hoàn toàn chữ thanh năng lượng EV ở hiệu ứng khởi động Kiểu 1"
+      ]
+    },
+    {
+      "version": "5.20-FAST-BLE",
+      "date": "2026-12-25",
+      "commit": "63bfba4",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "recommended",
+      "title": "Khôi phục NimBLE BLE 5.0 tốc độ cao trên ESP32-S3",
+      "highlights": [
+        "Tăng tốc kết nối Vietmap Live & OBD2 (MTU 517, phản hồi 7.5ms, không còn độ trễ chuyển phiên)",
+        "Tối ưu RAM trống và độ ổn định khi chạy đồng thời Vietmap + OBD2"
+      ]
+    },
+    {
+      "version": "5.19-EV-BAR-SIZE",
+      "date": "2026-12-25",
+      "commit": "7cff186",
+      "scopes": [
+        "ev_can"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tùy chỉnh cỡ chữ Pin EV % và quãng đường còn lại",
+      "highlights": [
+        "Cho phép chọn 5 mức chiều cao số Pin EV & tầm đi km (20–54 px) trực tiếp trên Web Config"
+      ]
+    },
+    {
+      "version": "5.18-COB-DEEP-DIM",
+      "date": "2026-12-25",
+      "commit": "c97ebbb",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "WHUD_GMT020_S3"
+      ],
+      "bl_modes": [
+        0
+      ],
+      "severity": "recommended",
+      "title": "Điều sáng đèn COB 12V lai 1.5kHz/25kHz xuống sâu 0.3% ban đêm",
+      "highlights": [
+        "Hạ độ sáng ban đêm/hầm tối xuống tới 0.3% công suất quang học, loại bỏ chói kính lái",
+        "Tự động chuyển mượt sang 25kHz siêu êm ban ngày không kêu rít"
+      ]
+    },
+    {
+      "version": "5.17-EX2-FULL-SPD",
+      "date": "2026-12-25",
+      "commit": "5a31663",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Thu hồi thanh trên trống & phóng to số tốc độ lên 254px",
+      "highlights": [
+        "Tự thu hồi khoảng trống phía trên khi không dùng đèn báo để mở rộng số tốc độ tối đa",
+        "Nâng cấp streaming 16-bit không xé hình cho font DIN cỡ cực đại"
+      ]
+    },
+    {
+      "version": "5.16-EV-SOC-COL",
+      "date": "2026-12-25",
+      "commit": "4b638ac",
+      "scopes": [
+        "ev_can"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tùy biến ngưỡng màu % Pin EV (1–8 dải màu)",
+      "highlights": [
+        "Tự thiết lập các mốc % Pin và màu sắc cảnh báo theo ý muốn cho biểu tượng & số Pin"
+      ]
+    },
+    {
+      "version": "5.15-EX2-MAX-SPD",
+      "date": "2026-12-25",
+      "commit": "e64c92d",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Thêm 4 tùy chọn ẩn chi tiết OEM để phóng to tốc độ",
+      "highlights": [
+        "Bật/tắt độc lập chữ km/h, biển giới hạn, cảnh báo tiếp theo và 2 dòng tên đường để tự phóng to tốc độ"
+      ]
+    },
+    {
+      "version": "5.14-EX2-BIG-EV",
+      "date": "2026-12-25",
+      "commit": "dd2397f",
+      "scopes": [
+        "ev_can"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Phóng to chỉ số Pin EV % và tầm đi km ở mép dưới",
+      "highlights": [
+        "Tăng độ rõ nét của cụm Pin EV & quãng đường còn lại khi hắt lên kính lái"
+      ]
+    },
+    {
+      "version": "5.13-BX7-LUT",
+      "date": "2026-12-25",
+      "commit": "5e7ad1b",
+      "scopes": [
+        "beijing_x7"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "recommended",
+      "title": "Tích hợp sẵn bảng chuẩn tốc độ 30 mốc OBD cho Beijing X7",
+      "highlights": [
+        "Khớp 100% tốc độ đồng hồ Beijing X7 từ 5 đến 150 km/h ngay khi chọn hồ sơ xe, không cần nhập tay"
+      ]
+    },
+    {
+      "version": "5.12-GEELY-EX2",
+      "date": "2026-12-24",
+      "commit": "640ae87",
+      "scopes": [
+        "geely_ex2"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Hỗ trợ CAN thụ động & giao diện EV cho Geely EX2",
+      "highlights": [
+        "Đọc thụ động tốc độ 0x125, Pin SoC 0x17A, tầm đi 0x214 và cần số 0x165 không ghi lên bus xe"
+      ]
+    },
+    {
+      "version": "5.10-PORTRAIT-BOOT",
+      "date": "2026-12-24",
+      "commit": "2cff2d6",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tự tính sức chứa Thanh trạng thái & căn giữa đồng hồ động",
+      "highlights": [
+        "Khóa cố định 2 mũi tên xi-nhan ngoài cùng và tự căn khoảng cách đồng hồ/biểu tượng theo chiều rộng màn"
+      ]
+    },
+    {
+      "version": "5.8-OTA-STABLE",
+      "date": "2026-12-24",
+      "commit": "2ec2789",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "recommended",
+      "title": "Nâng cao độ ổn định Cloud OTA & dự phòng CDN tự động",
+      "highlights": [
+        "Khắc phục lỗi đứng giữa chừng khi tải OTA qua Wi-Fi yếu, tự chuyển sang máy chủ dự phòng jsDelivr SHA chính xác"
+      ]
+    },
+    {
+      "version": "5.5-PORTRAIT-OEM",
+      "date": "2026-12-24",
+      "commit": "568bc7a",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Tối ưu Màn Dọc 240×320 & 5 hiệu ứng khởi động OEM",
+      "highlights": [
+        "Bổ sung 5 màn hình khởi động phong cách xe sang và tối ưu bố cục màn dọc không cần phim dán kính"
+      ]
+    },
+    {
+      "version": "5.4-SMART-LUX",
+      "date": "2026-12-23",
+      "commit": "c3f5ae6",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "recommended",
+      "title": "Tự động điều sáng 4 mốc & chống chói đèn pha",
+      "highlights": [
+        "Nâng cấp đường cong độ sáng 4 mốc (Đêm/Phố/Ngày/Nắng), chống hụt bóng cây 1.6s và chống lóe đá pha 2.2s"
+      ]
+    },
+    {
+      "version": "5.1-CLEAN-HUD",
+      "date": "2026-12-23",
+      "commit": "ee3e4a9",
+      "scopes": [
+        "all"
+      ],
+      "boards": [
+        "all"
+      ],
+      "bl_modes": [],
+      "severity": "feature",
+      "title": "Biển tốc độ vector QCVN sắc nét & lọc logo rác Vietmap",
+      "highlights": [
+        "Tự nhận diện ảnh biển báo mờ từ Vietmap để vẽ lại bằng biển vector QCVN sắc nét",
+        "Tự ẩn logo/chữ chờ nhấp nháy của Vietmap khi đường thoáng"
+      ]
+    }
+  ]
+}
