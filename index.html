@@ -1272,6 +1272,25 @@ select.cselect-native { display: none !important; }
     flex-shrink: 0;
     line-height: 1;
 }
+.ui-ico {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    vertical-align: middle;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
+}
+.ui-btn--sm .ui-ico,
+.ui-btn--md .ui-ico { width: 15px; height: 15px; }
+.ui-btn--lg .ui-ico { width: 17px; height: 17px; }
+.ui-input-addon .ui-ico { width: 18px; height: 18px; }
+.ui-btn:hover:not(:disabled) .ui-ico--refresh { transform: rotate(90deg); }
+.ui-btn:hover:not(:disabled) .ui-ico--reset   { transform: rotate(-45deg); }
 .ui-btn__spinner {
     width: 14px;
     height: 14px;
@@ -4729,7 +4748,7 @@ input[type="range"].range-high {
                             <label class="toggle-chip active" draggable="true" data-idx="5"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="32" data-idx="5" checked onchange="onToggleChipChange(this)"><span class="order-badge">5</span><span class="chip-label">💧 Xăng đã dùng (L)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                             <label class="toggle-chip active" draggable="true" data-idx="6"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="64" data-idx="6" checked onchange="onToggleChipChange(this)"><span class="order-badge">6</span><span class="chip-label">📊 Tiêu hao TB (L/100)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                             <label class="toggle-chip" draggable="true" data-idx="7"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="128" data-idx="7" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🕒 Thời gian nổ máy</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                            <label class="toggle-chip" draggable="true" data-idx="8"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="256" data-idx="8" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔄 Vòng tua máy (RPM)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="8"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="256" data-idx="8" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🏎️ Vòng tua máy (RPM)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                             <label class="toggle-chip" draggable="true" data-idx="9"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="512" data-idx="9" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🚀 Áp suất Turbo (bar)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                             <label class="toggle-chip" draggable="true" data-idx="10"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1024" data-idx="10" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🌤️ Nhiệt ngoài trời (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
                             <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" data-tooltip="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
@@ -4886,7 +4905,7 @@ input[type="range"].range-high {
                         <div id="bootSimMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Vòng tua RPM</div>
                         <div class="boot-sim-actions">
                             <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" onclick="replayBootSim()">▶ Chạy lại mô phỏng</button>
-                            <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" id="bootSimLoopBtn" onclick="toggleBootSimLoop()">🔁 Tự lặp: BẬT</button>
+                            <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" id="bootSimLoopBtn" onclick="toggleBootSimLoop()"><span data-ui-icon="repeat"></span><span>Tự lặp: BẬT</span></button>
                             <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" onclick="testBootOnHud()">📡 Chạy thử lên HUD thật</button>
                         </div>
                     </div>
@@ -4988,7 +5007,7 @@ input[type="range"].range-high {
                         <div class="lux-hdr">
                             <div class="lux-title">📡 Cảm biến ánh sáng BH1750 / LDR (Cập nhật trực tiếp)</div>
                             <div class="lux-actions">
-                                <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
+                                <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" onclick="pollLiveLux(true)"><span data-ui-icon="refresh" data-ui-icon-mod="refresh"></span><span>Đọc Lux</span></button>
                                 <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
                                 <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" id="luxOverlayBtn" onclick="toggleHudLuxOverlay()">🖥️ Hiện lên HUD</button>
                             </div>
@@ -5391,7 +5410,7 @@ input[type="range"].range-high {
                 <div class="cloud-ota-hero" id="cloudOtaBox" style="margin-bottom:12px;">
                     <div class="priv-ota-hdr" style="margin-bottom:10px;">
                         <span class="ui-badge ui-badge--info" id="cloudOtaStatusBadge">☁️ Cloud OTA 1 chạm qua Wi-Fi</span>
-                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" id="privOtaCheckBtn" onclick="checkPrivateOta()">🔄 Kiểm tra bản mới</button>
+                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--xs" id="privOtaCheckBtn" onclick="checkPrivateOta()"><span data-ui-icon="refresh" data-ui-icon-mod="refresh"></span><span>Kiểm tra bản mới</span></button>
                     </div>
 
                     <div class="ota-ver-compare" id="otaVersionCompare">
@@ -5462,7 +5481,7 @@ input[type="range"].range-high {
                             <div class="ui-input-group">
                                 <input type="password" id="cloudWifiPass" placeholder="Nhập mật khẩu (để trống nếu đã lưu)" autocomplete="new-password">
                                 <button type="button" id="cloudWifiPassToggle" class="ui-input-addon" aria-pressed="false" data-tooltip="Hiện mật khẩu" aria-label="Hiện mật khẩu" onclick="toggleWifiPassVis()">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span data-ui-icon="eye"></span>
                                 </button>
                             </div>
                         </div>
@@ -5494,7 +5513,7 @@ input[type="range"].range-high {
                                 </div>
                                 <div class="field">
                                     <button type="button" class="ui-btn ui-btn--primary ui-btn--md ui-btn--full" id="fwDownloadSelectedBtn" onclick="downloadSelectedFirmware()">
-                                        ⬇️ Tải file Firmware (.bin) về máy
+                                        <span data-ui-icon="download"></span><span>Tải file Firmware (.bin) về máy</span>
                                     </button>
                                 </div>
                             </div>
@@ -5539,8 +5558,8 @@ input[type="range"].range-high {
                 </div>
                 <div class="sec-body">
                     <div class="ui-action-group" style="margin-bottom:14px;">
-                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--md" onclick="exportBackup()">⬇️ Xuất file sao lưu (.json)</button>
-                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--md" onclick="importBackup()">⬆️ Nhập file sao lưu</button>
+                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--md" onclick="exportBackup()"><span data-ui-icon="download"></span><span>Xuất file sao lưu (.json)</span></button>
+                        <button type="button" class="ui-btn ui-btn--secondary ui-btn--md" onclick="importBackup()"><span data-ui-icon="upload"></span><span>Nhập file sao lưu</span></button>
                     </div>
                     <details class="ota-fallback-details">
                         <summary>🔧 Xem chuỗi cấu hình kỹ thuật (Raw Config String gửi xuống HUD)</summary>
@@ -5658,6 +5677,46 @@ class ModalEscStack {
     static remove(entry) {
         const idx = ModalEscStack._stack.indexOf(entry);
         if (idx >= 0) ModalEscStack._stack.splice(idx, 1);
+    }
+}
+
+// === Module: core/UiIcon.js ===
+/**
+ * UiIcon — Canonical Shared Lucide-Style Inline SVG Icon Primitive
+ *
+ * Strict Inheritance Contract:
+ *   - Replaces boxy OS color emojis (🔄, 🔁, ⬇️, ⬆️) on action buttons with crisp
+ *     monochrome 24x24 vector strokes (`stroke="currentColor"`) that seamlessly
+ *     inherit every `.ui-btn` variant's foreground color and hover states.
+ *   - Single source of truth for both declarative HTML slots (`[data-ui-icon]`)
+ *     and dynamic JS controllers (`UiIcon.svg('refresh')`).
+ */
+class UiIcon {
+    static PATHS = {
+        refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+        repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+        'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+        'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+        eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        'eye-off': '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>',
+    };
+
+    static svg(name, { mod = '', className = '' } = {}) {
+        const inner = UiIcon.PATHS[name] || UiIcon.PATHS.refresh;
+        const cls = ['ui-ico', mod ? `ui-ico--${mod}` : '', className].filter(Boolean).join(' ');
+        return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+    }
+
+    static hydrate(root = document) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('[data-ui-icon]').forEach(slot => {
+            const name = slot.getAttribute('data-ui-icon');
+            const mod  = slot.getAttribute('data-ui-icon-mod') || '';
+            const extra = slot.getAttribute('data-ui-icon-cls') || '';
+            slot.outerHTML = UiIcon.svg(name, { mod, className: extra });
+        });
     }
 }
 
@@ -11103,7 +11162,7 @@ class BootSimController {
     toggleLoop() {
         this.loopEnabled = !this.loopEnabled;
         const btn = document.getElementById('bootSimLoopBtn');
-        if (btn) btn.textContent = this.loopEnabled ? '🔁 Tự lặp: BẬT' : '🔁 Tự lặp: TẮT';
+        if (btn) btn.innerHTML = `${UiIcon.svg('repeat')}<span>${this.loopEnabled ? 'Tự lặp: BẬT' : 'Tự lặp: TẮT'}</span>`;
         if (this.loopEnabled && !this.playing) this.play();
     }
 
@@ -11669,7 +11728,7 @@ class LuxCalibrationController extends BaseComponent {
                 warnEl.hidden = false;
                 warnEl.innerHTML =
                     `<div>🔥 <b>Cảnh báo nhiệt cao (Mức 9 — 100% MAX):</b> Đo thực tế 1h phòng mát đạt <b>~64°C</b>; nắng hè taplo nóng dễ lên <b>75–82°C</b> (&gt; ngưỡng bền 70°C LCD &amp; phim λ/2). Nên để <b>Mức 7 (~51–68°C)</b> cho chạy liên tục (hoặc đặt ngưỡng Lux Mốc 4 ≥ 2,000 lx để chỉ Turbo khi nắng gắt)!</div>`
-                    + `<div class="bright-heat-warn-foot"><button type="button" class="${quickBtnCls}" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
+                    + `<div class="bright-heat-warn-foot"><button type="button" class="${quickBtnCls}" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">${UiIcon.svg('arrow-down')}<span>Hạ về ${safeLabel}</span></button></div>`;
             }
         } else if (lv === 8 && !isSafeTurboDay) {
             sliderEl.classList.add('range-mild');
@@ -11678,7 +11737,7 @@ class LuxCalibrationController extends BaseComponent {
             warnEl.hidden = false;
             warnEl.innerHTML =
                 `<div>⚠️ <b>Lưu ý nhiệt nhẹ (Mức 8 — ~79% COB):</b> Phòng mát <b>~55°C</b>, trưa nắng có điều hòa <b>~66–72°C</b>. Chạy liên tục cả ngày khuyên dùng <b>Mức 7 (~61%)</b>.</div>`
-                + `<div class="bright-heat-warn-foot"><button type="button" class="${quickBtnCls}" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">⬇️ Hạ về ${safeLabel}</button></div>`;
+                + `<div class="bright-heat-warn-foot"><button type="button" class="${quickBtnCls}" onclick="setBrightnessLevel('${sliderId}', ${safeLv})">${UiIcon.svg('arrow-down')}<span>Hạ về ${safeLabel}</span></button></div>`;
         } else {
             warnEl.hidden = true;
             warnEl.innerHTML = '';
@@ -12371,7 +12430,7 @@ class OtaManagerController extends BaseComponent {
             if (hasUpdate) {
                 startBtn.textContent = `🚀 Cập nhật cho ${ev.vehicleName} lên v${ev.latestCloudVersion} (Cloud OTA)`;
             } else if (isUpToDate) {
-                startBtn.textContent = `🔄 Cài lại bản Cloud v${ev.latestCloudVersion} (Tùy chọn)`;
+                startBtn.innerHTML = `${UiIcon.svg('refresh', { mod: 'refresh' })}<span>Cài lại bản Cloud v${BaseComponent.escapeHtml(ev.latestCloudVersion)} (Tùy chọn)</span>`;
             } else if (ev.latestCloudVersion) {
                 startBtn.textContent = `🚀 Tự động cập nhật ngay lên v${ev.latestCloudVersion} (Cloud OTA)`;
             } else {
@@ -12523,9 +12582,7 @@ class OtaManagerController extends BaseComponent {
         if (btn) {
             btn.setAttribute('aria-pressed', show ? 'true' : 'false');
             btn.dataset.tooltip = show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
-            btn.innerHTML = show
-                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
-                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+            btn.innerHTML = UiIcon.svg(show ? 'eye-off' : 'eye');
         }
     }
 
@@ -12774,7 +12831,7 @@ class OtaManagerController extends BaseComponent {
                 className: 'priv-ota-dl-btn',
                 attrs: { type: 'button' },
                 dataset: { boardId: b.id },
-                html: `<span>⬇️ ${BaseComponent.escapeHtml(b.name)}</span><span class="dl-sub">v${BaseComponent.escapeHtml(ver)} • ${BaseComponent.escapeHtml(b.chip)} • ${mb} MB • SHA-256</span>`,
+                html: `<span style="display:inline-flex; align-items:center; gap:6px;">${UiIcon.svg('download')}<span>${BaseComponent.escapeHtml(b.name)}</span></span><span class="dl-sub">v${BaseComponent.escapeHtml(ver)} • ${BaseComponent.escapeHtml(b.chip)} • ${mb} MB • SHA-256</span>`,
             });
             btn.addEventListener('click', () => this.downloadBoardBinary(b.id));
             grid.appendChild(btn);
@@ -13012,6 +13069,7 @@ class CyberHudApp extends BaseComponent {
             onBannerStateChanged: () => this._updateSectionSummaries(),
         });
 
+        UiIcon.hydrate(document);
         this.selects.enhanceAll();
         this._initTransportMode();
         this.otaCtrl.initUi();
