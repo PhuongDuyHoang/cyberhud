@@ -319,6 +319,218 @@ button.secondary:hover {
     padding-bottom: 12px;
     margin-bottom: 12px;
 }
+
+/* ============================================================================
+ * COLLAPSIBLE CATEGORY CARDS (.sec-card) & PER-TAB ACCORDION TOOLBAR
+ * Keeps tabs clean & scannable while showing live active-setting summaries
+ * ============================================================================ */
+.tab-sec-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 12px 0;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.tab-sec-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+.tab-sec-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: var(--accent-light);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.tab-sec-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.sec-bulk-btn {
+    padding: 5px 11px !important;
+    font-size: 0.77rem !important;
+    border-radius: 8px !important;
+    background: rgba(30, 41, 59, 0.65) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    color: #cbd5e1 !important;
+    box-shadow: none !important;
+}
+.sec-bulk-btn:hover {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    color: #f8fafc !important;
+    transform: none !important;
+}
+
+.card.sec-card {
+    transition: padding 0.16s ease, margin-bottom 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.card.sec-card.is-collapsed {
+    padding: 13px 22px;
+    margin-bottom: 11px;
+    background: rgba(15, 23, 42, 0.76);
+}
+.card.sec-card.is-collapsed:hover {
+    border-color: rgba(56, 189, 248, 0.4);
+    background: rgba(17, 26, 44, 0.92);
+}
+.sec-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 13px;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+.sec-hdr:focus-visible {
+    box-shadow: var(--focus-ring);
+    border-radius: 10px;
+}
+.card.sec-card.is-collapsed > .sec-hdr {
+    border-bottom-color: transparent;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+.sec-hdr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.sec-title {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--accent-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.3;
+    transition: color 0.15s ease;
+}
+.sec-hdr:hover .sec-title {
+    color: #7dd3fc;
+}
+.sec-summary {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card.sec-card:not(.is-collapsed) .sec-summary {
+    color: #64748b;
+}
+.sec-hdr-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.sec-chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    color: var(--accent-light);
+    font-size: 0.9rem;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, border-color 0.15s ease;
+}
+.sec-hdr:hover .sec-chevron {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
+}
+.card.sec-card.is-collapsed > .sec-hdr .sec-chevron {
+    transform: rotate(-90deg);
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.24);
+}
+.card.sec-card.is-collapsed:hover > .sec-hdr .sec-chevron {
+    color: var(--accent-light);
+    border-color: rgba(56, 189, 248, 0.45);
+}
+.sec-body {
+    display: block;
+    overflow: visible;
+    animation: secOpenFade 0.18s ease;
+}
+.card.sec-card.is-collapsed > .sec-body {
+    display: none;
+}
+.card.sec-card.is-collapsed .sec-open-only {
+    display: none !important;
+}
+@keyframes secOpenFade {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.num-tune-box.span-full {
+    grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+    .tab-sec-toolbar {
+        padding: 7px 10px;
+        margin-bottom: 10px;
+        gap: 6px;
+    }
+    .tab-sec-meta { font-size: 0.76rem; }
+    .sec-bulk-btn { padding: 5px 8px !important; font-size: 0.74rem !important; }
+    .card.sec-card.is-collapsed {
+        padding: 11px 13px;
+        margin-bottom: 9px;
+    }
+    .sec-hdr {
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+    }
+    .sec-title { font-size: 0.94rem; }
+    .sec-summary {
+        font-size: 0.74rem;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    .sec-chevron {
+        width: 26px;
+        height: 26px;
+        font-size: 0.84rem;
+    }
+}
 .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2485,10 +2697,14 @@ select.cselect-native { display: none !important; }
         top: 94px;
         padding: 9px 10px;
     }
-    .hud-live-preview-card.is-pinned .card-hdr-row {
+    .hud-live-preview-card.is-pinned .card-hdr-row,
+    .hud-live-preview-card.is-pinned .sec-hdr {
         margin-bottom: 6px !important;
         padding-bottom: 6px;
         gap: 6px;
+    }
+    .hud-live-preview-card.is-pinned .sec-summary {
+        display: none;
     }
     .hud-live-preview-card.is-pinned h2 {
         font-size: 0.84rem;
@@ -3393,482 +3609,549 @@ input[type="range"].range-high {
         <!-- TAB 1: GIAO DIỆN HUD (NGANG / DỌC • BỐ CỤC • STATUS BAR • EV / OBD)    -->
         <!-- ====================================================================== -->
         <section class="tab-panel active" id="tab-ui">
-            <!-- Card 1A: Bước 1 Chọn Loại Màn Hình (4:3 vs Màn Dài Bar) → Bước 2 Hướng Ngang/Dọc & Hắt Kính -->
-            <div class="card">
-                <div class="card-hdr-row" style="margin-bottom:14px;">
-                    <h2 style="margin:0; border:none; padding:0;">1. Chọn Loại Màn Hình &amp; Hướng Hiển Thị</h2>
-                    <span id="screenAutoDetectBadge" class="hw-detect-badge" style="display:none;">✓ Tự nhận từ HUD</span>
+            <div class="tab-sec-toolbar" data-tab="ui">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Giao diện</span>
+                    <span class="tab-sec-count" id="secCount-ui">1 / 7 đang mở</span>
                 </div>
-
-                <!-- BƯỚC 1: Chọn Loại Màn Hình (Form-factor) -->
-                <div class="step-subhdr">Bước 1 • Chọn Loại Màn Hình đang dùng</div>
-                <div class="screen-type-grid">
-                    <button type="button" class="orient-big-btn active" id="screenFamBtn43" onclick="setScreenFamily('4:3')">
-                        <div class="screen-ico r43"><span>4:3</span></div>
-                        <div class="orient-txt">
-                            <div class="orient-title">Màn 4:3 Chuẩn (2.0" – 2.8")</div>
-                            <div class="orient-sub">320×240 / 240×320 · Đèn COB 12V · Tiky 2.4" Zin · CYD 2.4" · ES3C28P 2.8"</div>
-                        </div>
-                    </button>
-                    <button type="button" class="orient-big-btn" id="screenFamBtnBar" onclick="setScreenFamily('bar')">
-                        <div class="screen-ico rbar"><span>2.4:1</span></div>
-                        <div class="orient-txt">
-                            <div class="orient-title">Màn Dài / Thanh Bar (3.99") <span class="screen-badge-soon">Sắp ra mắt</span></div>
-                            <div class="orient-sub">960×400 / 400×960 · TDO 3.99" IPS QSPI toàn cảnh siêu rộng · 2× Quạt 4015</div>
-                        </div>
-                    </button>
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('ui')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('ui')">Thu gọn hết</button>
                 </div>
-
-                <!-- BƯỚC 1B: Phiên bản phần cứng tương ứng loại màn -->
-                <div class="screen-hw-wrap">
-                    <span class="seg-lbl" id="screenHwLabel">Phiên bản phần cứng:</span>
-                    <div class="screen-hw-pills" id="screenHwPills"></div>
-                </div>
-
-                <div id="barPreviewBanner" class="bar-preview-banner" style="display:none;">
-                    🚧 <b>Chế độ Xem trước Màn Dài 3.99" (960×400 • Tỷ lệ 2.4:1):</b> Giao diện bố cục &amp; Mô phỏng khởi động 60fps đã sẵn sàng chuẩn màn thanh dài; Firmware QSPI sẽ tự mở khóa OTA khi hoàn thiện bo mạch thực tế.
-                </div>
-
-                <!-- BƯỚC 2: Chọn Hướng Ngang / Dọc & Chiều Hắt Kính -->
-                <div class="step-subhdr" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">Bước 2 • Chọn Hướng Xoay (Ngang / Dọc) &amp; Chiều Hắt Kính</div>
-                <div class="orient-grid-2">
-                    <button type="button" class="orient-big-btn active" id="orientBtnLand" onclick="setOrientPart('mode','land')">
-                        <div class="orient-ico land" id="orientIcoLand"><span>320×240</span></div>
-                        <div class="orient-txt">
-                            <div class="orient-title" id="orientTitleLand">Màn Ngang (320×240)</div>
-                            <div class="orient-sub" id="orientSubLand">Thanh trạng thái 9 ô + 5 dòng OBD cột trái · Cân đối đa thông tin</div>
-                        </div>
-                    </button>
-                    <button type="button" class="orient-big-btn" id="orientBtnPort" onclick="setOrientPart('mode','port')">
-                        <div class="orient-ico port" id="orientIcoPort"><span>240<br>×320</span></div>
-                        <div class="orient-txt">
-                            <div class="orient-title" id="orientTitlePort">Màn Dọc (240×320)</div>
-                            <div class="orient-sub" id="orientSubPort">Tối ưu sáng không cần phim · Lưu riêng Status 3–5 ô bỏ giờ &amp; 3 dòng OBD to</div>
-                        </div>
-                    </button>
-                </div>
-
-                <div class="orient-sub-row">
-                    <div class="seg-group">
-                        <span class="seg-lbl">Kiểu chiếu:</span>
-                        <button type="button" class="seg-btn" id="projBtnMirror" onclick="setOrientPart('proj','mirror')">🪞 Hắt kính lái (Lật ảnh)</button>
-                        <button type="button" class="seg-btn active" id="projBtnNormal" onclick="setOrientPart('proj','normal')">👁️ Nhìn trực tiếp</button>
-                    </div>
-                    <div class="seg-group">
-                        <span class="seg-lbl">Xoay dây / Đầu:</span>
-                        <button type="button" class="seg-btn" id="flipBtn1" onclick="setOrientPart('flip','1')">Chiều 1</button>
-                        <button type="button" class="seg-btn active" id="flipBtn2" onclick="setOrientPart('flip','2')">↻ Chiều 2 (Đảo 180°)</button>
-                    </div>
-                </div>
-                <div id="orientSummaryPill" class="orient-summary-pill">Đang chọn: Màn 4:3 · COB 12V · Màn Ngang · Nhìn trực tiếp · Chiều 2 (display_rotation = 3)</div>
             </div>
 
-            <!-- Live HUD Driving Preview Stage (1:1 real-time mirror of active config!) -->
-            <div class="card hud-live-preview-card" id="hudLivePreviewCard">
-                <div class="card-hdr-row" style="margin-bottom:12px;">
-                    <h2 style="margin:0; border:none; padding:0;">👁️ Mô Phỏng Trực Tiếp Màn Hình HUD (Theo Cấu Hình Hiện Tại)</h2>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button type="button" id="hudPrevMirrorBtn" class="secondary chip-preset-btn" onclick="toggleHudPreviewMirror()">🪞 Xem lật gương</button>
-                        <button type="button" id="hudPrevPinBtn" class="secondary chip-preset-btn" onclick="toggleHudPreviewPin()">📌 Ghim khi cuộn</button>
+            <!-- Live HUD Driving Preview Stage (Open by default, collapsible & pinnable!) -->
+            <div class="card sec-card hud-live-preview-card" id="hudLivePreviewCard" data-sec="ui-preview" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">👁️ Mô Phỏng Trực Tiếp Màn Hình HUD</h2>
+                        <span class="sec-summary" id="secSum-ui-preview">Màn Ngang 320×240 · Kiểu 6 · Có cảnh báo</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <button type="button" id="hudPrevMirrorBtn" class="secondary chip-preset-btn sec-open-only" onclick="event.stopPropagation(); toggleHudPreviewMirror()">🪞 Xem lật gương</button>
+                        <button type="button" id="hudPrevPinBtn" class="secondary chip-preset-btn sec-open-only" onclick="event.stopPropagation(); toggleHudPreviewPin()">📌 Ghim khi cuộn</button>
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
-                <div class="hud-prev-stage">
-                    <div class="boot-sim-bezel">
-                        <canvas id="hudPreviewCanvas" width="320" height="240"></canvas>
-                    </div>
-                    <div id="hudPrevMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Kiểu 6 • RPM</div>
-                    <div class="hud-prev-scen-row">
-                        <button type="button" class="seg-btn hud-prev-scen-btn active" data-scen="alert" onclick="setHudPreviewScenario('alert')">🚗 Có cảnh báo</button>
-                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="cruise" onclick="setHudPreviewScenario('cruise')">⚡ Cruise Control</button>
-                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="overspeed" onclick="setHudPreviewScenario('overspeed')">🚨 Quá tốc độ</button>
-                        <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="clean" onclick="setHudPreviewScenario('clean')">🛣️ Đường thoáng</button>
-                    </div>
-                    <div id="hudPrevSocWrap" class="hud-prev-soc-strip" style="display:none;">
-                        <label for="hudPrevSocSlider">🔋 Thử mức Pin EV:</label>
-                        <input type="range" id="hudPrevSocSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
-                        <span id="hudPrevSocBadge" class="ev-soc-test-badge">65% · ~261 km</span>
+                <div class="sec-body">
+                    <div class="hud-prev-stage">
+                        <div class="boot-sim-bezel">
+                            <canvas id="hudPreviewCanvas" width="320" height="240"></canvas>
+                        </div>
+                        <div id="hudPrevMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Kiểu 6 • RPM</div>
+                        <div class="hud-prev-scen-row">
+                            <button type="button" class="seg-btn hud-prev-scen-btn active" data-scen="alert" onclick="setHudPreviewScenario('alert')">🚗 Có cảnh báo</button>
+                            <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="cruise" onclick="setHudPreviewScenario('cruise')">⚡ Cruise Control</button>
+                            <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="overspeed" onclick="setHudPreviewScenario('overspeed')">🚨 Quá tốc độ</button>
+                            <button type="button" class="seg-btn hud-prev-scen-btn" data-scen="clean" onclick="setHudPreviewScenario('clean')">🛣️ Đường thoáng</button>
+                        </div>
+                        <div id="hudPrevSocWrap" class="hud-prev-soc-strip" style="display:none;">
+                            <label for="hudPrevSocSlider">🔋 Thử mức Pin EV:</label>
+                            <input type="range" id="hudPrevSocSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
+                            <span id="hudPrevSocBadge" class="ev-soc-test-badge">65% · ~261 km</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 1B: Bố cục 4 kiểu OEM tối ưu theo hướng + Chữ số & Màu sắc -->
-            <div class="card">
-                <h2 id="layoutCardTitle">2. Bố cục Hiển thị &amp; Kiểu Chữ Số</h2>
-
-                <!-- Portrait-only vertical zone swap (Speed Top vs Speed Bottom / Alerts Top!) -->
-                <div id="portraitPosWrap" class="port-pos-wrap" style="display:none;">
-                    <span class="seg-lbl">Bố trí trên / dưới (Màn Dọc):</span>
-                    <div class="port-pos-grid">
-                        <button type="button" class="seg-btn active" id="portPosTopBtn" onclick="setPortraitSpeedPos(0)">⬆️ Tốc độ ở TRÊN · Cảnh báo &amp; Biển ở dưới</button>
-                        <button type="button" class="seg-btn" id="portPosBotBtn" onclick="setPortraitSpeedPos(1)">⬇️ Cảnh báo &amp; Biển lên TRÊN · Tốc độ xuống DƯỚI</button>
+            <!-- Card 1: Bước 1 Chọn Loại Màn Hình (4:3 vs Màn Dài Bar) → Bước 2 Hướng Ngang/Dọc & Hắt Kính -->
+            <div class="card sec-card is-collapsed" data-sec="ui-screen" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">1. Loại Màn Hình &amp; Hướng Hiển Thị</h2>
+                        <span class="sec-summary" id="secSum-ui-screen">COB 12V 2.0"/2.4" · Màn Ngang 320×240 · Nhìn trực tiếp</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span id="screenAutoDetectBadge" class="hw-detect-badge" style="display:none;">✓ Tự nhận từ HUD</span>
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
-                <div class="layout-card-grid" id="oemLayoutCards">
-                    <button type="button" class="layout-card active" data-scr="6" onclick="selectHudScreen(6)">
-                        <div class="lc-num">Kiểu 6 ★</div>
-                        <div class="lc-name" id="lc6Name">Chuẩn 3 cột cân đối</div>
-                        <div class="lc-desc" id="lc6Desc">Số tốc độ giữa + Thông số trái + Cảnh báo phải + RPM đáy</div>
-                    </button>
-                    <button type="button" class="layout-card" data-scr="7" onclick="selectHudScreen(7)">
-                        <div class="lc-num">Kiểu 7</div>
-                        <div class="lc-name" id="lc7Name">Cung tròn MBUX</div>
-                        <div class="lc-desc" id="lc7Desc">Tốc độ ở giữa + 2 cung Tốc độ/Turbo đối xứng + RPM đáy</div>
-                    </button>
-                    <button type="button" class="layout-card" data-scr="8" onclick="selectHudScreen(8)">
-                        <div class="lc-num">Kiểu 8</div>
-                        <div class="lc-name" id="lc8Name">Số tốc độ cực lớn</div>
-                        <div class="lc-desc" id="lc8Desc">Số cỡ lớn siêu nét + Biển báo bên cạnh + RPM đáy</div>
-                    </button>
-                    <button type="button" class="layout-card" data-scr="9" onclick="selectHudScreen(9)">
-                        <div class="lc-num">Kiểu 9</div>
-                        <div class="lc-name" id="lc9Name">Thể thao vát chéo</div>
-                        <div class="lc-desc" id="lc9Desc">Dải RPM vát chéo trên + Dải thông số OBD2 ở đáy</div>
-                    </button>
+                <div class="sec-body">
+                    <!-- BƯỚC 1: Chọn Loại Màn Hình (Form-factor) -->
+                    <div class="step-subhdr">Bước 1 • Chọn Loại Màn Hình đang dùng</div>
+                    <div class="screen-type-grid">
+                        <button type="button" class="orient-big-btn active" id="screenFamBtn43" onclick="setScreenFamily('4:3')">
+                            <div class="screen-ico r43"><span>4:3</span></div>
+                            <div class="orient-txt">
+                                <div class="orient-title">Màn 4:3 Chuẩn (2.0" – 2.8")</div>
+                                <div class="orient-sub">320×240 / 240×320 · Đèn COB 12V · Tiky 2.4" Zin · CYD 2.4" · ES3C28P 2.8"</div>
+                            </div>
+                        </button>
+                        <button type="button" class="orient-big-btn" id="screenFamBtnBar" onclick="setScreenFamily('bar')">
+                            <div class="screen-ico rbar"><span>2.4:1</span></div>
+                            <div class="orient-txt">
+                                <div class="orient-title">Màn Dài / Thanh Bar (3.99") <span class="screen-badge-soon">Sắp ra mắt</span></div>
+                                <div class="orient-sub">960×400 / 400×960 · TDO 3.99" IPS QSPI toàn cảnh siêu rộng · 2× Quạt 4015</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- BƯỚC 1B: Phiên bản phần cứng tương ứng loại màn -->
+                    <div class="screen-hw-wrap">
+                        <span class="seg-lbl" id="screenHwLabel">Phiên bản phần cứng:</span>
+                        <div class="screen-hw-pills" id="screenHwPills"></div>
+                    </div>
+
+                    <div id="barPreviewBanner" class="bar-preview-banner" style="display:none;">
+                        🚧 <b>Chế độ Xem trước Màn Dài 3.99" (960×400 • Tỷ lệ 2.4:1):</b> Giao diện bố cục &amp; Mô phỏng khởi động 60fps đã sẵn sàng chuẩn màn thanh dài; Firmware QSPI sẽ tự mở khóa OTA khi hoàn thiện bo mạch thực tế.
+                    </div>
+
+                    <!-- BƯỚC 2: Chọn Hướng Ngang / Dọc & Chiều Hắt Kính -->
+                    <div class="step-subhdr" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">Bước 2 • Chọn Hướng Xoay (Ngang / Dọc) &amp; Chiều Hắt Kính</div>
+                    <div class="orient-grid-2">
+                        <button type="button" class="orient-big-btn active" id="orientBtnLand" onclick="setOrientPart('mode','land')">
+                            <div class="orient-ico land" id="orientIcoLand"><span>320×240</span></div>
+                            <div class="orient-txt">
+                                <div class="orient-title" id="orientTitleLand">Màn Ngang (320×240)</div>
+                                <div class="orient-sub" id="orientSubLand">Thanh trạng thái 9 ô + 5 dòng OBD cột trái · Cân đối đa thông tin</div>
+                            </div>
+                        </button>
+                        <button type="button" class="orient-big-btn" id="orientBtnPort" onclick="setOrientPart('mode','port')">
+                            <div class="orient-ico port" id="orientIcoPort"><span>240<br>×320</span></div>
+                            <div class="orient-txt">
+                                <div class="orient-title" id="orientTitlePort">Màn Dọc (240×320)</div>
+                                <div class="orient-sub" id="orientSubPort">Tối ưu sáng không cần phim · Lưu riêng Status 3–5 ô bỏ giờ &amp; 3 dòng OBD to</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="orient-sub-row">
+                        <div class="seg-group">
+                            <span class="seg-lbl">Kiểu chiếu:</span>
+                            <button type="button" class="seg-btn" id="projBtnMirror" onclick="setOrientPart('proj','mirror')">🪞 Hắt kính lái (Lật ảnh)</button>
+                            <button type="button" class="seg-btn active" id="projBtnNormal" onclick="setOrientPart('proj','normal')">👁️ Nhìn trực tiếp</button>
+                        </div>
+                        <div class="seg-group">
+                            <span class="seg-lbl">Xoay dây / Đầu:</span>
+                            <button type="button" class="seg-btn" id="flipBtn1" onclick="setOrientPart('flip','1')">Chiều 1</button>
+                            <button type="button" class="seg-btn active" id="flipBtn2" onclick="setOrientPart('flip','2')">↻ Chiều 2 (Đảo 180°)</button>
+                        </div>
+                    </div>
+                    <div id="orientSummaryPill" class="orient-summary-pill">Đang chọn: Màn 4:3 · COB 12V · Màn Ngang · Nhìn trực tiếp · Chiều 2 (display_rotation = 3)</div>
                 </div>
+            </div>
 
-                <details class="legacy-screens-details" id="legacyScreensDetails">
-                    <summary>▸ Mở rộng: 6 kiểu giao diện Vietmap cổ điển (0 – 5)</summary>
-                    <div class="legacy-grid">
-                        <button type="button" class="layout-card compact" data-scr="0" onclick="selectHudScreen(0)"><div class="lc-num">Kiểu 0</div><div class="lc-desc">Biển giới hạn ở giữa</div></button>
-                        <button type="button" class="layout-card compact" data-scr="1" onclick="selectHudScreen(1)"><div class="lc-num">Kiểu 1</div><div class="lc-desc">Tốc độ giữa + 2 biển</div></button>
-                        <button type="button" class="layout-card compact" data-scr="2" onclick="selectHudScreen(2)"><div class="lc-num">Kiểu 2</div><div class="lc-desc">Số siêu to + chữ giới hạn</div></button>
-                        <button type="button" class="layout-card compact" data-scr="3" onclick="selectHudScreen(3)"><div class="lc-num">Kiểu 3</div><div class="lc-desc">Siêu tối giản (ẩn icon)</div></button>
-                        <button type="button" class="layout-card compact" data-scr="4" onclick="selectHudScreen(4)"><div class="lc-num">Kiểu 4</div><div class="lc-desc">Chỉ số tốc độ toàn màn</div></button>
-                        <button type="button" class="layout-card compact" data-scr="5" onclick="selectHudScreen(5)"><div class="lc-num">Kiểu 5</div><div class="lc-desc">Tốc độ kéo dài + 2 biển</div></button>
+            <!-- Card 2: Bố cục 4 kiểu OEM + Ẩn bớt chi tiết để phóng to số tốc độ -->
+            <div class="card sec-card is-collapsed" data-sec="ui-layout" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title" id="layoutCardTitle">2. Bố Cục Màn Ngang 320×240 &amp; Ẩn Bớt Chi Tiết</h2>
+                        <span class="sec-summary" id="secSum-ui-layout">Kiểu 6 · Hiện đủ chi tiết</span>
                     </div>
-                </details>
-
-                <div class="num-tune-grid">
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">📏 Độ to số tốc độ</div>
-                                <div class="num-tune-sub">Nhập số 40–150% (hỗ trợ cấp nhỏ hơn &amp; siêu to)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="speed_font_size" class="num-tune-inp" min="40" max="150" step="1" value="95" oninput="onNumTuneInput('speed_font_size',this.value)" onchange="onNumTuneInput('speed_font_size',this.value,true)">
-                                <span class="num-tune-unit">%</span>
-                            </div>
-                        </div>
-                        <input type="range" id="speed_font_size_rng" min="40" max="150" step="1" value="95" oninput="onNumTuneInput('speed_font_size',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="55" onclick="setNumTune('speed_font_size',55)">55% Nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="70" onclick="setNumTune('speed_font_size',70)">70% Gọn</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="82" onclick="setNumTune('speed_font_size',82)">82%</button>
-                            <button type="button" class="num-tune-pill active" data-tune="speed_font_size" data-val="95" onclick="setNumTune('speed_font_size',95)">95% ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="108" onclick="setNumTune('speed_font_size',108)">108% Lớn</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="120" onclick="setNumTune('speed_font_size',120)">120% To</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="140" onclick="setNumTune('speed_font_size',140)">140% Kịch</button>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <!-- Portrait-only vertical zone swap (Speed Top vs Speed Bottom / Alerts Top!) -->
+                    <div id="portraitPosWrap" class="port-pos-wrap" style="display:none;">
+                        <span class="seg-lbl">Bố trí trên / dưới (Màn Dọc):</span>
+                        <div class="port-pos-grid">
+                            <button type="button" class="seg-btn active" id="portPosTopBtn" onclick="setPortraitSpeedPos(0)">⬆️ Tốc độ ở TRÊN · Cảnh báo &amp; Biển ở dưới</button>
+                            <button type="button" class="seg-btn" id="portPosBotBtn" onclick="setPortraitSpeedPos(1)">⬇️ Cảnh báo &amp; Biển lên TRÊN · Tốc độ xuống DƯỚI</button>
                         </div>
                     </div>
-
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">✏️ Độ thanh mảnh nét tốc độ</div>
-                                <div class="num-tune-sub">Nhập số 100 (siêu mỏng Hairline) → 700 (đậm)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="speed_font_weight" class="num-tune-inp" min="100" max="700" step="10" value="400" oninput="onNumTuneInput('speed_font_weight',this.value)" onchange="onNumTuneInput('speed_font_weight',this.value,true)">
-                                <span class="num-tune-unit">wt</span>
-                            </div>
-                        </div>
-                        <input type="range" id="speed_font_weight_rng" min="100" max="700" step="10" value="400" oninput="onNumTuneInput('speed_font_weight',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="100" onclick="setNumTune('speed_font_weight',100)">100 Siêu mảnh</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="180" onclick="setNumTune('speed_font_weight',180)">180 Cực mảnh</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="250" onclick="setNumTune('speed_font_weight',250)">250 Mảnh</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="320" onclick="setNumTune('speed_font_weight',320)">320 Nhẹ</button>
-                            <button type="button" class="num-tune-pill active" data-tune="speed_font_weight" data-val="400" onclick="setNumTune('speed_font_weight',400)">400 ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="550" onclick="setNumTune('speed_font_weight',550)">550 Vừa</button>
-                            <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="700" onclick="setNumTune('speed_font_weight',700)">700 Đậm</button>
-                        </div>
+                    <div class="layout-card-grid" id="oemLayoutCards">
+                        <button type="button" class="layout-card active" data-scr="6" onclick="selectHudScreen(6)">
+                            <div class="lc-num">Kiểu 6 ★</div>
+                            <div class="lc-name" id="lc6Name">Chuẩn 3 cột cân đối</div>
+                            <div class="lc-desc" id="lc6Desc">Số tốc độ giữa + Thông số trái + Cảnh báo phải + RPM đáy</div>
+                        </button>
+                        <button type="button" class="layout-card" data-scr="7" onclick="selectHudScreen(7)">
+                            <div class="lc-num">Kiểu 7</div>
+                            <div class="lc-name" id="lc7Name">Cung tròn MBUX</div>
+                            <div class="lc-desc" id="lc7Desc">Tốc độ ở giữa + 2 cung Tốc độ/Turbo đối xứng + RPM đáy</div>
+                        </button>
+                        <button type="button" class="layout-card" data-scr="8" onclick="selectHudScreen(8)">
+                            <div class="lc-num">Kiểu 8</div>
+                            <div class="lc-name" id="lc8Name">Số tốc độ cực lớn</div>
+                            <div class="lc-desc" id="lc8Desc">Số cỡ lớn siêu nét + Biển báo bên cạnh + RPM đáy</div>
+                        </button>
+                        <button type="button" class="layout-card" data-scr="9" onclick="selectHudScreen(9)">
+                            <div class="lc-num">Kiểu 9</div>
+                            <div class="lc-name" id="lc9Name">Thể thao vát chéo</div>
+                            <div class="lc-desc" id="lc9Desc">Dải RPM vát chéo trên + Dải thông số OBD2 ở đáy</div>
+                        </button>
                     </div>
 
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">🛑 Độ to Biển giới hạn tốc độ</div>
-                                <div class="num-tune-sub">Tự co giãn cả biển chính &amp; biển tiếp theo (50–150%)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="sign_size" class="num-tune-inp" min="50" max="150" step="1" value="100" oninput="onNumTuneInput('sign_size',this.value)" onchange="onNumTuneInput('sign_size',this.value,true)">
-                                <span class="num-tune-unit">%</span>
-                            </div>
+                    <details class="legacy-screens-details" id="legacyScreensDetails">
+                        <summary>▸ Mở rộng: 6 kiểu giao diện Vietmap cổ điển (0 – 5)</summary>
+                        <div class="legacy-grid">
+                            <button type="button" class="layout-card compact" data-scr="0" onclick="selectHudScreen(0)"><div class="lc-num">Kiểu 0</div><div class="lc-desc">Biển giới hạn ở giữa</div></button>
+                            <button type="button" class="layout-card compact" data-scr="1" onclick="selectHudScreen(1)"><div class="lc-num">Kiểu 1</div><div class="lc-desc">Tốc độ giữa + 2 biển</div></button>
+                            <button type="button" class="layout-card compact" data-scr="2" onclick="selectHudScreen(2)"><div class="lc-num">Kiểu 2</div><div class="lc-desc">Số siêu to + chữ giới hạn</div></button>
+                            <button type="button" class="layout-card compact" data-scr="3" onclick="selectHudScreen(3)"><div class="lc-num">Kiểu 3</div><div class="lc-desc">Siêu tối giản (ẩn icon)</div></button>
+                            <button type="button" class="layout-card compact" data-scr="4" onclick="selectHudScreen(4)"><div class="lc-num">Kiểu 4</div><div class="lc-desc">Chỉ số tốc độ toàn màn</div></button>
+                            <button type="button" class="layout-card compact" data-scr="5" onclick="selectHudScreen(5)"><div class="lc-num">Kiểu 5</div><div class="lc-desc">Tốc độ kéo dài + 2 biển</div></button>
                         </div>
-                        <input type="range" id="sign_size_rng" min="50" max="150" step="1" value="100" oninput="onNumTuneInput('sign_size',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="60" onclick="setNumTune('sign_size',60)">60% Rất nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="75" onclick="setNumTune('sign_size',75)">75% Nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="88" onclick="setNumTune('sign_size',88)">88% Gọn</button>
-                            <button type="button" class="num-tune-pill active" data-tune="sign_size" data-val="100" onclick="setNumTune('sign_size',100)">100% ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="115" onclick="setNumTune('sign_size',115)">115% Lớn</button>
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="130" onclick="setNumTune('sign_size',130)">130% To</button>
-                            <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="145" onclick="setNumTune('sign_size',145)">145% Kịch</button>
-                        </div>
-                    </div>
+                    </details>
 
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">🔢 Cỡ cặp SỐ EV (Pin 65 &amp; Quãng đường 261)</div>
-                                <div class="num-tune-sub">Nhập trực tiếp chiều cao số 14–64 px (đồng bộ cả 2 số)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="ev_bar_size" class="num-tune-inp" min="14" max="64" step="1" value="42" oninput="onNumTuneInput('ev_bar_size',this.value)" onchange="onNumTuneInput('ev_bar_size',this.value,true)">
-                                <span class="num-tune-unit">px</span>
-                            </div>
-                        </div>
-                        <input type="range" id="ev_bar_size_rng" min="14" max="64" step="1" value="42" oninput="onNumTuneInput('ev_bar_size',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="18" onclick="setNumTune('ev_bar_size',18)">18px Nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="26" onclick="setNumTune('ev_bar_size',26)">26px Vừa</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="32" onclick="setNumTune('ev_bar_size',32)">32px TB</button>
-                            <button type="button" class="num-tune-pill active" data-tune="ev_bar_size" data-val="42" onclick="setNumTune('ev_bar_size',42)">42px ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="54" onclick="setNumTune('ev_bar_size',54)">54px To</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="62" onclick="setNumTune('ev_bar_size',62)">62px Kịch</button>
-                        </div>
-                    </div>
-
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">🔋 Cỡ cặp ICON EV (Pin &amp; Con đường)</div>
-                                <div class="num-tune-sub">Nhập 0 ẩn cả 2 icon, hoặc 40–180% theo cỡ số (<span id="evIconPxPreview">~22 px</span>)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="ev_icon_size" class="num-tune-inp" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)" onchange="onNumTuneInput('ev_icon_size',this.value,true)">
-                                <span class="num-tune-unit">%</span>
+                    <!-- Dynamic OEM HUD Element Toggles: hide km/h, alert/road text, next alert, or speed sign -> auto-enlarge speed! -->
+                    <div id="oemHudElemsWrap" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+                        <div class="chip-group-title" style="margin-top:0;">
+                            <span>Tùy chọn ẩn bớt để PHÓNG TO vùng số tốc độ (Kiểu 6–9)</span>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(15)">↺ Hiện đủ</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(6)">⚡ Gọn to (Biển + Số lớn)</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(2)">🎯 Chỉ Biển + Số lớn</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(0)">🚀 Tối đa (Chỉ Tốc độ + Pin)</button>
                             </div>
                         </div>
-                        <input type="range" id="ev_icon_size_rng" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">0% Ẩn</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="65" onclick="setNumTune('ev_icon_size',65)">65% Nhỏ</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="85" onclick="setNumTune('ev_icon_size',85)">85% Gọn</button>
-                            <button type="button" class="num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">100% ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="125" onclick="setNumTune('ev_icon_size',125)">125% Lớn</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="150" onclick="setNumTune('ev_icon_size',150)">150% To</button>
+                        <div class="note" style="margin:-4px 0 8px 0;">
+                            Tắt bất kỳ mục nào dưới đây → HUD tự động <b>thu hồi khoảng trống &amp; phóng to số tốc độ</b> (khi bật Cruise Control, dòng <b>SET</b> vẫn tự hiện).
                         </div>
-                    </div>
-
-                    <div class="num-tune-box">
-                        <div class="num-tune-hdr">
-                            <div>
-                                <div class="num-tune-lbl">🏷️ Cỡ cặp ĐƠN VỊ EV (% &amp; km)</div>
-                                <div class="num-tune-sub">Nhập 0 ẩn đơn vị, hoặc 35–100% ăn theo cỡ số (<span id="evUnitPxPreview">~23 px</span>)</div>
-                            </div>
-                            <div class="num-tune-inp-wrap">
-                                <input type="number" id="ev_unit_size" class="num-tune-inp" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)" onchange="onNumTuneInput('ev_unit_size',this.value,true)">
-                                <span class="num-tune-unit">%</span>
-                            </div>
-                        </div>
-                        <input type="range" id="ev_unit_size_rng" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)">
-                        <div class="num-tune-presets">
-                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="0" onclick="setNumTune('ev_unit_size',0)">0% Ẩn</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="40" onclick="setNumTune('ev_unit_size',40)">40% Nhỏ</button>
-                            <button type="button" class="num-tune-pill active" data-tune="ev_unit_size" data-val="55" onclick="setNumTune('ev_unit_size',55)">55% ★</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="70" onclick="setNumTune('ev_unit_size',70)">70% Lớn</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="85" onclick="setNumTune('ev_unit_size',85)">85% To</button>
-                            <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="100" onclick="setNumTune('ev_unit_size',100)">100% Bằng số</button>
+                        <div class="chip-grid" id="oemHudMaskGrid">
+                            <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🏷️ Chữ "km/h" trên tốc độ</span></label>
+                            <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💬 2 dòng chữ Cảnh báo &amp; Tên đường</span></label>
+                            <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>🔔 Thông báo &amp; Biển tiếp theo</span></label>
+                            <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>🛑 Biển giới hạn tốc độ</span></label>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="grid" style="margin-top:14px;">
-                    <div class="field">
-                        <label for="speed_color_mode">Chế độ màu số tốc độ</label>
-                        <select id="speed_color_mode" onchange="updateConfig()">
-                            <option value="1">1 — Toàn màu trắng (Quá tốc độ báo đỏ)</option>
-                            <option value="2" selected>2 — Trắng · Chuyển XANH LÁ khi bật Cruise Control</option>
-                        </select>
+            <!-- Card 3: Kích thước số tốc độ, nét chữ, biển giới hạn & Tông màu -->
+            <div class="card sec-card is-collapsed" data-sec="ui-typo" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">3. Kích Thước Số, Biển Báo &amp; Màu Sắc</h2>
+                        <span class="sec-summary" id="secSum-ui-typo">Số 95% · Nét 400 · Biển 100% · Xanh băng</span>
                     </div>
-                    <div class="field">
-                        <label for="hud_color_theme">Tông màu chủ đạo HUD</label>
-                        <select id="hud_color_theme" onchange="updateConfig()">
-                            <option value="0" selected>0 — ★ Xanh băng &amp; Trắng (Rất dịu mắt)</option>
-                            <option value="1">1 — Trắng Tuyết Đơn Sắc (Sáng nhất ban ngày)</option>
-                            <option value="2">2 — Trắng &amp; Hổ phách nhẹ (Dịu mắt ban đêm)</option>
-                        </select>
-                    </div>
-                    <div class="field" style="grid-column: 1 / -1;">
-                        <label for="show_image_holder">Khi không có biển tốc độ giới hạn</label>
-                        <select id="show_image_holder" onchange="updateConfig()">
-                            <option value="1">1 — Hiện vòng tròn biển chờ (--)</option>
-                            <option value="0">0 — Ẩn trống (Nền đen sạch tuyệt đối cho kính lái)</option>
-                        </select>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
+                <div class="sec-body">
+                    <div class="num-tune-grid" style="margin-top:0;">
+                        <div class="num-tune-box">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">📏 Độ to số tốc độ</div>
+                                    <div class="num-tune-sub">Nhập số 40–150% (hỗ trợ cấp nhỏ hơn &amp; siêu to)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="speed_font_size" class="num-tune-inp" min="40" max="150" step="1" value="95" oninput="onNumTuneInput('speed_font_size',this.value)" onchange="onNumTuneInput('speed_font_size',this.value,true)">
+                                    <span class="num-tune-unit">%</span>
+                                </div>
+                            </div>
+                            <input type="range" id="speed_font_size_rng" min="40" max="150" step="1" value="95" oninput="onNumTuneInput('speed_font_size',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="55" onclick="setNumTune('speed_font_size',55)">55% Nhỏ</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="70" onclick="setNumTune('speed_font_size',70)">70% Gọn</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="82" onclick="setNumTune('speed_font_size',82)">82%</button>
+                                <button type="button" class="num-tune-pill active" data-tune="speed_font_size" data-val="95" onclick="setNumTune('speed_font_size',95)">95% ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="108" onclick="setNumTune('speed_font_size',108)">108% Lớn</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="120" onclick="setNumTune('speed_font_size',120)">120% To</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_size" data-val="140" onclick="setNumTune('speed_font_size',140)">140% Kịch</button>
+                            </div>
+                        </div>
 
-                <!-- Dynamic OEM HUD Element Toggles: hide km/h, alert/road text, next alert, or speed sign -> auto-enlarge speed! -->
-                <div id="oemHudElemsWrap" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
-                    <div class="chip-group-title" style="margin-top:0;">
-                        <span>Tùy chọn ẩn bớt để PHÓNG TO vùng số tốc độ (Kiểu 6–9)</span>
+                        <div class="num-tune-box">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">✏️ Độ thanh mảnh nét tốc độ</div>
+                                    <div class="num-tune-sub">Nhập số 100 (siêu mỏng Hairline) → 700 (đậm)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="speed_font_weight" class="num-tune-inp" min="100" max="700" step="10" value="400" oninput="onNumTuneInput('speed_font_weight',this.value)" onchange="onNumTuneInput('speed_font_weight',this.value,true)">
+                                    <span class="num-tune-unit">wt</span>
+                                </div>
+                            </div>
+                            <input type="range" id="speed_font_weight_rng" min="100" max="700" step="10" value="400" oninput="onNumTuneInput('speed_font_weight',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="100" onclick="setNumTune('speed_font_weight',100)">100 Siêu mảnh</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="180" onclick="setNumTune('speed_font_weight',180)">180 Cực mảnh</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="250" onclick="setNumTune('speed_font_weight',250)">250 Mảnh</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="320" onclick="setNumTune('speed_font_weight',320)">320 Nhẹ</button>
+                                <button type="button" class="num-tune-pill active" data-tune="speed_font_weight" data-val="400" onclick="setNumTune('speed_font_weight',400)">400 ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="550" onclick="setNumTune('speed_font_weight',550)">550 Vừa</button>
+                                <button type="button" class="num-tune-pill" data-tune="speed_font_weight" data-val="700" onclick="setNumTune('speed_font_weight',700)">700 Đậm</button>
+                            </div>
+                        </div>
+
+                        <div class="num-tune-box span-full">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">🛑 Độ to Biển giới hạn tốc độ</div>
+                                    <div class="num-tune-sub">Tự co giãn cả biển chính &amp; biển tiếp theo (50–150%)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="sign_size" class="num-tune-inp" min="50" max="150" step="1" value="100" oninput="onNumTuneInput('sign_size',this.value)" onchange="onNumTuneInput('sign_size',this.value,true)">
+                                    <span class="num-tune-unit">%</span>
+                                </div>
+                            </div>
+                            <input type="range" id="sign_size_rng" min="50" max="150" step="1" value="100" oninput="onNumTuneInput('sign_size',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="60" onclick="setNumTune('sign_size',60)">60% Rất nhỏ</button>
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="75" onclick="setNumTune('sign_size',75)">75% Nhỏ</button>
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="88" onclick="setNumTune('sign_size',88)">88% Gọn</button>
+                                <button type="button" class="num-tune-pill active" data-tune="sign_size" data-val="100" onclick="setNumTune('sign_size',100)">100% ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="115" onclick="setNumTune('sign_size',115)">115% Lớn</button>
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="130" onclick="setNumTune('sign_size',130)">130% To</button>
+                                <button type="button" class="num-tune-pill" data-tune="sign_size" data-val="145" onclick="setNumTune('sign_size',145)">145% Kịch</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid" style="margin-top:14px;">
+                        <div class="field">
+                            <label for="speed_color_mode">Chế độ màu số tốc độ</label>
+                            <select id="speed_color_mode" onchange="updateConfig()">
+                                <option value="1">1 — Toàn màu trắng (Quá tốc độ báo đỏ)</option>
+                                <option value="2" selected>2 — Trắng · Chuyển XANH LÁ khi bật Cruise Control</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="hud_color_theme">Tông màu chủ đạo HUD</label>
+                            <select id="hud_color_theme" onchange="updateConfig()">
+                                <option value="0" selected>0 — ★ Xanh băng &amp; Trắng (Rất dịu mắt)</option>
+                                <option value="1">1 — Trắng Tuyết Đơn Sắc (Sáng nhất ban ngày)</option>
+                                <option value="2">2 — Trắng &amp; Hổ phách nhẹ (Dịu mắt ban đêm)</option>
+                            </select>
+                        </div>
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label for="show_image_holder">Khi không có biển tốc độ giới hạn</label>
+                            <select id="show_image_holder" onchange="updateConfig()">
+                                <option value="1">1 — Hiện vòng tròn biển chờ (--)</option>
+                                <option value="0">0 — Ẩn trống (Nền đen sạch tuyệt đối cho kính lái)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Thanh Status Trên (Tự động chuyển hồ sơ Ngang vs Dọc!) -->
+            <div class="card sec-card is-collapsed" data-sec="ui-topbar" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">4. Thanh Trạng Thái Trên (Kéo Thả Trực Quan)</h2>
+                        <span class="sec-summary" id="secSum-ui-topbar">Màn Ngang · 9 ô</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <button type="button" id="topSlotResetBtn" class="secondary chip-preset-btn sec-open-only" onclick="event.stopPropagation(); resetTopSlots()">↺ Mặc định 9 ô ngang</button>
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <div id="topSlotModeTag" class="top-slot-mode-tag">🖥️ Hồ sơ Màn 4:3 Ngang (320×240) — lưu riêng, không ảnh hưởng hướng/màn hình khác</div>
+                    <div class="note" style="margin-bottom:10px;">
+                        2 góc ngoài cùng luôn khóa cố định cho <b>Xi-nhan Trái / Phải</b>. Hệ thống tự tính sức chứa theo độ rộng pixel thật của màn đang chọn. Chế độ lái hiển thị gọn chuẩn xe sang: <b style="color:#ffe600;">E</b> · <b style="color:#ff4d4d; background:rgba(255,42,42,0.2); padding:0 5px; border-radius:4px;">S</b> · <b style="color:#4ade80;">N</b>.
+                    </div>
+
+                    <!-- Auto-Calculated Pixel Capacity Panel -->
+                    <div id="topSlotCapacityBox" class="slot-cap-box"></div>
+
+                    <!-- Dynamic Per-Screen Slot Count Toolbar -->
+                    <div class="slot-toolbar" id="topSlotToolbarDyn"></div>
+
+                    <div id="hudVisualBar" class="hbar-shell"></div>
+                    <div id="hudSlotInspector" class="insp-box"></div>
+
+                    <div class="palette-wrap">
+                        <div class="palette-hdr">
+                            <span>Tất cả 12 Đèn &amp; Đồng hồ (Nhấn giữ kéo vào ô bất kỳ, hoặc bấm 1 chạm):</span>
+                        </div>
+                        <div id="hudIconPalette" class="ico-palette"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Vòng tua, Thông số OBD đang lái & Đỗ xe -->
+            <div class="card sec-card is-collapsed" data-sec="ui-obd" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">5. Thanh Vòng Tua, Thông Số OBD &amp; Đỗ Xe</h2>
+                        <span class="sec-summary" id="secSum-ui-obd">RPM Bật · 4/5 OBD · Giữ màn chính</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <div class="grid">
+                        <div class="field">
+                            <label for="rpm_bar_enable">Dải Vòng Tua Máy (RPM) ở đáy / đỉnh</label>
+                            <select id="rpm_bar_enable" onchange="updateConfig()">
+                                <option value="1" selected>1 — 🔥 Hiện dải Vòng tua RPM (Xe xăng / dầu)</option>
+                                <option value="0">0 — ⚡ Bỏ dải Vòng tua (Xe điện EV / Tối giản — mở rộng không gian)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="parked_mode">Màn hình khi gài số P / N</label>
+                            <select id="parked_mode" onchange="updateConfig()">
+                                <option value="0" selected>0 — ★ Giữ nguyên màn hình chính (Không nhảy màn đỗ xe)</option>
+                                <option value="1">1 — Chuyển sang Bảng Hành trình Trip khi về P hoặc N</option>
+                                <option value="2">2 — Chỉ chuyển sang Bảng Hành trình Trip khi về P</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="chip-group-title" style="margin-top:14px;">
+                        <span>Tùy chọn phụ Thanh trên &amp; Thanh dưới</span>
+                    </div>
+                    <div class="chip-grid" id="bx7UiChipGrid">
+                        <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài (◀ ▶)</span></label>
+                        <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
+                        <label class="toggle-chip active rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8192" checked onchange="onToggleChipChange(this)"><span>Thanh dưới: Số vòng tua RPM</span></label>
+                        <label class="toggle-chip rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="16384" onchange="onToggleChipChange(this)"><span>Thanh dưới: Áp suất Turbo</span></label>
+                        <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn khi đỗ xe</span></label>
+                    </div>
+
+                    <div class="chip-group-title" style="margin-top:16px;">
+                        <span>Thông số OBD khi ĐANG LÁI XE (<b id="driveLeftCount" style="color:#38bdf8;">4</b> / <b id="driveLeftMaxNum">5</b> dòng tối đa)</span>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(15)">↺ Hiện đủ</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(6)">⚡ Gọn to (Biển + Số lớn)</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(2)">🎯 Chỉ Biển + Số lớn</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyOemHudPreset(0)">🚀 Tối đa (Chỉ Tốc độ + Pin)</button>
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(0)">Tắt hết</button>
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(5)">2 dòng to</button>
+                            <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(7)">3 dòng chuẩn ★</button>
+                            <button type="button" id="driveLeftPreset4Btn" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(15)">4 dòng (Ngang)</button>
                         </div>
                     </div>
-                    <div class="note" style="margin:-4px 0 8px 0;">
-                        Tắt bất kỳ mục nào dưới đây → HUD tự động <b>thu hồi khoảng trống &amp; phóng to số tốc độ</b> (khi bật Cruise Control, dòng <b>SET</b> vẫn tự hiện).
+                    <div id="driveLeftOrientHint" class="note" style="margin:-4px 0 8px 0;">Màn ngang 320px: cột trái tối đa 5 dòng · tắt bớt chữ &amp; biển tự phóng to</div>
+                    <div class="chip-grid" id="driveLeftChipGrid">
+                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🌡️ Nhiệt nước (°C)</span></label>
+                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>⚡ Điện áp ắc quy (V)</span></label>
+                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
+                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
+                        <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
+                        <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
+                        <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>🔋 Pin EV / ⛽ Xăng (%)</span></label>
                     </div>
-                    <div class="chip-grid" id="oemHudMaskGrid">
-                        <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🏷️ Chữ "km/h" trên tốc độ</span></label>
-                        <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💬 2 dòng chữ Cảnh báo &amp; Tên đường</span></label>
-                        <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>🔔 Thông báo &amp; Biển tiếp theo</span></label>
-                        <label class="toggle-chip active"><input type="checkbox" class="oem-hud-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>🛑 Biển giới hạn tốc độ</span></label>
+
+                    <!-- Only shown when parked_mode is 1 or 2! -->
+                    <div id="parkedTripConfigBlock" style="display:none; margin-top:18px; padding-top:14px; border-top:1px dashed var(--border);">
+                        <div class="chip-group-title" style="margin-top:0;">
+                            <span>Các ô Thông số Hành trình khi Đỗ xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô)</span>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">3 ô to</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 (4 ô)</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(123)">Mặc định (6 ô)</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(4095)">Tất cả (12 ô)</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="resetTripOrder()">↺ Thứ tự gốc</button>
+                            </div>
+                        </div>
+                        <div class="chip-grid" id="tripCardChipGrid">
+                            <label class="toggle-chip active" draggable="true" data-idx="0"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1" data-idx="0" checked onchange="onToggleChipChange(this)"><span class="order-badge">1</span><span class="chip-label">⚡ Điện áp ắc quy (V)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip active" draggable="true" data-idx="1"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2" data-idx="1" checked onchange="onToggleChipChange(this)"><span class="order-badge">2</span><span class="chip-label">🌡️ Nước làm mát (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="2"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="4" data-idx="2" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔋 Pin EV / ⛽ Xăng (%)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip active" draggable="true" data-idx="3"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="8" data-idx="3" checked onchange="onToggleChipChange(this)"><span class="order-badge">3</span><span class="chip-label">🛣️ Quãng đường (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip active" draggable="true" data-idx="4"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="16" data-idx="4" checked onchange="onToggleChipChange(this)"><span class="order-badge">4</span><span class="chip-label">⏱️ Tốc độ TB (km/h)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip active" draggable="true" data-idx="5"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="32" data-idx="5" checked onchange="onToggleChipChange(this)"><span class="order-badge">5</span><span class="chip-label">💧 Xăng đã dùng (L)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip active" draggable="true" data-idx="6"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="64" data-idx="6" checked onchange="onToggleChipChange(this)"><span class="order-badge">6</span><span class="chip-label">📊 Tiêu hao TB (L/100)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="7"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="128" data-idx="7" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🕒 Thời gian nổ máy</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="8"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="256" data-idx="8" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔄 Vòng tua máy (RPM)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="9"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="512" data-idx="9" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🚀 Áp suất Turbo (bar)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="10"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1024" data-idx="10" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🌤️ Nhiệt ngoài trời (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                            <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
+                        </div>
+                        <div id="bx7LayoutPreview" class="raw-box preview-box" style="margin-top:12px; color:#a7f3d0;"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 1C: Thanh Status Trên (Tự động chuyển hồ sơ Ngang vs Dọc!) -->
-            <div class="card">
-                <div class="card-hdr-row">
-                    <h2 style="margin:0; border:none; padding:0;">3. Thanh Trạng Thái Trên (Kéo thả trực quan)</h2>
-                    <button type="button" id="topSlotResetBtn" class="secondary chip-preset-btn" onclick="resetTopSlots()">↺ Mặc định 9 ô ngang</button>
-                </div>
-                <div id="topSlotModeTag" class="top-slot-mode-tag">🖥️ Hồ sơ Màn 4:3 Ngang (320×240) — lưu riêng, không ảnh hưởng hướng/màn hình khác</div>
-                <div class="note" style="margin-bottom:10px;">
-                    2 góc ngoài cùng luôn khóa cố định cho <b>Xi-nhan Trái / Phải</b>. Hệ thống tự tính sức chứa theo độ rộng pixel thật của màn đang chọn. Chế độ lái hiển thị gọn chuẩn xe sang: <b style="color:#ffe600;">E</b> · <b style="color:#ff4d4d; background:rgba(255,42,42,0.2); padding:0 5px; border-radius:4px;">S</b> · <b style="color:#4ade80;">N</b>.
-                </div>
-
-                <!-- Auto-Calculated Pixel Capacity Panel -->
-                <div id="topSlotCapacityBox" class="slot-cap-box"></div>
-
-                <!-- Dynamic Per-Screen Slot Count Toolbar -->
-                <div class="slot-toolbar" id="topSlotToolbarDyn"></div>
-
-                <div id="hudVisualBar" class="hbar-shell"></div>
-                <div id="hudSlotInspector" class="insp-box"></div>
-
-                <div class="palette-wrap">
-                    <div class="palette-hdr">
-                        <span>Tất cả 12 Đèn &amp; Đồng hồ (Nhấn giữ kéo vào ô bất kỳ, hoặc bấm 1 chạm):</span>
+            <!-- Card 6: Thanh Pin EV — Cỡ Số, Icon, Đơn Vị & Mốc % Màu (Gom gọn toàn bộ tùy chỉnh Xe Điện EV) -->
+            <div class="card sec-card is-collapsed" data-sec="ui-ev" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">6. Thanh Pin EV — Cỡ Số, Icon &amp; Mốc % Màu</h2>
+                        <span class="sec-summary" id="secSum-ui-ev">Số 42px · Icon 100% · Đơn vị 55% · 4 mốc màu</span>
                     </div>
-                    <div id="hudIconPalette" class="ico-palette"></div>
-                </div>
-            </div>
-
-            <!-- Card 1D: Vòng tua (Xe Xăng / Xe Điện EV), Thông số OBD đang lái & Đỗ xe -->
-            <div class="card">
-                <h2>4. Thanh Vòng Tua (Xe Điện EV), Thông Số Dưới &amp; Đỗ Xe</h2>
-                <div class="grid">
-                    <div class="field">
-                        <label for="rpm_bar_enable">Dải Vòng Tua Máy (RPM) ở đáy / đỉnh</label>
-                        <select id="rpm_bar_enable" onchange="updateConfig()">
-                            <option value="1" selected>1 — 🔥 Hiện dải Vòng tua RPM (Xe xăng / dầu)</option>
-                            <option value="0">0 — ⚡ Bỏ dải Vòng tua (Xe điện EV / Tối giản — mở rộng không gian)</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="parked_mode">Màn hình khi gài số P / N</label>
-                        <select id="parked_mode" onchange="updateConfig()">
-                            <option value="0" selected>0 — ★ Giữ nguyên màn hình chính (Không nhảy màn đỗ xe)</option>
-                            <option value="1">1 — Chuyển sang Bảng Hành trình Trip khi về P hoặc N</option>
-                            <option value="2">2 — Chỉ chuyển sang Bảng Hành trình Trip khi về P</option>
-                        </select>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
+                <div class="sec-body">
+                    <div class="num-tune-grid" style="margin-top:0;">
+                        <div class="num-tune-box">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">🔢 Cỡ cặp SỐ EV (Pin 65 &amp; Quãng đường 261)</div>
+                                    <div class="num-tune-sub">Nhập trực tiếp chiều cao số 14–64 px (đồng bộ cả 2 số)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="ev_bar_size" class="num-tune-inp" min="14" max="64" step="1" value="42" oninput="onNumTuneInput('ev_bar_size',this.value)" onchange="onNumTuneInput('ev_bar_size',this.value,true)">
+                                    <span class="num-tune-unit">px</span>
+                                </div>
+                            </div>
+                            <input type="range" id="ev_bar_size_rng" min="14" max="64" step="1" value="42" oninput="onNumTuneInput('ev_bar_size',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="18" onclick="setNumTune('ev_bar_size',18)">18px Nhỏ</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="26" onclick="setNumTune('ev_bar_size',26)">26px Vừa</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="32" onclick="setNumTune('ev_bar_size',32)">32px TB</button>
+                                <button type="button" class="num-tune-pill active" data-tune="ev_bar_size" data-val="42" onclick="setNumTune('ev_bar_size',42)">42px ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="54" onclick="setNumTune('ev_bar_size',54)">54px To</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_bar_size" data-val="62" onclick="setNumTune('ev_bar_size',62)">62px Kịch</button>
+                            </div>
+                        </div>
 
-                <div class="chip-group-title" style="margin-top:14px;">
-                    <span>Tùy chọn phụ Thanh trên &amp; Thanh dưới</span>
-                </div>
-                <div class="chip-grid" id="bx7UiChipGrid">
-                    <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài (◀ ▶)</span></label>
-                    <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
-                    <label class="toggle-chip active rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8192" checked onchange="onToggleChipChange(this)"><span>Thanh dưới: Số vòng tua RPM</span></label>
-                    <label class="toggle-chip rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="16384" onchange="onToggleChipChange(this)"><span>Thanh dưới: Áp suất Turbo</span></label>
-                    <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn khi đỗ xe</span></label>
-                </div>
+                        <div class="num-tune-box">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">🔋 Cỡ cặp ICON EV (Pin &amp; Con đường)</div>
+                                    <div class="num-tune-sub">Nhập 0 ẩn cả 2 icon, hoặc 40–180% theo cỡ số (<span id="evIconPxPreview">~22 px</span>)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="ev_icon_size" class="num-tune-inp" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)" onchange="onNumTuneInput('ev_icon_size',this.value,true)">
+                                    <span class="num-tune-unit">%</span>
+                                </div>
+                            </div>
+                            <input type="range" id="ev_icon_size_rng" min="0" max="180" step="5" value="100" oninput="onNumTuneInput('ev_icon_size',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">0% Ẩn</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="65" onclick="setNumTune('ev_icon_size',65)">65% Nhỏ</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="85" onclick="setNumTune('ev_icon_size',85)">85% Gọn</button>
+                                <button type="button" class="num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">100% ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="125" onclick="setNumTune('ev_icon_size',125)">125% Lớn</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_icon_size" data-val="150" onclick="setNumTune('ev_icon_size',150)">150% To</button>
+                            </div>
+                        </div>
 
-                <div class="chip-group-title" style="margin-top:16px;">
-                    <span>Thông số OBD khi ĐANG LÁI XE (<b id="driveLeftCount" style="color:#38bdf8;">4</b> / <b id="driveLeftMaxNum">5</b> dòng tối đa)</span>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(0)">Tắt hết</button>
-                        <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(5)">2 dòng to</button>
-                        <button type="button" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(7)">3 dòng chuẩn ★</button>
-                        <button type="button" id="driveLeftPreset4Btn" class="secondary chip-preset-btn" onclick="applyDriveLeftPreset(15)">4 dòng (Ngang)</button>
-                    </div>
-                </div>
-                <div id="driveLeftOrientHint" class="note" style="margin:-4px 0 8px 0;">Màn ngang 320px: cột trái tối đa 5 dòng · tắt bớt chữ &amp; biển tự phóng to</div>
-                <div class="chip-grid" id="driveLeftChipGrid">
-                    <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🌡️ Nhiệt nước (°C)</span></label>
-                    <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>⚡ Điện áp ắc quy (V)</span></label>
-                    <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
-                    <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
-                    <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
-                    <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
-                    <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>🔋 Pin EV / ⛽ Xăng (%)</span></label>
-                </div>
-
-                <!-- Custom EV Battery % Thresholds & Colors (1..8 ranges, live spectrum bar + test slider!) -->
-                <div id="evSocColorSection" class="ev-soc-section">
-                    <div class="chip-group-title" style="margin-top:0;">
-                        <span>🔋 Tùy chỉnh Mốc % Pin EV &amp; Màu sắc (<b id="evSocBandCount" style="color:#38bdf8;">4</b> / 8 mốc)</span>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('std4')">⚡ 4 mốc chuẩn</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('pro5')">🌈 5 mốc (0-20-50-70-90-100)</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('simple3')">🔋 3 mốc gọn</button>
-                            <button type="button" id="evSocAddBtn" class="chip-preset-btn" onclick="addEvSocBand()">+ Thêm mốc pin</button>
+                        <div class="num-tune-box span-full">
+                            <div class="num-tune-hdr">
+                                <div>
+                                    <div class="num-tune-lbl">🏷️ Cỡ cặp ĐƠN VỊ EV (% &amp; km)</div>
+                                    <div class="num-tune-sub">Nhập 0 ẩn đơn vị, hoặc 35–100% ăn theo cỡ số (<span id="evUnitPxPreview">~23 px</span>)</div>
+                                </div>
+                                <div class="num-tune-inp-wrap">
+                                    <input type="number" id="ev_unit_size" class="num-tune-inp" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)" onchange="onNumTuneInput('ev_unit_size',this.value,true)">
+                                    <span class="num-tune-unit">%</span>
+                                </div>
+                            </div>
+                            <input type="range" id="ev_unit_size_rng" min="0" max="100" step="5" value="55" oninput="onNumTuneInput('ev_unit_size',this.value)">
+                            <div class="num-tune-presets">
+                                <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="0" onclick="setNumTune('ev_unit_size',0)">0% Ẩn</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="40" onclick="setNumTune('ev_unit_size',40)">40% Nhỏ</button>
+                                <button type="button" class="num-tune-pill active" data-tune="ev_unit_size" data-val="55" onclick="setNumTune('ev_unit_size',55)">55% ★</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="70" onclick="setNumTune('ev_unit_size',70)">70% Lớn</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="85" onclick="setNumTune('ev_unit_size',85)">85% To</button>
+                                <button type="button" class="num-tune-pill" data-tune="ev_unit_size" data-val="100" onclick="setNumTune('ev_unit_size',100)">100% Bằng số</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="note" style="margin:-4px 0 8px 0;">
-                        Tự thêm / sửa mốc <b>% Pin</b> và chọn <b>màu sắc</b> tùy ý (VD: 0–20% Đỏ · 20–50% Cam · 50–70% Vàng · 70–90% Xanh băng · 90–100% Xanh lá). Cả biểu tượng Pin &amp; số % trên HUD sẽ đổi màu ngay theo mốc!
-                    </div>
-                    <div class="ev-soc-bar-wrap">
-                        <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
-                    </div>
-                    <div class="ev-size-strip">
-                        <span class="ev-size-strip-lbl">📐 Nhanh 3 cặp EV (Số · Icon · Đơn vị — đồng bộ Mục 2):</span>
-                        <div class="ev-size-strip-btns">
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="26" onclick="setNumTune('ev_bar_size',26)">Số 26px</button>
-                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_bar_size" data-val="42" onclick="setNumTune('ev_bar_size',42)">Số 42px ★</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_bar_size" data-val="54" onclick="setNumTune('ev_bar_size',54)">Số 54px</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_icon_size" data-val="0" onclick="setNumTune('ev_icon_size',0)">Ẩn icon</button>
-                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_icon_size" data-val="100" onclick="setNumTune('ev_icon_size',100)">Icon 100%</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_icon_size" data-val="140" onclick="setNumTune('ev_icon_size',140)">Icon 140%</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_unit_size" data-val="0" onclick="setNumTune('ev_unit_size',0)">Ẩn %/km</button>
-                            <button type="button" class="seg-btn num-tune-pill active" data-tune="ev_unit_size" data-val="55" onclick="setNumTune('ev_unit_size',55)">%/km 55%</button>
-                            <button type="button" class="seg-btn num-tune-pill" data-tune="ev_unit_size" data-val="80" onclick="setNumTune('ev_unit_size',80)">%/km 80%</button>
-                        </div>
-                    </div>
-                    <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px;">
-                        <label for="evSocTestSlider">🧪 Kéo thử mức Pin % trên mô phỏng:</label>
-                        <input type="range" id="evSocTestSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
-                        <span id="evSocTestBadge" class="ev-soc-test-badge">65% · ~261 km</span>
-                    </div>
-                    <div id="evSocBandRows" class="ev-soc-rows"></div>
-                </div>
 
-                <!-- Only shown when parked_mode is 1 or 2! -->
-                <div id="parkedTripConfigBlock" style="display:none; margin-top:18px; padding-top:14px; border-top:1px dashed var(--border);">
-                    <div class="chip-group-title" style="margin-top:0;">
-                        <span>Các ô Thông số Hành trình khi Đỗ xe (<b id="tripSelectedCount" style="color:#38bdf8;">6</b> / 12 ô)</span>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(11)">3 ô to</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(27)">2×2 (4 ô)</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(123)">Mặc định (6 ô)</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="applyTripPreset(4095)">Tất cả (12 ô)</button>
-                            <button type="button" class="secondary chip-preset-btn" onclick="resetTripOrder()">↺ Thứ tự gốc</button>
+                    <!-- Custom EV Battery % Thresholds & Colors (1..8 ranges, live spectrum bar + test slider!) -->
+                    <div id="evSocColorSection" class="ev-soc-section">
+                        <div class="chip-group-title" style="margin-top:0;">
+                            <span>🔋 Tùy chỉnh Mốc % Pin EV &amp; Màu sắc (<b id="evSocBandCount" style="color:#38bdf8;">4</b> / 8 mốc)</span>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('std4')">⚡ 4 mốc chuẩn</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('pro5')">🌈 5 mốc (0-20-50-70-90-100)</button>
+                                <button type="button" class="secondary chip-preset-btn" onclick="applyEvSocPreset('simple3')">🔋 3 mốc gọn</button>
+                                <button type="button" id="evSocAddBtn" class="chip-preset-btn" onclick="addEvSocBand()">+ Thêm mốc pin</button>
+                            </div>
                         </div>
+                        <div class="note" style="margin:-4px 0 8px 0;">
+                            Tự thêm / sửa mốc <b>% Pin</b> và chọn <b>màu sắc</b> tùy ý (VD: 0–20% Đỏ · 20–50% Cam · 50–70% Vàng · 70–90% Xanh băng · 90–100% Xanh lá). Cả biểu tượng Pin &amp; số % trên HUD sẽ đổi màu ngay theo mốc!
+                        </div>
+                        <div class="ev-soc-bar-wrap">
+                            <div id="evSocGradientBar" class="ev-soc-gradient-bar"></div>
+                        </div>
+                        <div class="hud-prev-soc-strip" style="max-width:none; margin-bottom:10px;">
+                            <label for="evSocTestSlider">🧪 Kéo thử mức Pin % trên mô phỏng:</label>
+                            <input type="range" id="evSocTestSlider" min="0" max="100" value="65" oninput="setEvSocTestPct(this.value)">
+                            <span id="evSocTestBadge" class="ev-soc-test-badge">65% · ~261 km</span>
+                        </div>
+                        <div id="evSocBandRows" class="ev-soc-rows"></div>
                     </div>
-                    <div class="chip-grid" id="tripCardChipGrid">
-                        <label class="toggle-chip active" draggable="true" data-idx="0"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1" data-idx="0" checked onchange="onToggleChipChange(this)"><span class="order-badge">1</span><span class="chip-label">⚡ Điện áp ắc quy (V)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip active" draggable="true" data-idx="1"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2" data-idx="1" checked onchange="onToggleChipChange(this)"><span class="order-badge">2</span><span class="chip-label">🌡️ Nước làm mát (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="2"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="4" data-idx="2" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔋 Pin EV / ⛽ Xăng (%)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip active" draggable="true" data-idx="3"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="8" data-idx="3" checked onchange="onToggleChipChange(this)"><span class="order-badge">3</span><span class="chip-label">🛣️ Quãng đường (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip active" draggable="true" data-idx="4"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="16" data-idx="4" checked onchange="onToggleChipChange(this)"><span class="order-badge">4</span><span class="chip-label">⏱️ Tốc độ TB (km/h)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip active" draggable="true" data-idx="5"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="32" data-idx="5" checked onchange="onToggleChipChange(this)"><span class="order-badge">5</span><span class="chip-label">💧 Xăng đã dùng (L)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip active" draggable="true" data-idx="6"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="64" data-idx="6" checked onchange="onToggleChipChange(this)"><span class="order-badge">6</span><span class="chip-label">📊 Tiêu hao TB (L/100)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="7"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="128" data-idx="7" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🕒 Thời gian nổ máy</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="8"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="256" data-idx="8" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🔄 Vòng tua máy (RPM)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="9"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="512" data-idx="9" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🚀 Áp suất Turbo (bar)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="10"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="1024" data-idx="10" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">🌤️ Nhiệt ngoài trời (°C)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                        <label class="toggle-chip" draggable="true" data-idx="11"><span class="drag-grip" title="Kéo thả đổi thứ tự">⠿</span><input type="checkbox" class="trip-bit" data-bit="2048" data-idx="11" onchange="onToggleChipChange(this)"><span class="order-badge"></span><span class="chip-label">⛽ Tầm đi còn lại (km)</span><span class="order-btns"><button type="button" class="ord-btn" onclick="moveTripChip(event,this,-1)">◀</button><button type="button" class="ord-btn" onclick="moveTripChip(event,this,1)">▶</button></span></label>
-                    </div>
-                    <div id="bx7LayoutPreview" class="raw-box preview-box" style="margin-top:12px; color:#a7f3d0;"></div>
                 </div>
             </div>
         </section>
@@ -3877,75 +4160,106 @@ input[type="range"].range-high {
         <!-- TAB 2: HIỆU ỨNG KHỞI ĐỘNG OEM (LIVE CANVAS SIMULATOR) & MÀN NGỦ        -->
         <!-- ====================================================================== -->
         <section class="tab-panel" id="tab-boot">
-            <div class="card">
-                <h2>🚀 Màn Hình Khởi Động OEM (Mô Phỏng Trực Tiếp 60fps)</h2>
-                <div class="note" style="margin-bottom:14px;">
-                    Học theo hiệu ứng chào mừng khi bật khóa điện của <b>Porsche · BMW M · Audi · Mercedes EQS · Lamborghini</b>. Tự đồng bộ theo <b>Màn Ngang / Dọc</b>, <b>Tông màu HUD</b>, <b>Tên dòng xe</b> và <b>Chế độ Xe điện EV</b>!
+            <div class="tab-sec-toolbar" data-tab="boot">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Khởi động</span>
+                    <span class="tab-sec-count" id="secCount-boot">1 / 2 đang mở</span>
                 </div>
-
-                <div class="boot-sim-stage">
-                    <div class="boot-sim-bezel">
-                        <canvas id="bootSimCanvas" width="320" height="240"></canvas>
-                        <div class="boot-sim-prog"><div id="bootSimProgFill"></div></div>
-                    </div>
-                    <div id="bootSimMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Vòng tua RPM</div>
-                    <div class="boot-sim-actions">
-                        <button type="button" class="secondary" onclick="replayBootSim()">▶ Chạy lại mô phỏng</button>
-                        <button type="button" class="secondary" id="bootSimLoopBtn" onclick="toggleBootSimLoop()">🔁 Tự lặp: BẬT</button>
-                        <button type="button" onclick="testBootOnHud()">📡 Chạy thử lên HUD thật</button>
-                    </div>
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('boot')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('boot')">Thu gọn hết</button>
                 </div>
+            </div>
 
-                <div class="field" style="margin-bottom:14px;">
-                    <label for="boot_text">Chữ hiển thị khi khởi động (Tự nhập tên xe / biển số — để trống sẽ KHÔNG hiện tên hãng)</label>
-                    <div class="ui-input-group">
-                        <input type="text" id="boot_text" maxlength="20" placeholder="VD: BEIJING X7, MAZDA CX-5, 30K-888.88... (để trống = ẩn)" oninput="updateConfig()">
-                        <button type="button" class="ui-input-addon" onclick="clearBootText()">✕ Để trống</button>
+            <div class="card sec-card" data-sec="boot-oem" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">1. Màn Hình Khởi Động OEM (Mô Phỏng Trực Tiếp 60fps)</h2>
+                        <span class="sec-summary" id="secSum-boot-oem">Kiểu 1 · Mô phỏng 60fps</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
-
-                <div class="field" id="bootEvTextField" style="margin-bottom:14px;">
-                    <label for="boot_ev_text">
-                        <span>Chữ thanh năng lượng EV khi khởi động (Kiểu 1 · chế độ Xe điện)</span>
-                        <b id="bootEvModeBadge" style="white-space:nowrap;">⚡ EV</b>
-                    </label>
-                    <div class="ui-input-group">
-                        <input type="text" id="boot_ev_text" maxlength="20" value="EV POWER" placeholder="VD: EV POWER, GEELY EX2, BOOST... (để trống = ẩn hẳn)" oninput="updateConfig()">
-                        <button type="button" class="ui-input-addon" onclick="setBootEvText('')">✕ Ẩn hẳn</button>
+                <div class="sec-body">
+                    <div class="note" style="margin-bottom:14px;">
+                        Học theo hiệu ứng chào mừng khi bật khóa điện của <b>Porsche · BMW M · Audi · Mercedes EQS · Lamborghini</b>. Tự đồng bộ theo <b>Màn Ngang / Dọc</b>, <b>Tông màu HUD</b>, <b>Tên dòng xe</b> và <b>Chế độ Xe điện EV</b>!
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
-                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="EV POWER" onclick="setBootEvText('EV POWER')">↺ Mặc định (EV POWER)</button>
-                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="%" onclick="setBootEvText('%')">% Chỉ hiện số %</button>
-                        <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="" onclick="setBootEvText('')">✕ Ẩn hoàn toàn</button>
+
+                    <div class="boot-sim-stage">
+                        <div class="boot-sim-bezel">
+                            <canvas id="bootSimCanvas" width="320" height="240"></canvas>
+                            <div class="boot-sim-prog"><div id="bootSimProgFill"></div></div>
+                        </div>
+                        <div id="bootSimMeta" class="boot-sim-meta">🖥️ Màn Ngang 320×240 • Vòng tua RPM</div>
+                        <div class="boot-sim-actions">
+                            <button type="button" class="secondary" onclick="replayBootSim()">▶ Chạy lại mô phỏng</button>
+                            <button type="button" class="secondary" id="bootSimLoopBtn" onclick="toggleBootSimLoop()">🔁 Tự lặp: BẬT</button>
+                            <button type="button" onclick="testBootOnHud()">📡 Chạy thử lên HUD thật</button>
+                        </div>
                     </div>
-                </div>
 
-                <div id="bootModeCardGrid" class="boot-mode-grid"></div>
+                    <div class="field" style="margin-bottom:14px;">
+                        <label for="boot_text">Chữ hiển thị khi khởi động (Tự nhập tên xe / biển số — để trống sẽ KHÔNG hiện tên hãng)</label>
+                        <div class="ui-input-group">
+                            <input type="text" id="boot_text" maxlength="20" placeholder="VD: BEIJING X7, MAZDA CX-5, 30K-888.88... (để trống = ẩn)" oninput="updateConfig()">
+                            <button type="button" class="ui-input-addon" onclick="clearBootText()">✕ Để trống</button>
+                        </div>
+                    </div>
 
-                <div id="bootStaticDurWrap" class="grid" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
-                    <div class="field">
-                        <label for="boot_screen_duration">Thời gian giữ ảnh /logo.jpg (giây)</label>
-                        <input type="number" id="boot_screen_duration" min="1" max="30" value="3" onchange="updateConfig()">
+                    <div class="field" id="bootEvTextField" style="margin-bottom:14px;">
+                        <label for="boot_ev_text">
+                            <span>Chữ thanh năng lượng EV khi khởi động (Kiểu 1 · chế độ Xe điện)</span>
+                            <b id="bootEvModeBadge" style="white-space:nowrap;">⚡ EV</b>
+                        </label>
+                        <div class="ui-input-group">
+                            <input type="text" id="boot_ev_text" maxlength="20" value="EV POWER" placeholder="VD: EV POWER, GEELY EX2, BOOST... (để trống = ẩn hẳn)" oninput="updateConfig()">
+                            <button type="button" class="ui-input-addon" onclick="setBootEvText('')">✕ Ẩn hẳn</button>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+                            <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="EV POWER" onclick="setBootEvText('EV POWER')">↺ Mặc định (EV POWER)</button>
+                            <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="%" onclick="setBootEvText('%')">% Chỉ hiện số %</button>
+                            <button type="button" class="secondary chip-preset-btn boot-ev-preset" data-evtxt="" onclick="setBootEvText('')">✕ Ẩn hoàn toàn</button>
+                        </div>
+                    </div>
+
+                    <div id="bootModeCardGrid" class="boot-mode-grid"></div>
+
+                    <div id="bootStaticDurWrap" class="grid" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+                        <div class="field">
+                            <label for="boot_screen_duration">Thời gian giữ ảnh /logo.jpg (giây)</label>
+                            <input type="number" id="boot_screen_duration" min="1" max="30" value="3" onchange="updateConfig()">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card">
-                <h2>😴 Chế Độ Ngủ (Mất Kết Nối) &amp; Ảnh Logo Riêng</h2>
-                <div class="grid">
-                    <div class="field">
-                        <label for="sleep_screen_mode">Khi mất kết nối Vietmap Live</label>
-                        <select id="sleep_screen_mode" onchange="updateConfig()">
-                            <option value="0">0 — Tắt màn hình (Đen tuyệt đối)</option>
-                            <option value="1" selected>1 — Bật Dasai Mochi (Mắt nhấp nháy vui nhộn)</option>
-                            <option value="2">2 — Hiện ảnh tùy chỉnh (/logo.jpg)</option>
-                        </select>
+            <div class="card sec-card is-collapsed" data-sec="boot-sleep" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">2. Chế Độ Ngủ (Mất Kết Nối) &amp; Ảnh Logo Riêng</h2>
+                        <span class="sec-summary" id="secSum-boot-sleep">Dasai Mochi</span>
                     </div>
-                    <div class="field">
-                        <label>Tải ảnh /logo.jpg riêng lên HUD (JPEG &lt; 100KB)</label>
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <button type="button" class="secondary" id="transfer-file-button">🖼️ Chọn &amp; Upload JPEG</button>
-                            <span id="file-transfer-percent" style="display:none; font-weight:600; color:var(--accent);">0%</span>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <div class="grid">
+                        <div class="field">
+                            <label for="sleep_screen_mode">Khi mất kết nối Vietmap Live</label>
+                            <select id="sleep_screen_mode" onchange="updateConfig()">
+                                <option value="0">0 — Tắt màn hình (Đen tuyệt đối)</option>
+                                <option value="1" selected>1 — Bật Dasai Mochi (Mắt nhấp nháy vui nhộn)</option>
+                                <option value="2">2 — Hiện ảnh tùy chỉnh (/logo.jpg)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Tải ảnh /logo.jpg riêng lên HUD (JPEG &lt; 100KB)</label>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <button type="button" class="secondary" id="transfer-file-button">🖼️ Chọn &amp; Upload JPEG</button>
+                                <span id="file-transfer-percent" style="display:none; font-weight:600; color:var(--accent);">0%</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3956,56 +4270,94 @@ input[type="range"].range-high {
         <!-- TAB 3: ĐỘ SÁNG TỰ ĐỘNG 4 MỐC (BH1750 / LDR) & LED CẢNH BÁO             -->
         <!-- ====================================================================== -->
         <section class="tab-panel" id="tab-bright">
-            <div class="card">
-                <h2>☀️ Tự Động Độ Sáng 4 Mốc Thông Minh &amp; LED Cảnh Báo</h2>
-                <div class="lux-calib-box" id="luxCalibBox" style="margin-top:0;">
-                    <div class="lux-hdr">
-                        <div class="lux-title">📡 Cảm biến ánh sáng BH1750 / LDR (Cập nhật trực tiếp)</div>
-                        <div class="lux-actions">
-                            <button type="button" class="secondary lux-mini-btn" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
-                            <button type="button" class="secondary lux-mini-btn" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
-                            <button type="button" class="secondary lux-mini-btn" id="luxOverlayBtn" onclick="toggleHudLuxOverlay()">🖥️ Hiện lên HUD</button>
+            <div class="tab-sec-toolbar" data-tab="bright">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Độ sáng</span>
+                    <span class="tab-sec-count" id="secCount-bright">1 / 3 đang mở</span>
+                </div>
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('bright')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('bright')">Thu gọn hết</button>
+                </div>
+            </div>
+
+            <div class="card sec-card" data-sec="bright-overview" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">1. Cảm Biến Ánh Sáng, Chế Độ &amp; Biểu Đồ 4 Mốc</h2>
+                        <span class="sec-summary" id="secSum-bright-overview">Tự động 4 mốc · Khóa trần CAN Bật</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <div class="lux-calib-box" id="luxCalibBox" style="margin-top:0;">
+                        <div class="lux-hdr">
+                            <div class="lux-title">📡 Cảm biến ánh sáng BH1750 / LDR (Cập nhật trực tiếp)</div>
+                            <div class="lux-actions">
+                                <button type="button" class="secondary lux-mini-btn" onclick="pollLiveLux(true)">🔄 Đọc Lux</button>
+                                <button type="button" class="secondary lux-mini-btn" id="luxAutoPollBtn" onclick="toggleLuxAutoPoll()">📡 Tự đọc: BẬT</button>
+                                <button type="button" class="secondary lux-mini-btn" id="luxOverlayBtn" onclick="toggleHudLuxOverlay()">🖥️ Hiện lên HUD</button>
+                            </div>
+                        </div>
+
+                        <div class="lux-top-controls">
+                            <div class="field">
+                                <label for="auto_brightness">Chế độ điều chỉnh độ sáng</label>
+                                <select id="auto_brightness" onchange="updateConfig()">
+                                    <option value="1">1 — Tự động 4 mốc (Chống lóe đá pha 2.2s + Chống hụt bóng cây 1.6s)</option>
+                                    <option value="0">0 — Thủ công (Giữ cố định theo Mốc 4 — Nắng gắt / Mặc định)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="night_can_cap">Khóa trần ban đêm theo Đèn Cốt CAN (0x4A0)</label>
+                                <select id="night_can_cap" onchange="updateConfig()">
+                                    <option value="1">1 — Bật (Đèn cốt ON &amp; trời tối → không vượt Mốc 2 Phố đêm)</option>
+                                    <option value="0">0 — Tắt (Chỉ điều khiển theo cảm biến Lux)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="lux-live-row">
+                            <div class="lux-live-metrics">
+                                <span class="lux-big-val" id="liveLuxVal">-- lx</span>
+                                <span class="lux-sub-meta" id="liveLuxMeta">Kết nối BLE hoặc Wi-Fi HUD để đọc trực tiếp ánh sáng từ cảm biến</span>
+                            </div>
+                            <div class="lux-meter-track">
+                                <div class="lux-meter-fill" id="liveLuxBar" style="width:0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="lux-presets-row">
+                            <span class="lux-presets-lbl">⚡ Gợi ý chuẩn thực tế:</span>
+                            <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('cob_tinted')">🔥 COB (Kính phim / Lỗ sâu)</button>
+                            <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('tiky_overhead')">🌤️ Tiky 2.4" (Treo trần / Dọc)</button>
+                            <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('open_sensor')">🪟 Kính trong / Cảm biến thoáng</button>
+                        </div>
+
+                        <div class="lux-curve-wrap">
+                            <svg id="luxCurveSvg" class="lux-curve-svg" viewBox="0 0 540 128" preserveAspectRatio="none" aria-label="Biểu đồ 4 mốc độ sáng theo Lux"></svg>
+                        </div>
+
+                        <div class="lux-calc-hint" id="luxCalcPreview">
+                            📊 Chỉnh 4 mốc theo ánh sáng thực tế trên xe rồi bấm <b>Lưu cấu hình vào HUD</b>.
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="lux-top-controls">
-                        <div class="field">
-                            <label for="auto_brightness">Chế độ điều chỉnh độ sáng</label>
-                            <select id="auto_brightness" onchange="updateConfig()">
-                                <option value="1">1 — Tự động 4 mốc (Chống lóe đá pha 2.2s + Chống hụt bóng cây 1.6s)</option>
-                                <option value="0">0 — Thủ công (Giữ cố định theo Mốc 4 — Nắng gắt / Mặc định)</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="night_can_cap">Khóa trần ban đêm theo Đèn Cốt CAN (0x4A0)</label>
-                            <select id="night_can_cap" onchange="updateConfig()">
-                                <option value="1">1 — Bật (Đèn cốt ON &amp; trời tối → không vượt Mốc 2 Phố đêm)</option>
-                                <option value="0">0 — Tắt (Chỉ điều khiển theo cảm biến Lux)</option>
-                            </select>
-                        </div>
+            <div class="card sec-card is-collapsed" data-sec="bright-zones" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">2. Chỉnh Chi Tiết 4 Mốc Độ Sáng &amp; Ngưỡng Lux</h2>
+                        <span class="sec-summary" id="secSum-bright-zones">Đêm 1 (≤2lx) · Phố 2 (30lx) · Ngày 7 (400lx) · Nắng 9 (2500lx)</span>
                     </div>
-
-                    <div class="lux-live-row">
-                        <div class="lux-live-metrics">
-                            <span class="lux-big-val" id="liveLuxVal">-- lx</span>
-                            <span class="lux-sub-meta" id="liveLuxMeta">Kết nối BLE hoặc Wi-Fi HUD để đọc trực tiếp ánh sáng từ cảm biến</span>
-                        </div>
-                        <div class="lux-meter-track">
-                            <div class="lux-meter-fill" id="liveLuxBar" style="width:0%"></div>
-                        </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
-
-                    <div class="lux-presets-row">
-                        <span class="lux-presets-lbl">⚡ Gợi ý chuẩn thực tế:</span>
-                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('cob_tinted')">🔥 COB (Kính phim / Lỗ sâu)</button>
-                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('tiky_overhead')">🌤️ Tiky 2.4" (Treo trần / Dọc)</button>
-                        <button type="button" class="secondary lux-preset-btn" onclick="applyLuxPreset('open_sensor')">🪟 Kính trong / Cảm biến thoáng</button>
-                    </div>
-
-                    <div class="lux-curve-wrap">
-                        <svg id="luxCurveSvg" class="lux-curve-svg" viewBox="0 0 540 128" preserveAspectRatio="none" aria-label="Biểu đồ 4 mốc độ sáng theo Lux"></svg>
-                    </div>
-
+                </div>
+                <div class="sec-body">
                     <div class="lux-thresh-grid lux-grid-4">
                         <div class="lux-zone-card lux-zone-night">
                             <div class="lux-zone-hdr">🌙 MỐC 1: ĐÊM TỐI OM / HẦM</div>
@@ -4075,15 +4427,24 @@ input[type="range"].range-high {
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="lux-calc-hint" id="luxCalcPreview">
-                        📊 Chỉnh 4 mốc theo ánh sáng thực tế trên xe rồi bấm <b>Lưu cấu hình vào HUD</b>.
+            <div class="card sec-card is-collapsed" data-sec="bright-led" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">3. LED Cảnh Báo Quá Tốc Độ</h2>
+                        <span class="sec-summary" id="secSum-bright-led">Mức 9 / 9</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
-
-                <div class="field" style="margin-top:16px;">
-                    <label for="led_brightness"><span>Độ sáng LED cảnh báo quá tốc độ:</span><span class="lux-val-grp"><b id="led_brightness_val">9</b> / 9</span></label>
-                    <input type="range" id="led_brightness" min="0" max="9" value="9" oninput="updateConfig()">
+                <div class="sec-body">
+                    <div class="field">
+                        <label for="led_brightness"><span>Độ sáng LED cảnh báo quá tốc độ:</span><span class="lux-val-grp"><b id="led_brightness_val">9</b> / 9</span></label>
+                        <input type="range" id="led_brightness" min="0" max="9" value="9" oninput="updateConfig()">
+                    </div>
                 </div>
             </div>
         </section>
@@ -4092,97 +4453,128 @@ input[type="range"].range-high {
         <!-- TAB 4: DÒNG XE, OBD2, CAN, CẢNH BÁO TỐC ĐỘ & CHỈ ĐƯỜNG MAPS            -->
         <!-- ====================================================================== -->
         <section class="tab-panel" id="tab-car">
-            <div class="card" id="carProfileCard">
-                <h2>🚗 Chọn Dòng Xe &amp; Hồ sơ OBD2 / CAN (Cài 1 lần theo xe)</h2>
-                <div class="note" style="margin-bottom:12px;">
-                    Chọn đúng dòng xe để HUD tự áp dụng giao thức CAN / OBD2, dung tích máy, tên chào khởi động và tự tắt dải vòng tua cho xe điện EV!
+            <div class="tab-sec-toolbar" data-tab="car">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Xe &amp; OBD</span>
+                    <span class="tab-sec-count" id="secCount-car">1 / 2 đang mở</span>
                 </div>
-                <input type="hidden" id="car_profile" value="beijing_x7">
-                <div class="car-combo" id="carCombo">
-                    <button type="button" class="car-combo-trigger" id="carComboTrigger" onclick="toggleCarCombo(event)">
-                        <div class="car-combo-main">
-                            <span class="car-combo-title" id="carComboTitle">🚙 BAIC Beijing X7 (1.5T)</span>
-                            <span class="car-combo-sub" id="carComboSub">Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc</span>
-                        </div>
-                        <div class="car-combo-right">
-                            <span class="car-badge-tag" id="carComboTag">✓ CAN Full</span>
-                            <svg class="car-combo-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4"/>
-                            </svg>
-                        </div>
-                    </button>
-                    <div class="car-combo-menu" id="carComboMenu" onclick="event.stopPropagation()">
-                        <div class="car-search-bar">
-                            <span style="color:#38bdf8; font-size:0.95rem;">🔍</span>
-                            <input type="text" id="carSearchInput" placeholder="Gõ tên hãng hoặc dòng xe... (vd: X7, Mazda, Toyota, VF8, Xpander)" oninput="renderCarComboList()" autocomplete="off">
-                            <button type="button" class="car-search-clear" onclick="clearCarSearch()">Xóa</button>
-                        </div>
-                        <div class="car-list-scroll" id="carComboList"></div>
-                    </div>
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('car')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('car')">Thu gọn hết</button>
                 </div>
-                <div id="carProfileSummary" class="car-cap-list"></div>
             </div>
 
-            <div class="card">
-                <h2>🔌 Kết nối OBD2, Cảnh báo Tốc độ &amp; Chỉ đường Maps</h2>
-                <div class="grid">
-                    <div class="field">
-                        <label for="obd_scan_duration">Kết nối OBD2 Vgate iCar Pro 4.0</label>
-                        <select id="obd_scan_duration" onchange="updateConfig()">
-                            <option value="0">0 — Tắt (Chỉ dùng tốc độ GPS Vietmap)</option>
-                            <option value="5" selected>5 — Bật tự động kết nối &amp; quét lại nền (mặc định)</option>
-                            <option value="10">10 — Bật tự động kết nối &amp; quét khởi động lâu hơn (10s)</option>
-                        </select>
+            <div class="card sec-card" id="carProfileCard" data-sec="car-profile" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">1. Chọn Dòng Xe &amp; Hồ Sơ OBD2 / CAN</h2>
+                        <span class="sec-summary" id="secSum-car-profile">Beijing X7 · CAN Full</span>
                     </div>
-                    <div class="field">
-                        <label for="speed_source">Nguồn lấy tốc độ hiển thị</label>
-                        <select id="speed_source" onchange="updateConfig()">
-                            <option value="0">0 — Tự động (Có OBD lấy OBD, mất OBD lấy Vietmap)</option>
-                            <option value="1">1 — Chỉ lấy tốc độ GPS từ Vietmap Live</option>
-                            <option value="2">2 — Chỉ lấy tốc độ từ cục OBD2</option>
-                        </select>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
-                    <div class="field">
-                        <label for="bx7_can_enable">Đèn, Xi-nhan, Cần số &amp; 6 Cửa (CAN)</label>
-                        <select id="bx7_can_enable" onchange="updateConfig()">
-                            <option value="1">1 — Bật: Số P/R/N/D, E/S/N, Xi-nhan, Đèn &amp; 6 Cửa (mặc định)</option>
-                            <option value="0">0 — Tắt (Chỉ đọc tốc độ OBD2 thuần)</option>
-                        </select>
+                </div>
+                <div class="sec-body">
+                    <div class="note" style="margin-bottom:12px;">
+                        Chọn đúng dòng xe để HUD tự áp dụng giao thức CAN / OBD2, dung tích máy, tên chào khởi động và tự tắt dải vòng tua cho xe điện EV!
                     </div>
-                    <div class="field">
-                        <label for="speed_response">Độ nhạy phản hồi số tốc độ: <b id="speed_response_val" style="color:var(--accent);">0 (Chuẩn)</b></label>
-                        <input type="range" id="speed_response" min="-5" max="5" step="1" value="0" oninput="updateConfig()">
-                        <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted); margin-top:2px;">
-                            <span>-5 (Êm đầm)</span>
-                            <span>0 (Mặc định)</span>
-                            <span>+5 (Nhanh nhạy)</span>
+                    <input type="hidden" id="car_profile" value="beijing_x7">
+                    <div class="car-combo" id="carCombo">
+                        <button type="button" class="car-combo-trigger" id="carComboTrigger" onclick="toggleCarCombo(event)">
+                            <div class="car-combo-main">
+                                <span class="car-combo-title" id="carComboTitle">🚙 BAIC Beijing X7 (1.5T)</span>
+                                <span class="car-combo-sub" id="carComboSub">Full CAN 0x4A0/211/328/540/660/6F1 + OBD2 • 1499cc</span>
+                            </div>
+                            <div class="car-combo-right">
+                                <span class="car-badge-tag" id="carComboTag">✓ CAN Full</span>
+                                <svg class="car-combo-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4"/>
+                                </svg>
+                            </div>
+                        </button>
+                        <div class="car-combo-menu" id="carComboMenu" onclick="event.stopPropagation()">
+                            <div class="car-search-bar">
+                                <span style="color:#38bdf8; font-size:0.95rem;">🔍</span>
+                                <input type="text" id="carSearchInput" placeholder="Gõ tên hãng hoặc dòng xe... (vd: X7, Mazda, Toyota, VF8, Xpander)" oninput="renderCarComboList()" autocomplete="off">
+                                <button type="button" class="car-search-clear" onclick="clearCarSearch()">Xóa</button>
+                            </div>
+                            <div class="car-list-scroll" id="carComboList"></div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label for="speed_limit_offset">Độ trễ cảnh báo vượt tốc độ (+km/h)</label>
-                        <input type="number" id="speed_limit_offset" min="0" max="30" value="0" onchange="updateConfig()">
+                    <div id="carProfileSummary" class="car-cap-list"></div>
+                </div>
+            </div>
+
+            <div class="card sec-card is-collapsed" data-sec="car-obd" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">2. Kết Nối OBD2, Cảnh Báo Tốc Độ &amp; Chỉ Đường Maps</h2>
+                        <span class="sec-summary" id="secSum-car-obd">OBD Tự động · Phản hồi 0 · Maps Android</span>
                     </div>
-                    <div class="field">
-                        <label for="beep_limit_change">Kêu bíp khi đổi biển tốc độ giới hạn</label>
-                        <select id="beep_limit_change" onchange="updateConfig()">
-                            <option value="1">1 — Bật tiếng bíp</option>
-                            <option value="0" selected>0 — Tắt tiếng bíp</option>
-                        </select>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
-                    <div class="field">
-                        <label for="pause_between_beep">Khoảng nghỉ giữa các lần bíp quá tốc (giây)</label>
-                        <input type="number" id="pause_between_beep" min="1" max="100" value="2" oninput="updateConfig()">
-                    </div>
-                    <div class="field" style="grid-column: 1 / -1;">
-                        <label for="nav_mode">Chỉ đường Google Maps / Apple Maps (Hiện khi không có cảnh báo Vietmap)</label>
-                        <select id="nav_mode" onchange="updateConfig()">
-                            <option value="0">0 — Tắt chỉ đường ngoài (Chỉ dùng Vietmap Live)</option>
-                            <option value="1" selected>1 — ★ Google Maps Android (App Chronos / BLE Bridge — khuyên dùng)</option>
-                            <option value="2">2 — Google Maps &amp; Apple Maps iPhone (ANCS) + Android (Ghép đôi Bluetooth iPhone)</option>
-                        </select>
-                        <div class="note" style="margin-top:4px; font-size:0.8rem;">
-                            • <b>Android / Màn Android xe:</b> App <b>Chronos</b> → kết nối <code>VIETMAP_HUD</code> → bật <b>Navigation</b>.<br>
-                            • <b>iPhone:</b> Chọn <b>2</b> → Lưu (HUD tự khởi động lại) → ghép đôi <code>VIETMAP_HUD</code> trong Bluetooth iPhone &amp; bật <b>Chia sẻ thông báo hệ thống</b>.
+                </div>
+                <div class="sec-body">
+                    <div class="grid">
+                        <div class="field">
+                            <label for="obd_scan_duration">Kết nối OBD2 Vgate iCar Pro 4.0</label>
+                            <select id="obd_scan_duration" onchange="updateConfig()">
+                                <option value="0">0 — Tắt (Chỉ dùng tốc độ GPS Vietmap)</option>
+                                <option value="5" selected>5 — Bật tự động kết nối &amp; quét lại nền (mặc định)</option>
+                                <option value="10">10 — Bật tự động kết nối &amp; quét khởi động lâu hơn (10s)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="speed_source">Nguồn lấy tốc độ hiển thị</label>
+                            <select id="speed_source" onchange="updateConfig()">
+                                <option value="0">0 — Tự động (Có OBD lấy OBD, mất OBD lấy Vietmap)</option>
+                                <option value="1">1 — Chỉ lấy tốc độ GPS từ Vietmap Live</option>
+                                <option value="2">2 — Chỉ lấy tốc độ từ cục OBD2</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="bx7_can_enable">Đèn, Xi-nhan, Cần số &amp; 6 Cửa (CAN)</label>
+                            <select id="bx7_can_enable" onchange="updateConfig()">
+                                <option value="1">1 — Bật: Số P/R/N/D, E/S/N, Xi-nhan, Đèn &amp; 6 Cửa (mặc định)</option>
+                                <option value="0">0 — Tắt (Chỉ đọc tốc độ OBD2 thuần)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="speed_response">Độ nhạy phản hồi số tốc độ: <b id="speed_response_val" style="color:var(--accent);">0 (Chuẩn)</b></label>
+                            <input type="range" id="speed_response" min="-5" max="5" step="1" value="0" oninput="updateConfig()">
+                            <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted); margin-top:2px;">
+                                <span>-5 (Êm đầm)</span>
+                                <span>0 (Mặc định)</span>
+                                <span>+5 (Nhanh nhạy)</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="speed_limit_offset">Độ trễ cảnh báo vượt tốc độ (+km/h)</label>
+                            <input type="number" id="speed_limit_offset" min="0" max="30" value="0" onchange="updateConfig()">
+                        </div>
+                        <div class="field">
+                            <label for="beep_limit_change">Kêu bíp khi đổi biển tốc độ giới hạn</label>
+                            <select id="beep_limit_change" onchange="updateConfig()">
+                                <option value="1">1 — Bật tiếng bíp</option>
+                                <option value="0" selected>0 — Tắt tiếng bíp</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="pause_between_beep">Khoảng nghỉ giữa các lần bíp quá tốc (giây)</label>
+                            <input type="number" id="pause_between_beep" min="1" max="100" value="2" oninput="updateConfig()">
+                        </div>
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label for="nav_mode">Chỉ đường Google Maps / Apple Maps (Hiện khi không có cảnh báo Vietmap)</label>
+                            <select id="nav_mode" onchange="updateConfig()">
+                                <option value="0">0 — Tắt chỉ đường ngoài (Chỉ dùng Vietmap Live)</option>
+                                <option value="1" selected>1 — ★ Google Maps Android (App Chronos / BLE Bridge — khuyên dùng)</option>
+                                <option value="2">2 — Google Maps &amp; Apple Maps iPhone (ANCS) + Android (Ghép đôi Bluetooth iPhone)</option>
+                            </select>
+                            <div class="note" style="margin-top:4px; font-size:0.8rem;">
+                                • <b>Android / Màn Android xe:</b> App <b>Chronos</b> → kết nối <code>VIETMAP_HUD</code> → bật <b>Navigation</b>.<br>
+                                • <b>iPhone:</b> Chọn <b>2</b> → Lưu (HUD tự khởi động lại) → ghép đôi <code>VIETMAP_HUD</code> trong Bluetooth iPhone &amp; bật <b>Chia sẻ thông báo hệ thống</b>.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4193,36 +4585,68 @@ input[type="range"].range-high {
         <!-- TAB 5: HIỆU CHUẨN TỐC ĐỘ 32 MỐC LUT (OBD2 & GPS VIETMAP)               -->
         <!-- ====================================================================== -->
         <section class="tab-panel" id="tab-calib">
-            <div class="card">
-                <h2 id="calibCardTitle">🎯 Hiệu chuẩn Tốc độ Khớp Đồng hồ Xe (32 mốc LUT)</h2>
-                <div class="calib-mode-tabs">
-                    <button type="button" id="tabBtnObd" onclick="switchCalibTab('obd')">
-                        OBD2 (Chính) <span id="tabObdCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
-                    </button>
-                    <button type="button" id="tabBtnGps" class="secondary" onclick="switchCalibTab('gps')" style="border:none;">
-                        GPS Vietmap <span id="tabGpsCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
-                    </button>
+            <div class="tab-sec-toolbar" data-tab="calib">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Hiệu chuẩn</span>
+                    <span class="tab-sec-count" id="secCount-calib">1 / 2 đang mở</span>
                 </div>
-                <div id="calibNote" class="note" style="margin-bottom:14px;">
-                    <b>Cơ chế chuẩn ECU (Nội suy đa điểm):</b> Thêm các mốc <b>(OBD báo → Xe báo)</b> tùy thích (tối đa 32 mốc). Đúng mốc khớp <b>100%</b>, giữa 2 mốc HUD tự nội suy mượt.
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('calib')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('calib')">Thu gọn hết</button>
                 </div>
+            </div>
 
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-                    <div style="font-weight:600; font-size:0.92rem; color:#38bdf8;">
-                        ⚡ <span id="lutTitle">Bảng mốc OBD2</span> (<span id="lutCount">0</span> / 32 mốc)
+            <div class="card sec-card" data-sec="calib-lut" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title" id="calibCardTitle">1. Bảng Hiệu Chuẩn Tốc Độ 32 Mốc LUT (OBD2 &amp; GPS)</h2>
+                        <span class="sec-summary" id="secSum-calib-lut">OBD2: 0 mốc · GPS: 0 mốc</span>
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                        <button type="button" onclick="addLutRow()" style="padding:7px 13px; font-size:0.84rem;">+ Thêm mốc</button>
-                        <button type="button" id="loadSampleLutBtn" class="secondary" onclick="loadSampleLut()">Tạo mẫu 0–120</button>
-                        <button type="button" class="secondary" onclick="sortLutRows()">Sắp xếp ↑</button>
-                        <button type="button" class="secondary" onclick="fitFormulaFromLut()">Tính % &amp; ± từ bảng</button>
-                        <button type="button" class="secondary" onclick="clearAllLut()">Xóa hết mốc</button>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
+                <div class="sec-body">
+                    <div class="calib-mode-tabs">
+                        <button type="button" id="tabBtnObd" onclick="switchCalibTab('obd')">
+                            OBD2 (Chính) <span id="tabObdCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
+                        </button>
+                        <button type="button" id="tabBtnGps" class="secondary" onclick="switchCalibTab('gps')" style="border:none;">
+                            GPS Vietmap <span id="tabGpsCount" style="opacity:0.85; font-size:0.8em;">(0 mốc)</span>
+                        </button>
+                    </div>
+                    <div id="calibNote" class="note" style="margin-bottom:14px;">
+                        <b>Cơ chế chuẩn ECU (Nội suy đa điểm):</b> Thêm các mốc <b>(OBD báo → Xe báo)</b> tùy thích (tối đa 32 mốc). Đúng mốc khớp <b>100%</b>, giữa 2 mốc HUD tự nội suy mượt.
+                    </div>
 
-                <div id="lutTable" class="lut-grid"></div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                        <div style="font-weight:600; font-size:0.92rem; color:#38bdf8;">
+                            ⚡ <span id="lutTitle">Bảng mốc OBD2</span> (<span id="lutCount">0</span> / 32 mốc)
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" onclick="addLutRow()" style="padding:7px 13px; font-size:0.84rem;">+ Thêm mốc</button>
+                            <button type="button" id="loadSampleLutBtn" class="secondary" onclick="loadSampleLut()">Tạo mẫu 0–120</button>
+                            <button type="button" class="secondary" onclick="sortLutRows()">Sắp xếp ↑</button>
+                            <button type="button" class="secondary" onclick="fitFormulaFromLut()">Tính % &amp; ± từ bảng</button>
+                            <button type="button" class="secondary" onclick="clearAllLut()">Xóa hết mốc</button>
+                        </div>
+                    </div>
 
-                <div style="margin-top:12px; padding-top:14px; border-top:1px dashed var(--border);">
+                    <div id="lutTable" class="lut-grid"></div>
+                </div>
+            </div>
+
+            <div class="card sec-card is-collapsed" data-sec="calib-formula" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">2. Công Thức Dự Phòng (% &amp; ± km/h) &amp; Xem Trước Nội Suy</h2>
+                        <span class="sec-summary" id="secSum-calib-formula">Hệ số 100.0% · Lệch +0.0 km/h</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
                     <div id="formulaNote" class="note" style="margin-bottom:10px;">
                         Công thức dự phòng (chỉ dùng khi bảng mốc có dưới 2 mốc): <b>HUD = OBD × (Hệ số % / 100) + Độ lệch (± km/h)</b>
                     </div>
@@ -4245,11 +4669,31 @@ input[type="range"].range-high {
         <!-- TAB 6: HỆ THỐNG, CLOUD OTA 1 CHẠM & SAO LƯU CẤU HÌNH                   -->
         <!-- ====================================================================== -->
         <section class="tab-panel" id="tab-sys">
-            <div class="card" id="otaCard">
-                <h2>☁️ Cập nhật Firmware Tự động qua Wi-Fi (Cloud OTA &amp; Tải .bin)</h2>
-                <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
-                    Kết nối BLE (hoặc Wi-Fi HUD), chọn <b>Loại xe</b> + <b>Loại màn hình</b>, lưu Wi-Fi 1 lần duy nhất rồi bấm <b>Tự động cập nhật</b>.
-                </p>
+            <div class="tab-sec-toolbar" data-tab="sys">
+                <div class="tab-sec-meta">
+                    <span>📂 Danh mục Hệ thống</span>
+                    <span class="tab-sec-count" id="secCount-sys">1 / 2 đang mở</span>
+                </div>
+                <div class="tab-sec-actions">
+                    <button type="button" class="secondary sec-bulk-btn" onclick="expandAllTabSecs('sys')">Mở tất cả</button>
+                    <button type="button" class="secondary sec-bulk-btn" onclick="collapseAllTabSecs('sys')">Thu gọn hết</button>
+                </div>
+            </div>
+
+            <div class="card sec-card" id="otaCard" data-sec="sys-ota" data-default-open="1">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="true" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">1. Cập Nhật Firmware Tự Động Qua Wi-Fi (Cloud OTA &amp; Tải .bin)</h2>
+                        <span class="sec-summary" id="secSum-sys-ota">Cloud OTA 1 chạm qua Wi-Fi</span>
+                    </div>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <p class="subtitle" id="otaBoardInfo" style="margin:-4px 0 12px 0; font-size:0.86rem; color:#94a3b8;">
+                        Kết nối BLE (hoặc Wi-Fi HUD), chọn <b>Loại xe</b> + <b>Loại màn hình</b>, lưu Wi-Fi 1 lần duy nhất rồi bấm <b>Tự động cập nhật</b>.
+                    </p>
 
                 <div class="cloud-ota-hero" id="cloudOtaBox" style="margin-bottom:12px;">
                     <div class="priv-ota-hdr" style="margin-bottom:10px;">
@@ -4387,20 +4831,31 @@ input[type="range"].range-high {
                         </div>
                     </div>
                 </details>
+                </div>
             </div>
 
-            <div class="card">
-                <h2>💾 Sao Lưu, Khôi Phục &amp; Mã Cấu Hình Kỹ Thuật</h2>
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-                    <button type="button" class="secondary" onclick="exportBackup()">⬇️ Xuất file sao lưu (.json)</button>
-                    <button type="button" class="secondary" onclick="importBackup()">⬆️ Nhập file sao lưu</button>
-                </div>
-                <details class="ota-fallback-details">
-                    <summary>🔧 Xem chuỗi cấu hình kỹ thuật (Raw Config String gửi xuống HUD)</summary>
-                    <div class="field" style="margin-top:10px;">
-                        <input type="text" id="configOutput" class="raw-box" readonly>
+            <div class="card sec-card is-collapsed" data-sec="sys-backup" data-default-open="0">
+                <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
+                    <div class="sec-hdr-left">
+                        <h2 class="sec-title">2. Sao Lưu, Khôi Phục &amp; Mã Cấu Hình Kỹ Thuật</h2>
+                        <span class="sec-summary" id="secSum-sys-backup">Xuất / Nhập file .json · Chuỗi cấu hình kỹ thuật</span>
                     </div>
-                </details>
+                    <div class="sec-hdr-right">
+                        <span class="sec-chevron" aria-hidden="true">▾</span>
+                    </div>
+                </div>
+                <div class="sec-body">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                        <button type="button" class="secondary" onclick="exportBackup()">⬇️ Xuất file sao lưu (.json)</button>
+                        <button type="button" class="secondary" onclick="importBackup()">⬆️ Nhập file sao lưu</button>
+                    </div>
+                    <details class="ota-fallback-details">
+                        <summary>🔧 Xem chuỗi cấu hình kỹ thuật (Raw Config String gửi xuống HUD)</summary>
+                        <div class="field" style="margin-top:10px;">
+                            <input type="text" id="configOutput" class="raw-box" readonly>
+                        </div>
+                    </details>
+                </div>
             </div>
         </section>
     </div>
@@ -7040,10 +7495,13 @@ class HudPreviewController {
         this.render();
     }
 
-    togglePin() {
-        this.pinned = !this.pinned;
+    togglePin(forceState = null) {
+        this.pinned = (forceState !== null) ? !!forceState : !this.pinned;
         const card = document.getElementById('hudLivePreviewCard');
         const btn  = document.getElementById('hudPrevPinBtn');
+        if (this.pinned && card && card.classList.contains('is-collapsed') && window.cyberHudApp) {
+            window.cyberHudApp.setSecCardOpen(card, true);
+        }
         if (card) card.classList.toggle('is-pinned', this.pinned);
         if (btn) {
             btn.classList.toggle('active', this.pinned);
@@ -9511,7 +9969,178 @@ class CyberHudApp {
         this._bindButtons();
         this.parseAndApply(this.defaultConfig);
         this.bootSim.init();
+        this._refreshAllTabSecCounts();
         if (this.isSimMode) this._bindSimulatorBridge();
+    }
+
+    setSecCardOpen(cardEl, open) {
+        if (!cardEl) return;
+        const wantOpen = !!open;
+        cardEl.classList.toggle('is-collapsed', !wantOpen);
+        const hdr = cardEl.querySelector(':scope > .sec-hdr');
+        if (hdr) hdr.setAttribute('aria-expanded', wantOpen ? 'true' : 'false');
+        const secId = cardEl.dataset.sec || '';
+        if (!wantOpen && secId === 'ui-preview' && this.hudPreview && this.hudPreview.pinned) {
+            this.hudPreview.togglePin(false);
+        }
+        if (wantOpen && secId === 'boot-oem' && this.bootSim) {
+            this.bootSim.play();
+        }
+        const tabPanel = cardEl.closest('.tab-panel');
+        if (tabPanel && tabPanel.id.startsWith('tab-')) {
+            this._updateTabSecCount(tabPanel.id.slice(4));
+        }
+    }
+
+    toggleSecCard(hdrEl) {
+        const card = hdrEl ? hdrEl.closest('.sec-card') : null;
+        if (!card) return;
+        this.setSecCardOpen(card, card.classList.contains('is-collapsed'));
+    }
+
+    onSecHdrKey(ev, hdrEl) {
+        if (!ev) return;
+        if (ev.key === 'Enter' || ev.key === ' ') {
+            if (ev.target && ev.target.closest('button')) return;
+            ev.preventDefault();
+            this.toggleSecCard(hdrEl);
+        }
+    }
+
+    expandAllTabSecs(tabId) {
+        const panel = document.getElementById(`tab-${tabId}`);
+        if (!panel) return;
+        panel.querySelectorAll('.sec-card').forEach(c => this.setSecCardOpen(c, true));
+        this._updateTabSecCount(tabId);
+    }
+
+    collapseAllTabSecs(tabId) {
+        const panel = document.getElementById(`tab-${tabId}`);
+        if (!panel) return;
+        panel.querySelectorAll('.sec-card').forEach(c => this.setSecCardOpen(c, false));
+        this._updateTabSecCount(tabId);
+    }
+
+    _updateTabSecCount(tabId) {
+        const panel = document.getElementById(`tab-${tabId}`);
+        const badge = document.getElementById(`secCount-${tabId}`);
+        if (!panel || !badge) return;
+        const cards = Array.from(panel.querySelectorAll('.sec-card')).filter(c => c.style.display !== 'none');
+        const openCount = cards.filter(c => !c.classList.contains('is-collapsed')).length;
+        badge.textContent = `${openCount} / ${cards.length} đang mở`;
+    }
+
+    _refreshAllTabSecCounts() {
+        ['ui', 'boot', 'bright', 'car', 'calib', 'sys'].forEach(t => this._updateTabSecCount(t));
+    }
+
+    _updateSectionSummaries(ctx = null) {
+        const setSum = (id, text) => {
+            const el = document.getElementById(`secSum-${id}`);
+            if (el) el.textContent = text;
+        };
+        const valInt = (id, fb) => { const n = parseInt(document.getElementById(id)?.value, 10); return isNaN(n) ? fb : n; };
+
+        const rotVal = valInt('display_rotation', 3);
+        const { isPort, isMirror } = this._decodeRotation(rotVal);
+        const isBar = (this.screenFamily === 'bar');
+        const vObj  = this._getScreenVariantObj();
+        const dimTxt = isBar
+            ? (isPort ? 'Màn Dài Dọc 400×960' : 'Màn Dài Ngang 960×400')
+            : (isPort ? 'Màn Dọc 240×320' : 'Màn Ngang 320×240');
+        const projTxt = isMirror ? 'Hắt kính lái' : 'Nhìn trực tiếp';
+        setSum('ui-screen', `${vObj.shortLabel} · ${dimTxt} · ${projTxt}`);
+
+        const scrVal = valInt('screen', 6);
+        const scenNames = { alert: 'Có cảnh báo', cruise: 'Cruise Control', overspeed: 'Quá tốc độ', clean: 'Đường thoáng' };
+        const scenLbl = (this.hudPreview && scenNames[this.hudPreview.scenario]) ? scenNames[this.hudPreview.scenario] : 'Có cảnh báo';
+        const mirLbl  = (this.hudPreview && this.hudPreview.mirrorPreview) ? ' · Lật gương' : '';
+        setSum('ui-preview', `${dimTxt} · Kiểu ${scrVal} · ${scenLbl}${mirLbl}`);
+
+        const oemMask = (ctx && ctx.oemHudMask !== undefined)
+            ? ctx.oemHudMask
+            : (this.tripCtrl ? this.tripCtrl.readBitmask('.oem-hud-bit') : 15);
+        const hiddenCnt = [1, 2, 4, 8].filter(b => (oemMask & b) === 0).length;
+        const scrCardName = document.getElementById(`lc${scrVal}Name`)?.textContent?.trim();
+        const scrShort = scrCardName ? `Kiểu ${scrVal} (${scrCardName})` : `Kiểu ${scrVal}`;
+        const portPosTxt = isPort ? ((document.getElementById('portrait_speed_pos')?.value === '1') ? ' · Tốc độ dưới' : ' · Tốc độ trên') : '';
+        const oemElTxt = (scrVal >= 6) ? (hiddenCnt === 0 ? ' · Hiện đủ' : ` · Đang ẩn ${hiddenCnt} mục`) : ' · Cổ điển';
+        setSum('ui-layout', `${scrShort}${portPosTxt}${oemElTxt}`);
+
+        const spdSz  = (ctx && ctx.spdSzPct !== undefined) ? ctx.spdSzPct : this._normalizeSpeedSizePct(valInt('speed_font_size', 95));
+        const spdWt  = (ctx && ctx.spdWtVal !== undefined) ? ctx.spdWtVal : Math.max(100, Math.min(700, valInt('speed_font_weight', 400)));
+        const signSz = (ctx && ctx.signSzPct !== undefined) ? ctx.signSzPct : Math.max(50, Math.min(150, valInt('sign_size', 100)));
+        const themeNames = ['Xanh băng', 'Trắng tuyết', 'Hổ phách'];
+        const themeTxt = themeNames[valInt('hud_color_theme', 0)] || 'Xanh băng';
+        setSum('ui-typo', `Số ${spdSz}% · Nét ${spdWt} · Biển ${signSz}% · ${themeTxt}`);
+
+        if (this.topSlotCtrl) {
+            if (isPort) {
+                setSum('ui-topbar', `${isBar ? 'Màn Dài Dọc' : 'Màn Dọc'} · ${this.topSlotCtrl.portraitCount} ô giữa (+2 xi-nhan)`);
+            } else {
+                const midTotal = this.topSlotCtrl.leftCount + this.topSlotCtrl.rightCount + 1;
+                setSum('ui-topbar', `${isBar ? 'Màn Dài Ngang' : 'Màn Ngang'} · ${midTotal} ô giữa (${this.topSlotCtrl.leftCount} trái · Giờ · ${this.topSlotCtrl.rightCount} phải)`);
+            }
+        }
+
+        const rpmOn = (document.getElementById('rpm_bar_enable')?.value !== '0');
+        const parkedVal = valInt('parked_mode', 0);
+        const parkedLbl = parkedVal === 1 ? 'Trip khi P/N' : (parkedVal === 2 ? 'Trip khi P' : 'Giữ màn chính');
+        const drvCnt = document.getElementById('driveLeftCount')?.textContent || '0';
+        const drvMax = document.getElementById('driveLeftMaxNum')?.textContent || '5';
+        setSum('ui-obd', `${rpmOn ? 'RPM Bật' : 'Tắt RPM (EV)'} · ${drvCnt}/${drvMax} OBD · ${parkedLbl}`);
+
+        const evPx   = (ctx && ctx.evBarPx !== undefined) ? ctx.evBarPx : this._normalizeEvBarPx(valInt('ev_bar_size', 42));
+        const evIco  = (ctx && ctx.evIconPct !== undefined) ? ctx.evIconPct : this._normalizeEvIconPct(valInt('ev_icon_size', 100));
+        const evUnit = (ctx && ctx.evUnitPct !== undefined) ? ctx.evUnitPct : this._normalizeEvUnitPct(valInt('ev_unit_size', 55));
+        const bandCnt = this.evSocCtrl && this.evSocCtrl.bands ? this.evSocCtrl.bands.length : 4;
+        setSum('ui-ev', `Số ${evPx}px · Icon ${evIco <= 0 ? 'Ẩn' : evIco + '%'} · Đơn vị ${evUnit <= 0 ? 'Ẩn' : evUnit + '%'} · ${bandCnt} mốc màu`);
+
+        const bm = valInt('boot_anim_mode', 1);
+        const bTxt = this._sanitizeBootText(document.getElementById('boot_text')?.value);
+        const bootNames = { 0: 'Tắt khởi động', 1: 'Kiểu 1 · Thanh quét', 2: 'Kiểu 2 · Vòng cung', 3: 'Kiểu 3 · Sóng chào', 4: 'Kiểu 4 · Thể thao', 5: 'Kiểu 5 · Ảnh /logo.jpg' };
+        setSum('boot-oem', `${bootNames[bm] || ('Kiểu ' + bm)}${bTxt ? (' · ' + bTxt) : ''}`);
+
+        const sleepMap = { 0: 'Tắt màn hình (Đen)', 1: 'Dasai Mochi', 2: 'Ảnh tùy chỉnh (/logo.jpg)' };
+        setSum('boot-sleep', sleepMap[valInt('sleep_screen_mode', 1)] || 'Dasai Mochi');
+
+        const autoBr = (document.getElementById('auto_brightness')?.value !== '0');
+        const canCap = (document.getElementById('night_can_cap')?.value !== '0');
+        const dayLv  = valInt('day_brightness', 9);
+        const cldLv  = valInt('cloudy_brightness', 7);
+        const dskLv  = valInt('dusk_brightness', 2);
+        const ngtLv  = valInt('night_brightness', 1);
+        const lx0 = valInt('lux_night', 2), lx1 = valInt('lux_dusk', 30), lx2 = valInt('lux_cloudy', 400), lx3 = valInt('lux_day', 2500);
+        setSum('bright-overview', autoBr ? `Tự động 4 mốc · Khóa trần CAN ${canCap ? 'Bật' : 'Tắt'}` : `Thủ công (Cố định Mức ${dayLv}/9)`);
+        setSum('bright-zones', `Đêm ${ngtLv} (≤${lx0}lx) · Phố ${dskLv} (${lx1}lx) · Ngày ${cldLv} (${lx2}lx) · Nắng ${dayLv} (${lx3}lx)`);
+        const ledLv = valInt('led_brightness', 9);
+        setSum('bright-led', ledLv === 0 ? 'Tắt LED cảnh báo (0/9)' : `Độ sáng Mức ${ledLv} / 9`);
+
+        const carObj = this.carCtrl ? this.carCtrl.getActiveProfile() : null;
+        if (carObj) {
+            setSum('car-profile', `${carObj.title || carObj.shortName} · ${carObj.tag || ''}`.replace(/\s*·\s*$/, ''));
+        }
+        const obdDur = valInt('obd_scan_duration', 5);
+        const spdSrc = valInt('speed_source', 0);
+        const resp   = valInt('speed_response', 0);
+        const navM   = valInt('nav_mode', 1);
+        const srcTxt = spdSrc === 1 ? 'Chỉ GPS' : (spdSrc === 2 ? 'Chỉ OBD' : 'Tự động');
+        const navTxt = navM === 0 ? 'Tắt Maps' : (navM === 2 ? 'Maps iPhone/Android' : 'Maps Android');
+        setSum('car-obd', `${obdDur === 0 ? 'OBD Tắt' : 'OBD Tự động'} · Nguồn ${srcTxt} · Phản hồi ${resp > 0 ? '+' + resp : resp} · ${navTxt}`);
+
+        if (this.calibCtrl) {
+            const obdN = this.calibCtrl.state.obd.lut.length;
+            const gpsN = this.calibCtrl.state.gps.lut.length;
+            setSum('calib-lut', `OBD2: ${obdN} mốc · GPS Vietmap: ${gpsN} mốc`);
+            const cur = this.calibCtrl.current();
+            const offSign = cur.offsetKmh >= 0 ? '+' : '';
+            setSum('calib-formula', `Hệ số ${cur.scalePct.toFixed(1)}% · Độ lệch ${offSign}${cur.offsetKmh.toFixed(1)} km/h`);
+        }
+
+        const otaBadge = document.getElementById('cloudOtaStatusBadge');
+        if (otaBadge && otaBadge.textContent) {
+            setSum('sys-ota', otaBadge.textContent.trim());
+        }
     }
 
     switchMainTab(tabId) {
@@ -9715,7 +10344,7 @@ class CyberHudApp {
 
         // Update 4 OEM layout cards dynamically for 4:3 (Land/Port) AND Bar 3.99" (Land/Port)!
         if (isBar && !isPort) {
-            setTxt('layoutCardTitle', '2. Bố cục Màn Dài 960×400 (2.4:1 Toàn Cảnh) & Kiểu Chữ Số');
+            setTxt('layoutCardTitle', '2. Bố Cục Màn Dài 960×400 (Toàn Cảnh) & Ẩn Bớt Chi Tiết');
             setTxt('lc6Name', 'Toàn cảnh 3 khoang rộng ★');
             setTxt('lc6Desc', 'Cánh trái 5 dòng OBD lớn + Số tốc độ siêu nét giữa + Cánh phải biển & dẫn đường');
             setTxt('lc7Name', 'MBUX 2 cung thể thao 2.4:1');
@@ -9725,7 +10354,7 @@ class CyberHudApp {
             setTxt('lc9Name', 'Đường đua RPM toàn ngang');
             setTxt('lc9Desc', 'Dải RPM chạy dài 960px phía trên + Dải 6 thông số OBD dàn hàng ở đáy');
         } else if (isBar && isPort) {
-            setTxt('layoutCardTitle', '2. Bố cục Màn Dài Dọc 400×960 (Cột Đứng) & Kiểu Chữ Số');
+            setTxt('layoutCardTitle', '2. Bố Cục Màn Dài Dọc 400×960 & Ẩn Bớt Chi Tiết');
             setTxt('lc6Name', 'Xếp tầng 4 khoang dọc');
             setTxt('lc6Desc', 'Thanh Status rộng 400px + Số lớn + Cụm biển & dẫn đường + 4 dòng OBD + RPM');
             setTxt('lc7Name', 'Cung tròn MBUX cột đứng');
@@ -9735,7 +10364,7 @@ class CyberHudApp {
             setTxt('lc9Name', 'Thể thao 4 cột đáy');
             setTxt('lc9Desc', 'Dải RPM trên + Tốc độ giữa + 4 cột thông số OBD rộng rãi phía đáy');
         } else if (isPort) {
-            setTxt('layoutCardTitle', '2. Bố cục Màn Dọc 240×320 & Kiểu Chữ Số');
+            setTxt('layoutCardTitle', '2. Bố Cục Màn Dọc 240×320 & Ẩn Bớt Chi Tiết');
             setTxt('lc6Name', 'Chuẩn Dọc cân đối');
             setTxt('lc6Desc', 'Số lớn giữa + Biển giới hạn trái + 3 dòng OBD to / Cảnh báo phải + RPM');
             setTxt('lc7Name', 'Cung tròn MBUX dọc');
@@ -9745,7 +10374,7 @@ class CyberHudApp {
             setTxt('lc9Name', 'Thể thao 3 cột đáy');
             setTxt('lc9Desc', 'Dải RPM vát trên + Số & Biển giữa + 3 cột thông số rộng 78px ở đáy');
         } else {
-            setTxt('layoutCardTitle', '2. Bố cục Màn Ngang 320×240 & Kiểu Chữ Số');
+            setTxt('layoutCardTitle', '2. Bố Cục Màn Ngang 320×240 & Ẩn Bớt Chi Tiết');
             setTxt('lc6Name', 'Chuẩn 3 cột cân đối');
             setTxt('lc6Desc', 'Số tốc độ giữa + Thông số trái (5 dòng) + Cảnh báo phải + RPM đáy');
             setTxt('lc7Name', 'Cung tròn MBUX');
@@ -10362,6 +10991,9 @@ class CyberHudApp {
 
         this.configOutput.value = str;
         this.syncAllCustomSelects();
+        this._updateSectionSummaries({
+            oemHudMask, spdSzPct, spdWtVal, signSzPct, evBarPx, evIconPct, evUnitPct,
+        });
 
         if (this.isSimMode) {
             try { localStorage.setItem(ConfigModel.SIM_STORAGE_KEY, str); } catch (_) {}
@@ -11068,7 +11700,10 @@ class CyberHudApp {
         setTimeout(() => {
             const card = document.getElementById('otaCard');
             const box  = document.getElementById('cloudOtaBox');
-            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (card) {
+                this.setSecCardOpen(card, true);
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
             if (box) {
                 box.classList.add('flash-focus');
                 setTimeout(() => box.classList.remove('flash-focus'), 2200);
@@ -11259,6 +11894,10 @@ class CyberHudApp {
             } else {
                 banner.style.display = 'none';
             }
+        }
+        if (badge && badge.textContent) {
+            const otaSum = document.getElementById('secSum-sys-ota');
+            if (otaSum) otaSum.textContent = badge.textContent.trim();
         }
     }
 
@@ -11695,13 +12334,17 @@ window.expandTopSlotsToMax   = () => app.topSlotCtrl.expandToMaxCapacity();
 window.autoOptimizeTopSlots  = () => app.topSlotCtrl.autoOptimizeForScreen();
 window.focusEmptyTopSlot     = () => app.topSlotCtrl.focusFirstEmptySlot();
 window.switchMainTab       = (t) => app.switchMainTab(t);
+window.toggleSecCard       = (el) => app.toggleSecCard(el);
+window.onSecHdrKey         = (ev, el) => app.onSecHdrKey(ev, el);
+window.expandAllTabSecs    = (t) => app.expandAllTabSecs(t);
+window.collapseAllTabSecs  = (t) => app.collapseAllTabSecs(t);
 window.setScreenFamily     = (f) => app.setScreenFamily(f);
 window.setScreenVariant    = (v) => app.setScreenVariant(v);
 window.setOrientPart          = (p, v) => app.setOrientPart(p, v);
 window.selectHudScreen        = (s) => app.selectHudScreen(s);
 window.setPortraitSpeedPos    = (p) => app.setPortraitSpeedPos(p);
-window.setHudPreviewScenario  = (sc) => app.hudPreview.setScenario(sc);
-window.toggleHudPreviewMirror = () => app.hudPreview.toggleMirrorPreview();
+window.setHudPreviewScenario  = (sc) => { app.hudPreview.setScenario(sc); app._updateSectionSummaries(); };
+window.toggleHudPreviewMirror = () => { app.hudPreview.toggleMirrorPreview(); app._updateSectionSummaries(); };
 window.toggleHudPreviewPin    = () => app.hudPreview.togglePin();
 window.replayBootSim       = () => app.bootSim.play();
 window.toggleBootSimLoop   = () => app.bootSim.toggleLoop();
