@@ -4176,7 +4176,7 @@ input[type="range"].range-high {
 <div class="container">
     <div class="header">
         <div>
-            <h1 id="mainTitle">CyberHUD Studio — Multi-Car &amp; Beijing X7</h1>
+            <h1 id="mainTitle">CyberHUD Studio — Cấu hình HUD Đa Dòng Xe</h1>
             <div id="subtitleNote" class="note">Điều khiển không dây qua Web Bluetooth &amp; Wi-Fi Safari • Áp dụng tức thì</div>
         </div>
         <div class="header-actions">
@@ -4589,11 +4589,11 @@ input[type="range"].range-high {
                 </div>
                 <div class="sec-body">
                     <div class="grid">
-                        <div class="field">
+                        <div class="field" data-cap="hasRpm">
                             <label for="rpm_bar_enable">Dải Vòng Tua Máy (RPM) ở đáy / đỉnh</label>
                             <select id="rpm_bar_enable" onchange="updateConfig()">
                                 <option value="1" selected>1 — 🔥 Hiện dải Vòng tua RPM (Xe xăng / dầu)</option>
-                                <option value="0">0 — ⚡ Bỏ dải Vòng tua (Xe điện EV / Tối giản — mở rộng không gian)</option>
+                                <option value="0">0 — ⚡ Bỏ dải Vòng tua (Tối giản — mở rộng không gian)</option>
                             </select>
                         </div>
                         <div class="field">
@@ -4610,11 +4610,11 @@ input[type="range"].range-high {
                         <span>Tùy chọn phụ Thanh trên &amp; Thanh dưới</span>
                     </div>
                     <div class="chip-grid" id="bx7UiChipGrid">
-                        <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài (◀ ▶)</span></label>
+                        <label class="toggle-chip active" data-cap="hasBodyCan"><input type="checkbox" class="bx7-ui-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>Xi-nhan 2 góc ngoài (◀ ▶)</span></label>
                         <label class="toggle-chip active"><input type="checkbox" class="bx7-ui-bit" data-bit="16" checked onchange="onToggleChipChange(this)"><span>Giữ thanh trên ở kiểu 3 &amp; 4</span></label>
-                        <label class="toggle-chip active rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8192" checked onchange="onToggleChipChange(this)"><span>Thanh dưới: Số vòng tua RPM</span></label>
-                        <label class="toggle-chip rpm-only-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="16384" onchange="onToggleChipChange(this)"><span>Thanh dưới: Áp suất Turbo</span></label>
-                        <label class="toggle-chip"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn khi đỗ xe</span></label>
+                        <label class="toggle-chip active rpm-only-chip" data-cap="hasRpm"><input type="checkbox" class="bx7-ui-bit" data-bit="8192" checked onchange="onToggleChipChange(this)"><span>Thanh dưới: Số vòng tua RPM</span></label>
+                        <label class="toggle-chip rpm-only-chip" data-cap="hasRpm"><input type="checkbox" class="bx7-ui-bit" data-bit="16384" onchange="onToggleChipChange(this)"><span>Thanh dưới: Áp suất Turbo</span></label>
+                        <label class="toggle-chip" data-cap="hasBodyCan"><input type="checkbox" class="bx7-ui-bit" data-bit="8" onchange="onToggleChipChange(this)"><span>Hình xe SUV lớn khi đỗ xe</span></label>
                     </div>
 
                     <div class="chip-group-title" style="margin-top:16px;">
@@ -4628,11 +4628,11 @@ input[type="range"].range-high {
                     </div>
                     <div id="driveLeftOrientHint" class="note" style="margin:-4px 0 8px 0;">Màn ngang 320px: cột trái tối đa 5 dòng · tắt bớt chữ &amp; biển tự phóng to</div>
                     <div class="chip-grid" id="driveLeftChipGrid">
-                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🌡️ Nhiệt nước (°C)</span></label>
+                        <label class="toggle-chip active" data-cap="hasFuel"><input type="checkbox" class="drive-left-bit" data-bit="1" checked onchange="onToggleChipChange(this)"><span>🌡️ Nhiệt nước (°C)</span></label>
                         <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="2" checked onchange="onToggleChipChange(this)"><span>⚡ Điện áp ắc quy (V)</span></label>
-                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>⛽ Tầm đi còn lại (km)</span></label>
-                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
-                        <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
+                        <label class="toggle-chip active"><input type="checkbox" class="drive-left-bit" data-bit="4" checked onchange="onToggleChipChange(this)"><span>🛣️ Tầm đi còn lại (km)</span></label>
+                        <label class="toggle-chip active" data-cap="hasFuel"><input type="checkbox" class="drive-left-bit" data-bit="8" checked onchange="onToggleChipChange(this)"><span>💧 Xăng đã tiêu thụ (L)</span></label>
+                        <label class="toggle-chip" data-cap="hasFuel"><input type="checkbox" class="drive-left-bit" data-bit="16" onchange="onToggleChipChange(this)"><span>📊 Tiêu hao TB (L/100)</span></label>
                         <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="32" onchange="onToggleChipChange(this)"><span>🛣️ Quãng đường đi (km)</span></label>
                         <label class="toggle-chip"><input type="checkbox" class="drive-left-bit" data-bit="64" onchange="onToggleChipChange(this)"><span>🔋 Pin EV / ⛽ Xăng (%)</span></label>
                     </div>
@@ -4668,14 +4668,15 @@ input[type="range"].range-high {
                 </div>
             </div>
 
-            <!-- Card 6: Thanh Pin EV — Cỡ Số, Icon, Đơn Vị & Mốc % Màu (Gom gọn toàn bộ tùy chỉnh Xe Điện EV) -->
-            <div class="card sec-card is-collapsed" data-sec="ui-ev" data-default-open="0">
+            <!-- Card 6: Thanh Pin EV — Riêng Xe Điện EV (tự động ẩn trên xe xăng!) -->
+            <div class="card sec-card is-collapsed" data-sec="ui-ev" data-default-open="0" data-cap="hasEvBatteryBar">
                 <div class="sec-hdr" role="button" tabindex="0" aria-expanded="false" onclick="toggleSecCard(this)" onkeydown="onSecHdrKey(event,this)">
                     <div class="sec-hdr-left">
                         <h2 class="sec-title">6. Thanh Pin EV — Cỡ Số, Icon &amp; Mốc % Màu</h2>
                         <span class="sec-summary" id="secSum-ui-ev">Số 42px · Icon 100% · Đơn vị 55% · 4 mốc màu</span>
                     </div>
                     <div class="sec-hdr-right">
+                        <span class="ui-badge ui-badge--info ui-badge--sm">⚡ Riêng Xe Điện EV</span>
                         <span class="sec-chevron" aria-hidden="true">▾</span>
                     </div>
                 </div>
@@ -4822,12 +4823,12 @@ input[type="range"].range-high {
                     <div class="field" style="margin-bottom:14px;">
                         <label for="boot_text">Chữ hiển thị khi khởi động (Tự nhập tên xe / biển số — để trống sẽ KHÔNG hiện tên hãng)</label>
                         <div class="ui-input-group">
-                            <input type="text" id="boot_text" maxlength="20" placeholder="VD: BEIJING X7, MAZDA CX-5, 30K-888.88... (để trống = ẩn)" oninput="updateConfig()">
+                            <input type="text" id="boot_text" maxlength="20" placeholder="VD: BEIJING X7, GEELY EX2, 30K-888.88... (để trống = ẩn)" oninput="updateConfig()">
                             <button type="button" class="ui-input-addon" onclick="clearBootText()">✕ Để trống</button>
                         </div>
                     </div>
 
-                    <div class="field" id="bootEvTextField" style="margin-bottom:14px;">
+                    <div class="field" id="bootEvTextField" data-cap="hasEvBatteryBar" style="margin-bottom:14px;">
                         <label for="boot_ev_text">
                             <span>Chữ thanh năng lượng EV khi khởi động (Kiểu 1 · chế độ Xe điện)</span>
                             <b id="bootEvModeBadge" style="white-space:nowrap;">⚡ EV</b>
@@ -4930,8 +4931,8 @@ input[type="range"].range-high {
                                     <option value="0">0 — Thủ công (Giữ cố định theo Mốc 4 — Nắng gắt / Mặc định)</option>
                                 </select>
                             </div>
-                            <div class="field">
-                                <label for="night_can_cap">Khóa trần ban đêm theo Đèn Cốt CAN (0x4A0)</label>
+                            <div class="field" data-cap="hasCanNightCap">
+                                <label for="night_can_cap">Khóa trần ban đêm theo Đèn Cốt CAN (0x4A0 · Riêng Beijing X7)</label>
                                 <select id="night_can_cap" onchange="updateConfig()">
                                     <option value="1">1 — Bật (Đèn cốt ON &amp; trời tối → không vượt Mốc 2 Phố đêm)</option>
                                     <option value="0">0 — Tắt (Chỉ điều khiển theo cảm biến Lux)</option>
@@ -5115,7 +5116,7 @@ input[type="range"].range-high {
                         <div class="car-combo-menu" id="carComboMenu" onclick="event.stopPropagation()">
                             <div class="car-search-bar">
                                 <span style="color:#38bdf8; font-size:0.95rem;">🔍</span>
-                                <input type="text" id="carSearchInput" placeholder="Gõ tên hãng hoặc dòng xe... (vd: X7, Mazda, Toyota, VF8, Xpander)" oninput="renderCarComboList()" autocomplete="off">
+                                <input type="text" id="carSearchInput" placeholder="Tìm dòng xe đã hỗ trợ... (VD: Beijing X7, Geely EX2)" oninput="renderCarComboList()" autocomplete="off">
                                 <button type="button" class="car-search-clear" onclick="clearCarSearch()">Xóa</button>
                             </div>
                             <div class="car-list-scroll" id="carComboList"></div>
@@ -5153,8 +5154,8 @@ input[type="range"].range-high {
                                 <option value="2">2 — Chỉ lấy tốc độ từ cục OBD2</option>
                             </select>
                         </div>
-                        <div class="field">
-                            <label for="bx7_can_enable">Đèn, Xi-nhan, Cần số &amp; 6 Cửa (CAN)</label>
+                        <div class="field" data-cap="hasBodyCan">
+                            <label for="bx7_can_enable">Đèn, Xi-nhan, Cần số &amp; 6 Cửa (CAN thân xe)</label>
                             <select id="bx7_can_enable" onchange="updateConfig()">
                                 <option value="1">1 — Bật: Số P/R/N/D, E/S/N, Xi-nhan, Đèn &amp; 6 Cửa (mặc định)</option>
                                 <option value="0">0 — Tắt (Chỉ đọc tốc độ OBD2 thuần)</option>
@@ -6168,7 +6169,7 @@ class UiSelectEnhancer extends BaseComponent {
 // Auto-generated from data/vehicles.json by scripts/build_web_config.py — DO NOT EDIT MANUALLY
 const CAR_PROFILES = {
   "beijing_x7": {
-    "group": "CAN Chuyên sâu (Đã kiểm chứng thực tế)",
+    "group": "Dòng xe đã kiểm chứng thực tế (CAN Chuyên sâu)",
     "icon": "🚙",
     "title": "BAIC Beijing X7 (1.5T)",
     "shortName": "Beijing X7",
@@ -6178,9 +6179,17 @@ const CAR_PROFILES = {
     "tagClass": "",
     "engineCc": 1499,
     "sub": "Full Dynamic CAN (0x4A0/3E0/545/33F/332/328/540/660/6F1) + OBD2 • 1499cc Turbo",
-    "keywords": "baic beijing x7 1.5t turbo tau trung quoc can tpms acc iacc autohold",
+    "keywords": "baic beijing x7 1.5t turbo can tpms acc iacc autohold",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "capabilities": {
+      "powertrain": "ice",
+      "hasEvBatteryBar": false,
+      "hasRpm": true,
+      "hasFuel": true,
+      "hasBodyCan": true,
+      "hasCanNightCap": true
+    },
     "defaultObdLut": "5:6,11:10,13:15,18:20,22:25,25:30,31:36,36:40,41:45,46:50,51:55,56:60,61:65,66:70,71:75,76:80,81:85,86:90,91:95,96:100,101:105,106:110,111:115,116:120,121:125,126:130,131:135,136:140,141:145,146:150",
     "canProfile": "CANPROF;v=4;car=beijing_x7;probe=4A0;s=4A0:0:75:1,3E0:1:85:1,33F:1:85:1,332:1:85:1,545:2:85:1,328:2:85:1,660:3:140:1,540:3:680:1,6F1:3:1150:1;r=tl:4A0:0:b:0:01,tr:4A0:0:b:0:02,bk:4A0:0:b:0:20,tlp:4A0:0:b:2:40,trp:4A0:0:b:2:20,fr:4A0:0:b:2:10,ff:4A0:0:b:2:08,dm:4A0:0:u8:3:3F:0:0,pos:4A0:0:b:4:03,lb:4A0:0:b:5:01,hb:4A0:0:b:5:02,hz:4A0:0:b:5:04,gr:3E0:0:e:2:01=P|02=R|03=N|04=D|0D=S,gn:3E0:0:e:1:05=1|06=2|07=3|08=4|09=5|0A=6|0B=7|10=6|11=7,drv:3E0:0:e:3:00=0|04=1|40=2,gr:211:0:e:2:01=P|02=R|03=N|04=D|0D=S,epb:328:1:b:2:40,sb:545:1:b:0:08,ahw:545:1:b:1:20,aha:545:1:b:0:04,cc:33F:1:eq:3:F0:30,ccw:33F:1:eq:3:F0:70,ccs:33F:1:u8:0:FF:0:0,ccb:33F:1:u8:2:38:3:0,as:332:1:b3:1:08:3:08:5:08,odo:660:0:u24:2,tpms:540:0:tpms4:0:1:5:-40,rng:6F1:0:bf:3:4:4:3FF,avg:6F1:0:u8:2:FF:0:0,spd:555:1:u16:1",
     "caps": [
@@ -6193,7 +6202,7 @@ const CAR_PROFILES = {
         "on": true
       },
       {
-        "text": "✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa",
+        "text": "✓ CAN 0x4A0 Đèn · Xi-nhan · 6 Cửa · Khóa trần Đèn Cốt ban đêm",
         "on": true
       },
       {
@@ -6224,7 +6233,7 @@ const CAR_PROFILES = {
     }
   },
   "geely_ex2": {
-    "group": "CAN Chuyên sâu (Đã kiểm chứng thực tế)",
+    "group": "Dòng xe đã kiểm chứng thực tế (CAN Chuyên sâu)",
     "icon": "⚡",
     "title": "Geely EX2 / Xingyuan (Xe điện EV)",
     "shortName": "Geely EX2",
@@ -6237,6 +6246,14 @@ const CAR_PROFILES = {
     "keywords": "geely ex2 e2 xingyuan geome xe dien ev pin soc bms emas5",
     "supportsBx7Can": true,
     "supportsObd": true,
+    "capabilities": {
+      "powertrain": "ev",
+      "hasEvBatteryBar": true,
+      "hasRpm": false,
+      "hasFuel": false,
+      "hasBodyCan": false,
+      "hasCanNightCap": false
+    },
     "defaultObdLut": "",
     "canProfile": "CANPROF;v=1;car=geely_ex2;probe=125;s=125:0:60:1,165:1:70:1,17A:2:160:1,214:3:320:1;r=spd:125:2:bfs:1:2:3:1FFF:9:16,gr:165:2:e:1:01=P|02=R|03=N|04=D,soc10:17A:2:bf:4:5:4:3FF,rng:214:0:bf:0:1:4:FFF",
     "caps": [
@@ -6257,8 +6274,8 @@ const CAR_PROFILES = {
         "on": true
       },
       {
-        "text": "Thanh vòng tua RPM (Tự ẩn gọn cho xe điện EV)",
-        "on": false
+        "text": "Thanh Pin EV tùy biến 3 cặp (Icon · Số · Đơn vị) & 1–8 ngưỡng màu %",
+        "on": true
       }
     ],
     "preset": {
@@ -6271,442 +6288,6 @@ const CAR_PROFILES = {
       "bx7_ui_mask": 36864,
       "drive_left_mask": 68,
       "trip_mask": 2052
-    }
-  },
-  "generic_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Xe Phổ thông OBD2 (Chung mọi hãng)",
-    "shortName": "OBD2 Phổ thông",
-    "bootTitle": "CYBER HUD",
-    "badge": "🚘 OBD2 Chung",
-    "tag": "OBD2 chuẩn",
-    "tagClass": "std",
-    "engineCc": 1500,
-    "sub": "Chuẩn ISO 15765-4 OBD2 Mode 01 • Tương thích đa số xe xăng/dầu từ 2008+",
-    "keywords": "obd2 pho thong chung moi hang xe xang dau generic standard",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "toyota_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Toyota — Vios / Corolla Cross / Camry / Veloz / Fortuner / Innova",
-    "shortName": "Toyota OBD2",
-    "bootTitle": "TOYOTA",
-    "badge": "🚘 Toyota",
-    "tag": "OBD2 · 1.5–2.0L",
-    "tagClass": "std",
-    "engineCc": 1496,
-    "sub": "OBD2 Mode 01 chuẩn Toyota (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km)",
-    "keywords": "toyota vios cross corolla camry veloz avanza fortuner innova raize yaris altis",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "mazda_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Mazda — CX-5 / Mazda 3 / Mazda 2 / CX-30 / CX-8 (SkyActiv)",
-    "shortName": "Mazda OBD2",
-    "bootTitle": "MAZDA",
-    "badge": "🚘 Mazda",
-    "tag": "OBD2 · SkyActiv",
-    "tagClass": "std",
-    "engineCc": 1998,
-    "sub": "OBD2 Mode 01 SkyActiv (2.0L / 1.5L) • Sẵn sàng nâng cấp CAN riêng Mazda",
-    "keywords": "mazda cx5 cx-5 mazda3 mazda 3 cx30 cx-30 cx8 cx-8 skyactiv",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "hyundai_kia_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Hyundai / Kia — Tucson / SantaFe / Accent / Creta / Seltos / Carnival",
-    "shortName": "Hyundai / Kia",
-    "bootTitle": "HYUNDAI · KIA",
-    "badge": "🚘 Hyundai/Kia",
-    "tag": "OBD2 · Hàn",
-    "tagClass": "std",
-    "engineCc": 1591,
-    "sub": "OBD2 Mode 01 chuẩn Hyundai-Kia • Đọc mượt Speed, RPM, Coolant, Boost/MAP",
-    "keywords": "hyundai kia tucson santafe santa fe accent creta stargazer seltos sonet k3 carnival sorento sportage",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "honda_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Honda — CR-V / City / Civic / HR-V / BR-V",
-    "shortName": "Honda OBD2",
-    "bootTitle": "HONDA",
-    "badge": "🚘 Honda",
-    "tag": "OBD2 · 1.5T",
-    "tagClass": "std",
-    "engineCc": 1498,
-    "sub": "OBD2 Mode 01 chuẩn Honda 1.5L / 1.5T Turbo (Tốc độ, RPM, Turbo Boost, Nước)",
-    "keywords": "honda crv cr-v city civic hrv hr-v brv br-v accord turbo",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "ford_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Ford — Territory / Everest / Ranger",
-    "shortName": "Ford OBD2",
-    "bootTitle": "FORD",
-    "badge": "🚘 Ford",
-    "tag": "OBD2 · EcoBoost",
-    "tagClass": "std",
-    "engineCc": 1490,
-    "sub": "OBD2 Mode 01 chuẩn Ford (Territory 1.5T / Everest / Ranger 2.0L)",
-    "keywords": "ford territory everest ranger raptor ecoboost",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "mitsubishi_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "Mitsubishi — Xpander / Xforce / Outlander / Triton",
-    "shortName": "Mitsubishi",
-    "bootTitle": "MITSUBISHI",
-    "badge": "🚘 Mitsubishi",
-    "tag": "OBD2 · 1.5L",
-    "tagClass": "std",
-    "engineCc": 1499,
-    "sub": "OBD2 Mode 01 chuẩn Mitsubishi (Xpander / Xforce 1.5L / Outlander)",
-    "keywords": "mitsubishi xpander xforce outlander triton attrage pajero",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "mg_obd2": {
-    "group": "Xe Phổ thông OBD2 Quốc tế (Mode 01)",
-    "icon": "🚘",
-    "title": "MG — ZS / HS / RX5 / MG5 / G50",
-    "shortName": "MG OBD2",
-    "bootTitle": "MG MOTOR",
-    "badge": "🚘 MG",
-    "tag": "OBD2 · 1.5L/T",
-    "tagClass": "std",
-    "engineCc": 1498,
-    "sub": "OBD2 Mode 01 chuẩn SAIC MG (Tốc độ, RPM, Nước, Volt, Boost/MAP)",
-    "keywords": "mg zs hs rx5 mg5 g50 saic",
-    "supportsBx7Can": false,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ OBD2 Mode 01: Tốc độ · Vòng tua RPM · Nước °C · Ắc quy V · Bình xăng % · MAP/Boost",
-        "on": true
-      },
-      {
-        "text": "✓ Trip & Tiêu hao L/100km (Speed-Density theo dung tích máy)",
-        "on": true
-      },
-      {
-        "text": "✓ Vietmap Live BLE + 32 mốc LUT hiệu chuẩn",
-        "on": true
-      },
-      {
-        "text": "CAN riêng Beijing X7 (6 Cửa / Đèn / TPMS 0x540)",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 0,
-      "trip_mask": 127
-    }
-  },
-  "vietmap_only": {
-    "group": "Xe điện & Thuần Vietmap Live (Không OBD2)",
-    "icon": "⚡",
-    "title": "VinFast VF3 / VF5 / VF6 / VF8 / VF9 & Xe không gắn OBD2",
-    "shortName": "Thuần Vietmap",
-    "bootTitle": "VINFAST EV",
-    "badge": "⚡ Thuần Vietmap",
-    "tag": "Chỉ BLE GPS",
-    "tagClass": "gps",
-    "engineCc": 0,
-    "sub": "Tắt quét OBD2 cho siêu mượt • Dùng tốc độ GPS Vietmap + Biển báo + Camera",
-    "keywords": "vinfast vf3 vf5 vf6 vf7 vf8 vf9 vfe34 xe dien ev khong obd thuan vietmap gps byd",
-    "supportsBx7Can": false,
-    "supportsObd": false,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ Vietmap Live BLE (Tốc độ GPS · Biển báo · Camera · Tên đường)",
-        "on": true
-      },
-      {
-        "text": "✓ Bảng hiệu chuẩn 32 mốc GPS",
-        "on": true
-      },
-      {
-        "text": "OBD2 Vgate iCar Pro (Đã tắt)",
-        "on": false
-      },
-      {
-        "text": "CAN thân xe",
-        "on": false
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "0",
-      "speed_source": "1",
-      "bx7_can_enable": "0",
-      "parked_mode": "0",
-      "rpm_bar_enable": "0",
-      "bx7_ui_mask": 0,
-      "trip_mask": 0
-    }
-  },
-  "custom_can": {
-    "group": "Kỹ thuật & Mở rộng",
-    "icon": "🛠️",
-    "title": "Hồ sơ Mở rộng / Tùy chỉnh chuyên sâu (OBD2 + CAN)",
-    "shortName": "Tùy chỉnh CAN",
-    "bootTitle": "CYBER HUD",
-    "badge": "🛠️ Tùy chỉnh CAN",
-    "tag": "Chuyên sâu",
-    "tagClass": "std",
-    "engineCc": 1500,
-    "sub": "Mở toàn bộ tùy chọn OBD2 + CAN để test hoặc thêm dòng xe CAN mới",
-    "keywords": "custom can mo rong ky thuat tuy chinh dev",
-    "supportsBx7Can": true,
-    "supportsObd": true,
-    "defaultObdLut": "",
-    "canProfile": "",
-    "caps": [
-      {
-        "text": "✓ Mở toàn bộ OBD2 Mode 01 + CAN mở rộng",
-        "on": true
-      },
-      {
-        "text": "✓ Tùy chỉnh tự do 12 thẻ Trip + 32 mốc LUT",
-        "on": true
-      },
-      {
-        "text": "✓ Dùng khi thêm hồ sơ CAN mới cho các dòng xe khác",
-        "on": true
-      }
-    ],
-    "preset": {
-      "obd_scan_duration": "5",
-      "speed_source": "0",
-      "bx7_can_enable": "1",
-      "parked_mode": "0",
-      "rpm_bar_enable": "1",
-      "bx7_ui_mask": 47095,
-      "trip_mask": 123
     }
   }
 };
@@ -6965,6 +6546,45 @@ class OtaUpdatePolicy {
         return out;
     }
 
+    static classifyReleaseTrack(release, carProfiles = {}) {
+        const scopes = Array.isArray(release && release.scopes) ? release.scopes : ['all'];
+        const blModes = Array.isArray(release && release.bl_modes) ? release.bl_modes : [];
+        const boards = Array.isArray(release && release.boards) ? release.boards : [];
+        const isHwRestricted = blModes.length > 0 || (boards.length > 0 && !boards.includes('all'));
+        const isAllVehicles = scopes.length === 0 || scopes.some(s => String(s || '').toLowerCase() === 'all');
+
+        if (isHwRestricted && isAllVehicles) {
+            const hwLbl = (blModes.length === 1 && Number(blModes[0]) === 0)
+                ? '🔥 Riêng Đèn COB 12V'
+                : ((blModes.length === 1 && Number(blModes[0]) === 1) ? '🌤️ Riêng Tiky 5kHz' : `🔧 Riêng ${boards.join(', ')}`);
+            return { track: 'hardware', badgeText: hwLbl, badgeTone: 'warning' };
+        }
+        if (isAllVehicles) {
+            return { track: 'core', badgeText: '⚙️ Chung (Mọi xe)', badgeTone: 'info' };
+        }
+        const targetText = OtaUpdatePolicy.describeReleaseTarget(release, carProfiles);
+        const isEv = scopes.some(s => ['ev', 'ev_can', 'geely_ex2'].includes(String(s || '').toLowerCase()));
+        return {
+            track: 'vehicle',
+            badgeText: `${isEv ? '⚡' : '🚙'} Riêng ${targetText}`,
+            badgeTone: 'success',
+        };
+    }
+
+    static summarizeTrackCounts(releases) {
+        const counts = { core: 0, vehicle: 0, hardware: 0 };
+        (releases || []).forEach((r) => {
+            if (r.track === 'core') counts.core++;
+            else if (r.track === 'hardware') counts.hardware++;
+            else counts.vehicle++;
+        });
+        const parts = [];
+        if (counts.core > 0) parts.push(`${counts.core} bản Chung`);
+        if (counts.vehicle > 0) parts.push(`${counts.vehicle} bản Riêng dòng xe`);
+        if (counts.hardware > 0) parts.push(`${counts.hardware} bản Phần cứng`);
+        return { counts, summary: parts.join(' + ') };
+    }
+
     static describeReleaseTarget(release, carProfiles = {}) {
         const parts = [];
         const scopes = Array.isArray(release && release.scopes) ? release.scopes : ['all'];
@@ -7109,6 +6729,15 @@ class OtaUpdatePolicy {
         }
 
         if (!isConnected) {
+            const previewRels = matchingAll.slice(0, 3).map((r) => {
+                const tr = OtaUpdatePolicy.classifyReleaseTrack(r, carProfiles);
+                return {
+                    ...r,
+                    ...tr,
+                    resolvedHighlights: OtaUpdatePolicy.collectHighlights(r, vehicleId, vehicleProfile),
+                    targetLabel: OtaUpdatePolicy.describeReleaseTarget(r, carProfiles),
+                };
+            });
             return {
                 status: 'disconnected',
                 shouldShowBanner: false,
@@ -7124,12 +6753,10 @@ class OtaUpdatePolicy {
                 currentVersion: '',
                 latestCloudVersion: latestCloudVer,
                 effectiveTargetVersion: latestForVehicle || latestCloudVer,
-                relevantReleases: matchingAll.slice(0, 3).map((r) => ({
-                    ...r,
-                    resolvedHighlights: OtaUpdatePolicy.collectHighlights(r, vehicleId, vehicleProfile),
-                    targetLabel: OtaUpdatePolicy.describeReleaseTarget(r, carProfiles),
-                })),
+                relevantReleases: previewRels,
                 skippedReleases: [],
+                trackCounts: { core: 0, vehicle: 0, hardware: 0 },
+                trackSummary: '',
                 hasRecommendedUpdate: false,
                 skippedTargetSummary: '',
             };
@@ -7189,8 +6816,10 @@ class OtaUpdatePolicy {
             const skippedReleases = [];
 
             newerReleases.forEach((r) => {
+                const tr = OtaUpdatePolicy.classifyReleaseTrack(r, carProfiles);
                 const enriched = {
                     ...r,
+                    ...tr,
                     resolvedHighlights: OtaUpdatePolicy.collectHighlights(r, vehicleId, vehicleProfile),
                     targetLabel: OtaUpdatePolicy.describeReleaseTarget(r, carProfiles),
                 };
@@ -7202,6 +6831,7 @@ class OtaUpdatePolicy {
 
             const skippedTargets = Array.from(new Set(skippedReleases.map((r) => r.targetLabel).filter(Boolean)));
             const skippedTargetSummary = skippedTargets.join(', ');
+            const { counts: trackCounts, summary: trackSummary } = OtaUpdatePolicy.summarizeTrackCounts(relevantReleases);
 
             if (relevantReleases.length === 0) {
                 return {
@@ -7221,6 +6851,8 @@ class OtaUpdatePolicy {
                     effectiveTargetVersion: latestForVehicle || curVer,
                     relevantReleases: [],
                     skippedReleases,
+                    trackCounts,
+                    trackSummary: '',
                     hasRecommendedUpdate: false,
                     skippedTargetSummary,
                 };
@@ -7243,6 +6875,8 @@ class OtaUpdatePolicy {
                 effectiveTargetVersion: OtaUpdatePolicy.normalizeVersion(relevantReleases[0].version) || latestCloudVer,
                 relevantReleases,
                 skippedReleases,
+                trackCounts,
+                trackSummary,
                 hasRecommendedUpdate: relevantReleases.some((r) => r.severity === 'recommended' || r.severity === 'fix'),
                 skippedTargetSummary,
             };
@@ -8034,7 +7668,10 @@ class PrivateOtaClient {
 
 // === Module: CarProfileController.js ===
 /**
- * CarProfileController — OOP Multi-Vehicle Searchable Combobox & Auto-Detection
+ * CarProfileController — OOP Multi-Vehicle Searchable Combobox, Auto-Detection & Capability-Driven UI
+ *
+ * Strictly Open/Closed: reads `capabilities` from `CAR_PROFILES` (data/vehicles.json)
+ * to automatically show/hide vehicle-specific UI controls (`[data-cap="..."]`) with zero car-ID hardcoding.
  */
 class CarProfileController {
     constructor(profiles, onProfileChanged, onSelectCar) {
@@ -8052,14 +7689,43 @@ class CarProfileController {
         });
     }
 
+    getDefaultKey() {
+        const keys = Object.keys(this.profiles);
+        return keys.length > 0 ? keys[0] : 'beijing_x7';
+    }
+
     getActiveKey() {
         const el = document.getElementById('car_profile');
-        const v = el ? el.value : 'beijing_x7';
-        return this.profiles[v] ? v : 'beijing_x7';
+        const v = el ? el.value : this.getDefaultKey();
+        return this.profiles[v] ? v : this.getDefaultKey();
     }
 
     getActiveProfile() {
-        return this.profiles[this.getActiveKey()] || this.profiles.beijing_x7;
+        return this.profiles[this.getActiveKey()] || this.profiles[this.getDefaultKey()];
+    }
+
+    getCapabilities(profile = null) {
+        const p = profile || this.getActiveProfile() || {};
+        if (p.capabilities) return p.capabilities;
+        const isEv = Number(p.engineCc) === 0;
+        return {
+            powertrain: isEv ? 'ev' : 'ice',
+            hasEvBatteryBar: isEv && !!p.supportsObd,
+            hasRpm: !isEv,
+            hasFuel: !isEv,
+            hasBodyCan: !!p.supportsBx7Can && !isEv,
+            hasCanNightCap: !!p.supportsBx7Can && !isEv,
+        };
+    }
+
+    applyCapabilityVisibility() {
+        const caps = this.getCapabilities();
+        document.querySelectorAll('[data-cap]').forEach((el) => {
+            const req = (el.dataset.cap || '').trim();
+            if (!req) return;
+            const supported = !!caps[req];
+            el.style.display = supported ? '' : 'none';
+        });
     }
 
     toggleCombo(ev) {
@@ -8113,7 +7779,8 @@ class CarProfileController {
         });
 
         if (groups.size === 0) {
-            listEl.innerHTML = `<div class="car-empty-msg">Không tìm thấy dòng xe phù hợp — hãy chọn <b>Xe Phổ thông OBD2</b> hoặc <b>Thuần Vietmap</b>!</div>`;
+            const supported = Object.values(this.profiles).map(p => `<b>${p.shortName}</b>`).join(' &amp; ');
+            listEl.innerHTML = `<div class="car-empty-msg">Chưa có hồ sơ cho dòng xe này — hiện hỗ trợ chính thức ${supported}.</div>`;
             return;
         }
 
@@ -8164,18 +7831,7 @@ class CarProfileController {
                 `<span class="car-cap-pill${c.on ? '' : ' off'}">${c.text}</span>`
             ).join('');
         }
-        const x7Card = document.getElementById('bx7CanCard');
-        const x7Warn = document.getElementById('bx7OnlyWarning');
-        const isEx2 = (this.getActiveKey() === 'geely_ex2');
-        if (x7Card) x7Card.classList.toggle('x7-only-dim', !p.supportsBx7Can);
-        if (x7Warn) {
-            x7Warn.style.display = (!p.supportsBx7Can || isEx2) ? 'block' : 'none';
-            x7Warn.innerHTML = isEx2
-                ? `⚡ Đang chọn <b>${p.shortName} (EV)</b>: HUD hiển thị tối giản siêu nét — <b>Tốc độ cỡ lớn</b> cùng <b>Pin EV (%)</b> và <b>Quãng đường còn lại (km)</b> cỡ to ở mép dưới màn hình.`
-                : (p.supportsObd
-                    ? `ℹ️ Đang chọn <b>${p.shortName}</b>: HUD dùng <b>OBD2 Quốc tế Mode 01</b> (Tốc độ, RPM, Nước, Volt, Xăng %, L/100km). Mục CAN thân xe (6 cửa/đèn/TPMS 0x540) dành riêng cho Beijing X7 đã tự động tắt để tránh trễ bus.`
-                    : `⚡ Đang chọn <b>${p.shortName}</b>: HUD đã tự tắt quét OBD2 và dùng 100% <b>Vietmap Live BLE GPS</b> + Biển báo + Camera + Bảng hiệu chuẩn 32 mốc GPS.`);
-        }
+        this.applyCapabilityVisibility();
         this.renderList();
     }
 
@@ -8185,11 +7841,7 @@ class CarProfileController {
         if (explicitCarProfile && this.profiles[explicitCarProfile]) {
             carEl.value = explicitCarProfile;
         } else {
-            const obdDur = parseInt(document.getElementById('obd_scan_duration').value, 10);
-            const bx7On  = parseInt(document.getElementById('bx7_can_enable').value, 10);
-            if (obdDur === 0) carEl.value = 'vietmap_only';
-            else if (bx7On === 1) carEl.value = 'beijing_x7';
-            else carEl.value = 'generic_obd2';
+            carEl.value = this.getDefaultKey();
         }
         this.refreshUI();
     }
@@ -8200,7 +7852,8 @@ class CarProfileController {
         const el = document.getElementById('car_profile');
         if (el) el.value = key;
         if (applyPreset) {
-            const pr = this.profiles[key].preset;
+            const pObj = this.profiles[key];
+            const pr = pObj.preset || {};
             ['obd_scan_duration', 'speed_source', 'bx7_can_enable', 'parked_mode', 'rpm_bar_enable', 'show_image_holder'].forEach(id => {
                 const f = document.getElementById(id);
                 if (f && pr[id] !== undefined) f.value = pr[id];
@@ -8208,12 +7861,12 @@ class CarProfileController {
             if (tripGridCtrl) {
                 tripGridCtrl.applyBitmask('.bx7-ui-bit', pr.bx7_ui_mask);
                 if (pr.drive_left_mask !== undefined) tripGridCtrl.applyBitmask('.drive-left-bit', pr.drive_left_mask);
-                if (key !== 'vietmap_only') tripGridCtrl.applyBitmask('.trip-bit', pr.trip_mask);
+                if (pObj.supportsObd && pr.trip_mask !== undefined) tripGridCtrl.applyBitmask('.trip-bit', pr.trip_mask);
             }
             let lutStatus = 'giữ nguyên bảng LUT';
             if (calibCtrl) {
                 const curStr = ConfigModel.dedupeSortedLut(calibCtrl.state.obd.lut).map(p => `${p.obd}:${p.car}`).join(',');
-                const nextDef = this.profiles[key].defaultObdLut || '';
+                const nextDef = pObj.defaultObdLut || '';
                 const prevDef = (this.profiles[prevKey] && this.profiles[prevKey].defaultObdLut) || '';
                 if (nextDef && (curStr === '' || curStr === prevDef)) {
                     const pts = ConfigModel.parseLutStr(nextDef);
@@ -8223,13 +7876,13 @@ class CarProfileController {
                     calibCtrl.state.obd.lut = [];
                     lutStatus = 'đã bỏ LUT mặc định của xe trước';
                 }
-                if (key === 'vietmap_only' && calibCtrl.activeTab !== 'gps') calibCtrl.switchTab('gps', false);
-                else if (key !== 'vietmap_only' && calibCtrl.activeTab === 'gps') calibCtrl.switchTab('obd', false);
+                if (!pObj.supportsObd && calibCtrl.activeTab !== 'gps') calibCtrl.switchTab('gps', false);
+                else if (pObj.supportsObd && calibCtrl.activeTab === 'gps') calibCtrl.switchTab('obd', false);
                 else calibCtrl.switchTab(calibCtrl.activeTab, false);
             }
             if (sendStateEl) {
-                sendStateEl.innerHTML = `Đã nạp cấu hình chuẩn cho ${this.profiles[key].shortName} (${lutStatus})!`;
-                setTimeout(() => { if (sendStateEl.innerHTML.includes('Đã nạp cấu hình chuẩn')) sendStateEl.innerHTML = ''; }, 3200);
+                sendStateEl.textContent = `Đã nạp cấu hình chuẩn cho ${pObj.shortName} (${lutStatus}) — bấm Lưu để ghi vào HUD!`;
+                setTimeout(() => { if (sendStateEl.textContent.includes('Đã nạp cấu hình chuẩn')) sendStateEl.textContent = ''; }, 3600);
             }
         }
         this.refreshUI();
@@ -12320,10 +11973,25 @@ class OtaManagerController extends BaseComponent {
         this.refreshStatus();
     }
 
-    setConnectedCarProfile(carProfileId) {
-        if (carProfileId && CAR_PROFILES[carProfileId]) {
-            this.connectedCarProfile = carProfileId;
-            this.refreshStatus();
+    setConnectedCarProfile(carProfileId, { notifyIfUpdate = false } = {}) {
+        if (!carProfileId || !CAR_PROFILES[carProfileId]) return;
+        const prevCar = (this.hudSysInfo && this.hudSysInfo.car_profile) || this.connectedCarProfile || '';
+        const changed = (prevCar !== carProfileId);
+        this.connectedCarProfile = carProfileId;
+        if (this.hudSysInfo) {
+            this.hudSysInfo.car_profile = carProfileId;
+        }
+        if (changed) {
+            this._fwBannerDismissed = false;
+        }
+        this.refreshStatus();
+        if (notifyIfUpdate && changed && this.lastEvaluation && this.lastEvaluation.shouldShowBanner) {
+            const ev = this.lastEvaluation;
+            const breakdown = ev.trackSummary ? ` (${ev.trackSummary})` : '';
+            this.toast.warning(
+                `Phát hiện ${ev.relevantReleases.length} bản nâng cấp mới cho ${ev.vehicleName}${breakdown}. Mở tab Hệ thống để cập nhật Cloud OTA 1 chạm!`,
+                { title: `🔔 Có bản mới cho ${ev.vehicleName}` }
+            );
         }
     }
 
@@ -12473,9 +12141,13 @@ class OtaManagerController extends BaseComponent {
                 { sm: true }
             );
             const modeBadge = isConnected
-                ? UiBadge.renderHtml(ev.isFrozen ? '🔒 Đã đóng băng' : '☁️ Lọc bản cập nhật theo xe', ev.isFrozen ? 'frozen' : 'success', { sm: true })
+                ? UiBadge.renderHtml(ev.isFrozen ? '🔒 Đã đóng băng' : '☁️ Theo dõi bản Chung + Riêng xe', ev.isFrozen ? 'frozen' : 'success', { sm: true })
                 : UiBadge.renderHtml('Chế độ xem trước', 'neutral', { sm: true });
-            ctxEl.innerHTML = `<span style="color:var(--muted); font-weight:600;">Thiết bị &amp; Xe đang đối chiếu:</span> ${hwBadge} ${carBadge} ${modeBadge}`;
+            const selectedCarId = this.carCtrl ? this.carCtrl.getActiveKey() : ev.vehicleId;
+            const unsavedCarNote = (isConnected && !ev.isFrozen && selectedCarId && selectedCarId !== ev.vehicleId && CAR_PROFILES[selectedCarId])
+                ? UiBadge.renderHtml(`Đang chọn thử ${CAR_PROFILES[selectedCarId].shortName} (chưa Lưu vào HUD)`, 'warning', { sm: true })
+                : '';
+            ctxEl.innerHTML = `<span style="color:var(--muted); font-weight:600;">Thiết bị &amp; Xe đang đối chiếu:</span> ${hwBadge} ${carBadge} ${modeBadge} ${unsavedCarNote}`;
         }
 
         if (infoEl) {
@@ -12591,7 +12263,8 @@ class OtaManagerController extends BaseComponent {
                 callout.style.display = 'none';
             } else if (hasUpdate) {
                 callout.className = 'ui-banner ui-banner--warning';
-                callout.innerHTML = `<div>🔔 <b>Có ${ev.relevantReleases.length} nâng cấp mới dành cho ${BaseComponent.escapeHtml(ev.vehicleName)}!</b> HUD đang chạy <b>v${BaseComponent.escapeHtml(ev.currentVersion)}</b> → cập nhật lên <b>v${BaseComponent.escapeHtml(ev.latestCloudVersion)}</b> để nhận các cải tiến bên dưới.</div>`;
+                const trTxt = ev.trackSummary ? ` (<b>${BaseComponent.escapeHtml(ev.trackSummary)}</b>)` : '';
+                callout.innerHTML = `<div>🔔 <b>Có ${ev.relevantReleases.length} nâng cấp mới dành cho ${BaseComponent.escapeHtml(ev.vehicleName)}</b>${trTxt}! HUD đang chạy <b>v${BaseComponent.escapeHtml(ev.currentVersion)}</b> → cập nhật lên <b>v${BaseComponent.escapeHtml(ev.latestCloudVersion)}</b> để nhận các cải tiến bên dưới.</div>`;
             } else if (ev.status === 'up_to_date_for_vehicle') {
                 const otherTxt = ev.skippedTargetSummary || 'dòng xe khác';
                 callout.className = 'ui-banner ui-banner--success';
@@ -12661,14 +12334,18 @@ class OtaManagerController extends BaseComponent {
         const renderItem = (r, muted = false) => {
             const sevBadge = r.severity === 'recommended'
                 ? UiBadge.renderHtml('★ Khuyên dùng', 'warning', { sm: true })
-                : (r.severity === 'fix' ? UiBadge.renderHtml('🛠️ Sửa lỗi', 'danger', { sm: true }) : UiBadge.renderHtml('✨ Tính năng', 'info', { sm: true }));
-            const scopeBadge = UiBadge.renderHtml(r.targetLabel || 'Tất cả dòng xe', muted ? 'neutral' : 'success', { sm: true });
+                : (r.severity === 'fix' ? UiBadge.renderHtml('🛠️ Sửa lỗi', 'danger', { sm: true }) : '');
+            const trackBadge = UiBadge.renderHtml(
+                r.badgeText || (r.targetLabel || '⚙️ Chung (Mọi xe)'),
+                muted ? 'neutral' : (r.badgeTone || 'info'),
+                { sm: true }
+            );
             const verBadge = UiBadge.renderHtml(`v${OtaUpdatePolicy.normalizeVersion(r.version)}`, muted ? 'neutral' : 'info', { sm: true });
             const bullets = (r.resolvedHighlights || r.highlights || []).map(h => `<li>${esc(h)}</li>`).join('');
             return `
                 <div class="ota-rel-item${r.severity === 'recommended' && !muted ? ' ota-rel-item--recommended' : ''}${muted ? ' ota-rel-item--muted' : ''}">
                     <div class="ota-rel-head">
-                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${verBadge} ${sevBadge} ${scopeBadge}</div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${verBadge} ${trackBadge} ${sevBadge}</div>
                         <span style="font-size:0.74rem; color:var(--muted);">${esc(r.date || '')}</span>
                     </div>
                     <div class="ota-rel-title">${esc(r.title || '')}</div>
@@ -12707,11 +12384,12 @@ class OtaManagerController extends BaseComponent {
         if (ev.shouldShowBanner && !this._fwBannerDismissed) {
             const count = ev.relevantReleases.length;
             const topRel = ev.relevantReleases[0];
+            const breakdown = ev.trackSummary ? ` • ${ev.trackSummary}` : '';
             banTitle.textContent = `🔔 Có ${count} nâng cấp mới cho ${ev.vehicleName} (v${ev.currentVersion} → v${ev.latestCloudVersion})`;
             const summary = topRel && topRel.title
                 ? ` • ${topRel.title}${count > 1 ? ` (+${count - 1} nâng cấp khác)` : ''}`
                 : '';
-            banDet.innerHTML = `HUD <b>${BaseComponent.escapeHtml(ev.boardName)}</b> (${BaseComponent.escapeHtml(ev.vehicleName)}): <b style="color:#fde047;">v${BaseComponent.escapeHtml(ev.currentVersion)}</b> → <b style="color:#38bdf8;">v${BaseComponent.escapeHtml(ev.latestCloudVersion)}</b>${BaseComponent.escapeHtml(summary)}`;
+            banDet.innerHTML = `HUD <b>${BaseComponent.escapeHtml(ev.boardName)}</b> (${BaseComponent.escapeHtml(ev.vehicleName)}${BaseComponent.escapeHtml(breakdown)})${BaseComponent.escapeHtml(summary)}`;
             banner.style.display = 'flex';
         } else {
             banner.style.display = 'none';
@@ -13186,10 +12864,12 @@ class CyberHudApp extends BaseComponent {
             CAR_PROFILES,
             () => {
                 this.updateConfig();
+                this._refreshAllTabSecCounts();
                 if (this.otaCtrl) this.otaCtrl.refreshStatus();
             },
             (k, applyPreset) => {
                 this.carCtrl.select(k, applyPreset, this.tripCtrl, this.calibCtrl, this.sendState);
+                this._refreshAllTabSecCounts();
                 if (k === 'geely_ex2' && this.hudPreview) this.hudPreview.setScenario('clean');
                 if (this.otaCtrl) this.otaCtrl.refreshStatus();
             }
@@ -14088,7 +13768,7 @@ class CyberHudApp extends BaseComponent {
             try {
                 await this.wifi.saveConfig(payload);
                 await this.wifi.saveCanProfile(canProf);
-                this.otaCtrl.setConnectedCarProfile(this.carCtrl.getActiveKey());
+                this.otaCtrl.setConnectedCarProfile(this.carCtrl.getActiveKey(), { notifyIfUpdate: true });
                 this.toast.success(canProf ? `Đã lưu cấu hình + Profile CAN (${carObj.shortName}) qua Wi-Fi!` : 'Đã lưu vào HUD qua Wi-Fi!');
             } catch (e) {
                 this.toast.error('Lỗi lưu qua Wi-Fi: ' + e.message);
@@ -14106,7 +13786,7 @@ class CyberHudApp extends BaseComponent {
         try {
             await this.ble.saveConfig(payload);
             await this.ble.saveCanProfile(canProf || '');
-            this.otaCtrl.setConnectedCarProfile(this.carCtrl.getActiveKey());
+            this.otaCtrl.setConnectedCarProfile(this.carCtrl.getActiveKey(), { notifyIfUpdate: true });
             const msg = canProf
                 ? `Đã lưu cấu hình + Profile CAN (${carObj.shortName}) thành công!`
                 : 'Đã lưu cấu hình thành công!';
