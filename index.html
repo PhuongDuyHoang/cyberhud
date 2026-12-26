@@ -247,8 +247,8 @@ body.sim-embed {
     }
 }
 
-/* Legacy fallback for bare buttons that don't yet opt into .ui-btn */
-button:not(.ui-btn) {
+/* Zero-specificity fallback for bare buttons that don't carry a dedicated component class */
+:where(button:not(.ui-btn)) {
     font-family: inherit;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff;
@@ -261,13 +261,13 @@ button:not(.ui-btn) {
     transition: transform 0.12s ease, box-shadow var(--transition-fast), filter var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
     box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
 }
-button:not(.ui-btn):hover {
+:where(button:not(.ui-btn)):hover {
     filter: brightness(1.08);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38);
 }
-button:not(.ui-btn):active { transform: translateY(0); }
-button.secondary:not(.ui-btn) {
+:where(button:not(.ui-btn)):active { transform: translateY(0); }
+:where(button.secondary:not(.ui-btn)) {
     background: rgba(51, 65, 85, 0.7);
     border: 1px solid rgba(148, 163, 184, 0.22);
     box-shadow: none;
@@ -275,7 +275,7 @@ button.secondary:not(.ui-btn) {
     font-size: 0.86rem;
     padding: 8px 14px;
 }
-button.secondary:not(.ui-btn):hover {
+:where(button.secondary:not(.ui-btn)):hover {
     background: rgba(71, 85, 105, 0.88);
     border-color: var(--border-hover);
     box-shadow: none;
@@ -5340,8 +5340,7 @@ input[type="range"].range-high {
 
                     <div class="priv-ota-rel" id="privOtaReleaseCard" style="display:none; margin-top:4px; margin-bottom:10px;"></div>
 
-                    <div id="otaCloudActiveSteps">
-                    <div class="cloud-ota-step-title">Bước 1 • Xác nhận Loại xe &amp; Loại màn hình (ESP32-S3)</div>
+                    <div class="cloud-ota-step-title">Bước 1 • Xác nhận Loại xe &amp; Loại màn hình</div>
                     <div class="grid" style="margin-top:4px;">
                         <div class="field">
                             <label>Loại xe đang chọn (đồng bộ từ Tab Xe &amp; OBD)</label>
@@ -5362,6 +5361,7 @@ input[type="range"].range-high {
                         </div>
                     </div>
 
+                    <div id="otaCloudActiveSteps">
                     <div class="cloud-ota-step-title">Bước 2 • Cài mạng Wi-Fi cho HUD (nhớ tới 3 mạng)</div>
                     <div id="cloudWifiSavedWrap" style="margin-bottom:8px;">
                         <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:5px;">Mạng Wi-Fi đã lưu trên HUD:</div>
